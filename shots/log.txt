@@ -1,0 +1,85 @@
+Performing Streamed Install
+Success
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1090
+WaitTime: 1095
+Complete
+
+Serving...
+Performing Incremental Install
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+Performing Streamed Install
+All files should be loaded. Notifying the device.
+adb: failed to install build/test.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+
+
+ПРОПУСК: обновление поверх проверяется только с настоящей подписью
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 227 ms
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1115
+WaitTime: 1121
+Complete
+
+ОК: запускается
+ОК: клавиатура, счёт выражения и проверка ответа работают
+ОК: кнопка «Назад» возвращает к уроку
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1059
+WaitTime: 1070
+Complete
+
+ОК: прогресс сохранился после закрытия
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 701
+WaitTime: 704
+Complete
+
+ОК: прогресс переносится кодом
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 729
+WaitTime: 743
+Complete
+
+ОК: открывается тема: Один агент или несколько
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1245
+WaitTime: 1278
+Complete
+
+ОК: открывается тема: SQL-инъекция
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 918
+WaitTime: 937
+Complete
+
+ОК: открывается тема: Подколка
+
+ОК: ошибок в журнале нет
+['Current WebView Update Service state', '  Multiprocess enabled: true', '  Current WebView package (name, version): (com.android.webview, 113.0.5672.136)', '  Minimum targetSdkVersion: 33', '  Minimum WebView version code: 567263606', '  Number of relros started: 1']
