@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bar">#182d94</color>
+    <color name="bar">#10183a</color>
     <color name="bg">#0b0f22</color>
     <style name="App" parent="android:Theme.Material.NoActionBar">
         <item name="android:statusBarColor">@color/bar</item>

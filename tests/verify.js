@@ -13,7 +13,7 @@ function text(t, w, s) {
   if (PH) for (const f of s.matchAll(/@@(\d+)@@/g)) try { const h = fig.render(+f[1]); if (/NaN|undefined|Infinity/.test(h)) err(t, w, 'рисунок с NaN'); } catch (e) { err(t, w, 'рисунок: ' + e.message); }
   const re = /\$\$([^$]+)\$\$|\$([^$]+)\$/g; let m;
   while ((m = re.exec(s))) {
-    const x = m[1] || m[2]; cnt.tex++;
+    const x = m[1] || m[2]; cnt.tex++; if (/\t/.test(x) || !m[1] && /\n/.test(x)) err(t, w, 'табуляция или перенос внутри формулы: ' + JSON.stringify(x).slice(0, 80));
     if (/[\x00-\x08\x0b-\x1f]/.test(x) || /(^|[^\\a-zA-Z])(frac|sqrt|cdot|sin|cos|tg|lg|ln|left|right|ge|le|ne|pi|pm|vec|alpha|beta|in|cup|cap|infty|text)(?![a-zA-Z])/.test(x.replace(/\\[a-zA-Z]+/g, '\\').replace(/\\text\{[^}]*\}/g, ''))) err(t, w, 'потеряна обратная черта: ' + x);
     try { katex.renderToString(fixTex(x), { macros: { ...MACROS }, throwOnError: true, strict: false }); } catch (e) { err(t, w, 'TeX: ' + x + ' → ' + e.message.slice(0, 90)); }
     for (const q of x.split(/\\quad|\\qquad|\\Rightarrow|\\to(?!p)|,\\ |\\\\/)) { let c; try { c = chain(q, PH); } catch (e) { continue; } cnt.eq += c.n || 0; if (PH && c.skip && /=.*=/.test(q) && !/\\text\{ /.test(q)) skips.push(`${t.id} · ${w}: ${q}`); if (c.bad && !w.startsWith('oops')) err(t, w, `неверное равенство: ${q}  (${c.bad})`); if (c.id === 'id') cnt.id++; if (c.id === 'eq') eqs.push(`${t.id} · ${w}: ${q}`); }

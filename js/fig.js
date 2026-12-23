@@ -106,6 +106,8 @@
     },
     // Таблица: h — шапка, r — строки (можно $…$)
     table(o) { const c = (x, t) => `<${t}>${G.md ? G.md.inline(String(x)) : esc(x)}</${t}>`; return `<div class="scroll"><table>${o.h ? `<thead><tr>${o.h.map(x => c(x, 'th')).join('')}</tr></thead>` : ''}<tbody>${o.r.map(r => `<tr>${r.map((x, i) => c(x, o.side && !i ? 'th' : 'td')).join('')}</tr>`).join('')}</tbody></table></div>`; },
+    // Блок кода: строка или {t:'подпись', c:'код'}
+    code(o) { return `<figure class="cb">${o.t ? `<figcaption>${esc(o.t)}</figcaption>` : ''}<pre>${esc(typeof o === 'string' ? o : o.c)}</pre></figure>`; },
     // Запись в столбик
     col(o) { return `<pre class="col">${esc(o)}</pre>`; }
   };

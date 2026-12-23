@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.matematika">
     <!-- Разрешений нет: приложение не выходит в интернет -->
     <application
-        android:label="Математика 1–11"
+        android:label="Физика-математика"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/App"
         android:allowBackup="true">

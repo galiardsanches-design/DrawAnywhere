@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Проходит по приложению на эмуляторе или телефоне: python3 android/device_test.py app.apk папка_для_снимков"""
+"""Проходит по приложению на эмуляторе или телефоне: python3 android/device_test.py app.apk папка_для_снимков [старая_версия.apk]"""
 import base64, json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
 APK, OUT = sys.argv[1], sys.argv[2]
+OLD = sys.argv[3] if len(sys.argv) > 3 else ''
 PKG = 'app.matematika'
 os.makedirs(OUT, exist_ok=True)
 n = 0
@@ -69,20 +70,66 @@ def ok(s):
     print('ОК:', s, flush=True)
 
 
+def paste(st):
+    """Вставляет код прогресса на главной"""
+    code = base64.b64encode(json.dumps(st).encode()).decode()
+    swipe(k=25)
+    tap('Перенести или сбросить')
+    swipe(k=4)
+    f = [q for q in nodes() if 'EditText' in q[2]] or [find('Код прогресса')]
+    b = f[0][1]
+    adb('shell', 'input', 'tap', str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
+    time.sleep(1)
+    adb('shell', 'input', 'text', code)
+    time.sleep(1)
+    adb('shell', 'input', 'keyevent', 'BACK')
+    time.sleep(1)
+    tap('Загрузить из кода')
+    time.sleep(1)
+
+
 adb('shell', 'cmd', 'uimode', 'night', 'no')
-r = adb('install', '-r', APK)
-print(r)
-assert 'Success' in r, 'не установилось'
 T0 = time.strftime('%m-%d %H:%M:%S.000')
+
+# 1. Обновление поверх «Математики 1–11»: прогресс должен остаться
+UP = False
+if OLD:
+    print(adb('install', '-r', OLD))
+    start()
+    find('Математика с 1 по 11 класс', 90)
+    paste({'v': 1, 't': {i: {'st': 'done', 'lv': 1, 'due': 99999, 'ts': 1766000000000} for i in ('plusminus', 'umndel', 'poryadok')}, 'test': None, 'start': 0})
+    adb('shell', 'am', 'force-stop', PKG)
+    r = adb('install', '-r', APK)
+    print(r)
+    UP = 'Success' in r
+    if not UP:  # пробная сборка подписана одноразовым ключом, поверх не встанет
+        print('ПРОПУСК: обновление поверх проверяется только с настоящей подписью')
+        adb('uninstall', PKG)
+if not UP:
+    r = adb('install', '-r', APK)
+    print(r)
+    assert 'Success' in r, 'не установилось'
+
 start()
-find('Математика с 1 по 11 класс', 90)
+find('От единиц измерения', 90)
 time.sleep(2)
 shot('glavnaya')
 ok('запускается')
+if UP:
+    t = ' '.join(q[0] for q in nodes())
+    assert re.search(r'3\s*из 9\d', t), 'прогресс из старой версии пропал: ' + t[:500]
+    ok('обновление поверх старой версии, прогресс на месте')
 
+# 2. Физика: урок, «решаем вместе», задача с клавиатурой
+tap('От единиц измерения')
+find('Найти, с чего начать')
+shot('fizika')
 tap('Начать с нуля')
-find('Числа и разряды|Решать задачи')
+find('Физическая величина')
 shot('urok')
+for i in range(5):
+    swipe(k=2)
+    shot('urok-dalshe')
 tap('Решать задачи|Продолжить задачи')
 time.sleep(1)
 shot('zadacha')
@@ -91,14 +138,18 @@ for _ in range(10):  # до задачи с клавиатурой
         break
     tap('Показать решение')
     tap('^Дальше$')
-for k in '357':
+for k in '35':
     tap(f'^{k}$')
+tap('^·$')
+tap('^7$')
+time.sleep(1)
 shot('vvod')
-assert any(q[0].startswith('357') for q in nodes()), 'клавиатура не ввела число: ' + str(nodes())
+assert any(q[0].startswith('35·7') for q in nodes()), 'клавиатура не ввела выражение: ' + str(nodes())
+assert re.search('Считаю|245', ' '.join(q[0] for q in nodes())), 'выражение не посчиталось'
 tap('^Проверить$')
-find('Пока не так|Верно')
+find('Пока не так|Верно|Цифры|Похоже|ровно в два|знак')
 shot('otvet')
-ok('клавиатура и проверка ответа работают')
+ok('клавиатура, счёт выражения и проверка ответа работают')
 adb('shell', 'input', 'keyevent', 'BACK')
 time.sleep(1)
 find('Решать задачи|Продолжить задачи')
@@ -110,41 +161,45 @@ find('Продолжить урок|К задачам', 60)
 shot('posle-perezapuska')
 ok('прогресс сохранился после закрытия')
 
-# перенос прогресса кодом, как со страницы
-st = {'v': 1, 't': {i: {'st': 'done', 'lv': 1, 'due': 99999, 'ts': 1766000000000} for i in ('plusminus', 'umndel', 'poryadok')}, 'test': None, 'start': 0}
-code = base64.b64encode(json.dumps(st, separators=(',', ':')).encode()).decode()
-swipe(k=25)
-tap('Перенести или сбросить')
-swipe(k=4)
-f = [q for q in nodes() if 'EditText' in q[2]] or [find('Код прогресса')]
-b = f[0][1]
-adb('shell', 'input', 'tap', str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
-time.sleep(1)
-for i in range(0, len(code), 40):
-    adb('shell', 'input', 'text', code[i:i + 40])
-    time.sleep(1)
-adb('shell', 'input', 'keyevent', 'BACK')
-time.sleep(1)
+# 3. Перенос прогресса кодом: математика и физика вместе
+paste({'v': 1, 't': {i: {'st': 'done', 'lv': 1, 'due': 99999, 'ts': 1866000000000} for i in ('drobi', 'delimost', 'fpristav', 'fperevod')}, 'test': None, 'start': 0})
 shot('kod')
-tap('Загрузить из кода')
 find('Прогресс загружен')
-shot('kod-soobshenie')
-time.sleep(8)  # запись на диск идёт с задержкой
 adb('shell', 'am', 'force-stop', PKG)
 start()
-find('Математика с 1 по 11 класс', 60)
-find('Счёт.*3/8')
+find('От единиц измерения', 60)
+time.sleep(2)
+t = ' '.join(q[0] for q in nodes())
+assert re.search(r'2\s*из 1\d\d', t) and re.search((r'5' if UP else r'2') + r'\s*из 9\d', t), 'код прогресса не загрузился: ' + t[:500]
 shot('kod-zagruzhen')
 ok('прогресс переносится кодом')
 
+# 4. Другие экраны и тёмная тема
+tap('^Справочник$')
+find('Постоянные')
+shot('spravochnik')
+tap('Плотность')
+shot('tablica')
+tap('^Учёба$')
+tap('От счёта до интеграла')
+find('из 95')
+shot('matematika')
 adb('shell', 'cmd', 'uimode', 'night', 'yes')
 time.sleep(4)
 shot('temnaya')
 tap('Продолжить урок|Начать урок')
 swipe(k=1)
 shot('temnaya-urok')
-tap('Решать задачи|Продолжить задачи')
-shot('temnaya-zadacha')
+adb('shell', 'input', 'keyevent', 'BACK')
+time.sleep(1)
+adb('shell', 'input', 'keyevent', 'BACK')
+time.sleep(1)
+tap('От единиц измерения')
+time.sleep(1)
+shot('temnaya-fizika')
+tap('Продолжить урок|Начать урок')
+swipe(k=2)
+shot('temnaya-urok-fizika')
 adb('shell', 'cmd', 'uimode', 'night', 'no')
 log = adb('logcat', '-d', '-t', T0)
 bad = [x for x in log.splitlines() if ('FATAL EXCEPTION' in x or 'Uncaught' in x or 'ERR_' in x) and ('chromium' in x or PKG in x or 'AndroidRuntime' in x)]

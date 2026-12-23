@@ -14,5 +14,5 @@ cp -r index.html css js content fonts vendor "$OUT/assets/www/"
 javac -encoding UTF-8 --release 11 -cp "$JAR" -d "$OUT/classes" $(find android/java "$OUT/gen" -name '*.java')
 "$BT/d8" --release --min-api 26 --lib "$JAR" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
 (cd "$OUT/dex" && zip -q ../app.apk classes.dex)
-"$BT/zipalign" -f -p 4 "$OUT/app.apk" "$OUT/matematika-unsigned.apk"
-"$BT/aapt2" dump badging "$OUT/matematika-unsigned.apk" | head -8
+"$BT/zipalign" -f -p 4 "$OUT/app.apk" "$OUT/app-unsigned.apk"
+"$BT/aapt2" dump badging "$OUT/app-unsigned.apk" | head -8

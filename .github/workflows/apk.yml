@@ -1,8 +1,8 @@
-name: Математика APK
+name: APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, sborka]
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
           BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
           # Одноразовый ключ только для эмулятора, настоящего ключа здесь нет
           keytool -genkeypair -keystore /tmp/t.jks -storepass android -keypass android -alias t -keyalg RSA -dname CN=test -validity 30
-          $BT/apksigner sign --ks /tmp/t.jks --ks-pass pass:android --out build/test.apk build/matematika-unsigned.apk
+          $BT/apksigner sign --ks /tmp/t.jks --ks-pass pass:android --out build/test.apk build/app-unsigned.apk
 
       # Готовый подписанный APK лежит в apk/. Если он той же версии, на эмуляторе проверяем именно его
       - name: Проверить подпись готового APK
@@ -35,7 +35,8 @@ jobs:
           BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
           read -r CODE NAME < android/version.txt
           mkdir -p shots
-          for f in apk/*.apk; do
+          for f in apk/fizika-matematika.apk; do
+            [ -f "$f" ] || continue
             { echo "$f"; $BT/apksigner verify --verbose --print-certs "$f"; $BT/zipalign -c -p 4 "$f" && echo aligned; $BT/aapt2 dump badging "$f" | head -4; } | tee -a shots/sign.txt
             if $BT/aapt2 dump badging "$f" | grep -q "versionCode='$CODE'"; then cp "$f" build/test.apk; echo "на эмулятор идёт $f" | tee -a shots/sign.txt; fi
           done
@@ -55,7 +56,7 @@ jobs:
           adb logcat -G 16M
           adb logcat -v time > /tmp/logcat.txt 2>&1 &
           date; sleep 40
-          mkdir -p shots; adb devices; timeout 900 python3 -u android/device_test.py build/test.apk shots 2>&1 | tee shots/log.txt
+          mkdir -p shots; adb devices; timeout 900 python3 -u android/device_test.py build/test.apk shots apk/matematika-1-11.apk 2>&1 | tee shots/log.txt
 
       # Неподписанный APK и снимки экрана уходят во временную ветку, её потом удаляют
       - name: Сохранить результат

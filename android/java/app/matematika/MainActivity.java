@@ -1,6 +1,8 @@
 package app.matematika;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.net.Uri;
 import android.os.Bundle;
@@ -39,7 +41,17 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                return !HOST.equals(r.getUrl().getHost());
+                Uri u = r.getUrl();
+                if (HOST.equals(u.getHost())) return false;
+                // Ссылки на источники открывает браузер телефона
+                if ("https".equals(u.getScheme()) && r.hasGesture()) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE));
+                    } catch (ActivityNotFoundException e) {
+                        // браузера нет
+                    }
+                }
+                return true;
             }
         });
         if (state == null || web.restoreState(state) == null) web.loadUrl("https://" + HOST + "/index.html");

@@ -1,4 +1,4 @@
-// Экраны приложения: путь, урок, задачи, повторение, формулы, проверка
+// Экраны: направления, темы, урок, задачи, «решаем вместе», повторение, справочник, проверка
 {
   const $ = s => document.querySelector(s), app = $('#app'), H = md.inline, B = md.block, esc = md.esc;
   const APK = location.hostname === 'appassets.androidplatform.net';
@@ -8,55 +8,80 @@
   const MARK = { new: ['', 'не начата'], go: ['half', 'начата'], done: ['full', 'освоена'], known: ['ring', 'знаешь по проверке'] };
   const mark = id => { const m = MARK[P.status(id)]; return `<i class="mk ${m[0]}" title="${m[1]}"></i><span class="vh">${m[1]}</span>`; };
   // Следующая тема: начатая, потом первая неосвоенная после точки старта, потом оставшиеся пробелы
-  function next(after) {
-    const from = after !== undefined ? after + 1 : 0, go1 = after === undefined && TOPICS.filter(t => P.status(t.id) === 'go').sort((a, b) => (P.topic(b.id).ts || 0) - (P.topic(a.id).ts || 0))[0];
-    const st = Math.max(from, P.s.start || 0);
-    return go1 || TOPICS.find(t => t.n >= st && !good(t.id)) || TOPICS.find(t => !good(t.id));
+  const LIVE = SUBS.filter(q => TOPICS.some(t => t.sub === q.id)), subj = id => SUBS.find(q => q.id === id), inSub = id => TOPICS.filter(t => t.sub === id);
+  function next(sub, after) {
+    const TT = inSub(sub), from = after !== undefined ? after + 1 : 0, go1 = after === undefined && TT.filter(t => P.status(t.id) === 'go').sort((a, b) => (P.topic(b.id).ts || 0) - (P.topic(a.id).ts || 0))[0];
+    const st = Math.max(from, P.start(sub));
+    return go1 || TT.find(t => t.n >= st && !good(t.id)) || TT.find(t => !good(t.id));
   }
 
-  /* ---------- Учёба ---------- */
-  function curve() { // кривая пути: восемь ступеней от 1 до 11 класса
-    const W = 360, X = i => 24 + i * 44.5, Y = i => 168 - 142 * Math.pow(i / 7, 1.45), done = STAGES.map(s => { const a = of(s.id); return a.filter(t => good(t.id)).length / a.length; });
-    let full = 0; while (full < 8 && done[full] === 1) full++; const pos = Math.min(7, full + (full < 8 ? done[full] : 0));
-    const path = (a, b) => { let d = ''; for (let k = 0; k <= 60; k++) { const i = a + (b - a) * k / 60; d += (k ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(i).toFixed(1); } return d; };
-    return `<svg class="curve" viewBox="0 0 ${W} 200" role="img" aria-label="Путь от 1 до 11 класса"><path d="${path(0, 7)}" class="way"/><path d="${path(0, Math.max(.001, pos))}" class="gone"/>${STAGES.map((s, i) => `<circle cx="${X(i)}" cy="${Y(i)}" r="${done[i] === 1 ? 6 : 4.5}" class="${done[i] === 1 ? 'on' : 'off'}"/><text x="${X(i)}" y="194" text-anchor="middle">${s.g.replace(' класс', '')}</text>`).join('')}<circle cx="${X(pos)}" cy="${Y(pos)}" r="9" class="me"/></svg>`;
-  }
+  /* ---------- Главная: направления ---------- */
+  const PIC = { // маленький рисунок на полосе направления
+    f: '<ellipse cx="48" cy="40" rx="38" ry="14"/><ellipse cx="48" cy="40" rx="38" ry="14" transform="rotate(60 48 40)"/><ellipse cx="48" cy="40" rx="38" ry="14" transform="rotate(120 48 40)"/><circle cx="48" cy="40" r="6" class="d"/><circle cx="86" cy="40" r="4.5" class="r"/>',
+    m: '<path d="M6 70H92M14 78V4"/><path d="M20 12C28 74 56 74 64 12" stroke-width="4"/><circle cx="42" cy="58" r="5.5" class="r"/>',
+    a: '<path d="M48 14L18 44M48 14L78 44M18 44L34 70M18 44L62 70M78 44L62 70"/><circle cx="48" cy="14" r="8" class="d"/><circle cx="18" cy="44" r="7" class="d"/><circle cx="78" cy="44" r="7" class="d"/><circle cx="34" cy="70" r="6" class="d"/><circle cx="62" cy="70" r="6" class="r"/>',
+    z: '<path d="M48 4L82 16V40C82 58 66 70 48 77C30 70 14 58 14 40V16Z" stroke-width="4"/><circle cx="48" cy="35" r="8" class="r"/><path d="M48 42V56" stroke-width="6"/>',
+    r: '<path d="M8 8H60V38H30L18 50V38H8Z" stroke-width="4"/><path d="M68 28H90V62H80V74L66 62H40V50" stroke-width="4"/><circle cx="24" cy="23" r="3.5" class="r"/><circle cx="34" cy="23" r="3.5" class="r"/><circle cx="44" cy="23" r="3.5" class="r"/>'
+  };
+  const cnt = a => a.filter(t => good(t.id)).length, tm = n => pl(n, 'тема', 'темы', 'тем');
   function home() {
-    const n = next(), dn = TOPICS.filter(t => good(t.id)).length, fresh = !P.s.test && !Object.keys(P.s.t).length, due = P.due().length, cur = P.s.cur;
-    const open = n ? n.st : 'e8';
-    app.innerHTML = `<header class="hero"><div class="in"><h1>Математика с 1 по 11 класс</h1>${curve()}
-      ${fresh ? `<p>Сначала найдём, где у тебя твёрдая почва. Проверка короткая: она остановится сама, когда задачи станут незнакомыми.</p><div class="row"><a class="btn inv" href="#proverka">Найти, с чего начать</a><a class="btn line" href="#tema-${TOPICS[0].id}">Начать с нуля</a></div>`
-        : n ? `<p class="nx">${P.status(n.id) === 'go' ? 'Продолжаем' : 'Дальше'}: <strong>${esc(n.t)}</strong><br>${H(n.goal)}</p><div class="row"><a class="btn inv" href="#tema-${n.id}">${P.status(n.id) === 'go' ? 'Продолжить урок' : 'Начать урок'}</a>${cur && BY[cur.id] && cur.k === 'z' ? `<a class="btn line" href="#zadachi-${cur.id}">К задачам: ${cur.i + 1} из ${cur.q.length}</a>` : due ? `<a class="btn line" href="#povtor">Повторить: ${due} ${pl(due, 'тема', 'темы', 'тем')}</a>` : ''}</div>` : '<p>Все темы пройдены. Заходи на повторение, чтобы ничего не забылось.</p>'}
-      </div></header>
-      <main class="in"><p class="sum"><b>${dn}</b> из ${TOPICS.length} тем освоено</p>
-      ${STAGES.map(s => { const a = of(s.id), k = a.filter(t => good(t.id)).length; return `<details class="st" id="st-${s.id}"${s.id === open ? ' open' : ''}><summary><span class="sg">${s.g}</span><span class="sn"><b>${s.t}</b><small>${s.d}</small></span><span class="sc">${k}/${a.length}</span></summary><ol>${a.map(t => `<li><a href="#tema-${t.id}">${mark(t.id)}<span>${esc(t.t)}</span><small>${t.s === 'Арифметика' || t.s === 'Алгебра' ? '' : t.s}</small></a></li>`).join('')}</ol></details>`; }).join('')}
-      <details class="set"><summary>Перенести или сбросить прогресс</summary><p>${APK ? 'Прогресс хранится на этом телефоне, внутри приложения. Если удалить приложение, он пропадёт.' : `Прогресс хранится в этом браузере${window.claude ? ' и в твоём личном хранилище страницы' : ''}.`} Чтобы перенести его в другое место, скопируй код и вставь там.</p>
-        <div class="row"><button class="btn soft" id="exp">Скопировать код</button></div><label for="code">Код прогресса</label><textarea id="code" rows="3" spellcheck="false"></textarea><div class="row"><button class="btn soft" id="imp">Загрузить из кода</button><button class="btn soft" id="rst">Сбросить всё</button></div><p id="msg" role="status"></p></details></main>`;
+    const last = P.sub && subj(P.sub) && inSub(P.sub).length ? P.sub : null, n = last && next(last), cur = P.s.cur && BY[P.s.cur.id] && P.s.cur.k === 'z' ? P.s.cur : null;
+    app.innerHTML = `<header class="hero top"><div class="in"><h1>Физика-математика</h1>${n ? `<p class="nx">${esc(subj(last).t)}, ${P.status(n.id) === 'go' ? 'продолжаем' : 'дальше'}: <strong>${esc(n.t)}</strong></p><div class="row"><a class="btn inv" href="#${cur ? 'zadachi-' + cur.id : 'tema-' + n.id}">${cur ? `К задачам: ${cur.i + 1} из ${cur.q.length}` : P.status(n.id) === 'go' ? 'Продолжить урок' : 'Начать урок'}</a></div>` : '<p>Простыми словами, с примерами из жизни и разбором каждого шага. Выбери, с чего начать.</p>'}</div></header>
+      <main class="subs">${LIVE.map(q => { const a = inSub(q.id), k = cnt(a); return `<a class="sub" data-s="${q.id}" href="#${q.h}"><span class="in"><svg viewBox="0 0 96 82" aria-hidden="true">${PIC[q.id]}</svg><span class="sx"><b>${q.t}</b><small>${q.d}</small><span class="pb"><i style="width:${(k / a.length * 100).toFixed(1)}%"></i></span><small>${k ? `${k} из ${a.length} ${pl(a.length, 'темы', 'тем', 'тем')} освоено` : `${a.length} ${tm(a.length)}`}</small></span></span></a>`; }).join('')}</main>
+      <div class="in"><details class="set"><summary>Перенести или сбросить прогресс</summary><p>${APK ? 'Прогресс хранится на этом телефоне, внутри приложения. При обновлении он остаётся, а если удалить приложение, пропадёт.' : `Прогресс хранится в этом браузере${window.claude ? ' и в твоём личном хранилище страницы' : ''}.`} Чтобы перенести его в другое место, скопируй код и вставь там.</p>
+        <div class="row"><button class="btn soft" id="exp">Скопировать код</button></div><label for="code">Код прогресса</label><textarea id="code" rows="3" spellcheck="false"></textarea><div class="row"><button class="btn soft" id="imp">Загрузить из кода</button><button class="btn soft" id="rst">Сбросить всё</button></div><p id="msg" role="status"></p></details></div>`;
     const msg = $('#msg');
     $('#exp').onclick = () => { $('#code').value = P.out(); const q = navigator.clipboard && navigator.clipboard.writeText($('#code').value); (q || Promise.reject()).then(() => { msg.textContent = 'Код скопирован.'; }).catch(() => { $('#code').select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } msg.textContent = ok ? 'Код скопирован.' : 'Код в поле выше, скопируй его вручную.'; }); };
     $('#imp').onclick = () => { try { P.in($('#code').value); home(); $('.set').open = true; $('#msg').textContent = 'Прогресс загружен: ' + TOPICS.filter(t => good(t.id)).length + ' из ' + TOPICS.length + ' тем освоено.'; $('#msg').scrollIntoView({ block: 'center' }); } catch (e) { msg.textContent = 'Код не подошёл. Проверь, что он скопирован целиком.'; } };
     $('#rst').onclick = e => { if (e.target.dataset.sure) { P.reset(); home(); scrollTo(0, 0); } else { e.target.dataset.sure = 1; e.target.textContent = 'Точно сбросить?'; msg.textContent = 'Все отметки о темах пропадут. Нажми ещё раз, если уверен.'; } };
   }
 
+  /* ---------- Страница направления: ступени и темы ---------- */
+  function curve(sub) { // кривая пути: у математики рост, у физики волна
+    const SG = STAGES.filter(s => (s.sub || 'm') === sub), N = SG.length, W = 360, X = i => 24 + i * 311.5 / (N - 1), Y = sub === 'f' ? i => 92 - 64 * Math.sin(i * Math.PI / 2 - .5) * (.55 + .45 * i / (N - 1)) : i => 168 - 142 * Math.pow(i / (N - 1), 1.45), done = SG.map(s => { const a = of(s.id); return cnt(a) / a.length; });
+    let full = 0; while (full < N && done[full] === 1) full++; const pos = Math.min(N - 1, full + (full < N ? done[full] : 0));
+    const path = (a, b) => { let d = ''; for (let k = 0; k <= 120; k++) { const i = a + (b - a) * k / 120; d += (k ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(i).toFixed(1); } return d; };
+    return `<svg class="curve" viewBox="0 0 ${W} 200" role="img" aria-label="Путь по ступеням"><path d="${path(0, N - 1)}" class="way"/><path d="${path(0, Math.max(.001, pos))}" class="gone"/>${SG.map((s, i) => `<circle cx="${X(i)}" cy="${Y(i)}" r="${done[i] === 1 ? 6 : 4.5}" class="${done[i] === 1 ? 'on' : 'off'}"/><text x="${X(i)}" y="194" text-anchor="middle">${s.g === 'С нуля' ? '0' : s.g.replace(' класс', '')}</text>`).join('')}<circle cx="${X(pos)}" cy="${Y(pos)}" r="9" class="me"/></svg>`;
+  }
+  const NUMG = g => /класс|нуля/.test(g);
+  function subject(q) {
+    const TT = inSub(q.id), SG = STAGES.filter(s => (s.sub || 'm') === q.id && of(s.id).length), n = next(q.id), dn = cnt(TT), fresh = !P.tested(q.id) && !TT.some(t => P.s.t[t.id]), cur = P.s.cur, open = n ? n.st : SG[SG.length - 1].id;
+    app.innerHTML = `<header class="hero"><div class="in"><p class="up"><a href="#">← Все направления</a></p><h1>${q.t2}</h1>${SG.every(s => NUMG(s.g)) ? curve(q.id) : `<svg class="pic" viewBox="0 0 96 82" aria-hidden="true">${PIC[q.id]}</svg>`}
+      ${fresh ? DIAG[q.id] ? `<p>Сначала найдём, где у тебя твёрдая почва. Проверка короткая: она остановится сама, когда задачи станут незнакомыми.</p><div class="row"><a class="btn inv" href="#proverka-${q.h}">Найти, с чего начать</a><a class="btn line" href="#tema-${TT[0].id}">${q.go}</a></div>` : `<p>${q.d}</p><div class="row"><a class="btn inv" href="#tema-${TT[0].id}">${q.go}</a></div>`
+        : n ? `<p class="nx">${P.status(n.id) === 'go' ? 'Продолжаем' : 'Дальше'}: <strong>${esc(n.t)}</strong><br>${H(n.goal)}</p><div class="row"><a class="btn inv" href="#tema-${n.id}">${P.status(n.id) === 'go' ? 'Продолжить урок' : 'Начать урок'}</a>${cur && BY[cur.id] && BY[cur.id].sub === q.id && cur.k === 'z' ? `<a class="btn line" href="#zadachi-${cur.id}">К задачам: ${cur.i + 1} из ${cur.q.length}</a>` : ''}</div>` : '<p>Все темы пройдены. Заходи на повторение, чтобы ничего не забылось.</p>'}
+      </div></header>
+      <main class="in"><p class="sum"><b>${dn}</b> из ${TT.length} ${pl(TT.length, 'темы', 'тем', 'тем')} освоено</p>
+      ${SG.map(s => { const a = of(s.id), k = cnt(a); return `<details class="st" id="st-${s.id}"${s.id === open ? ' open' : ''}><summary>${NUMG(s.g) ? `<span class="sg">${s.g}</span>` : ''}<span class="sn"><b>${s.t}</b><small>${s.d}</small></span><span class="sc">${k}/${a.length}</span></summary><ol>${a.map(t => `<li><a href="#tema-${t.id}">${mark(t.id)}<span>${esc(t.t)}</span><small>${q.id !== 'm' || t.s === 'Арифметика' || t.s === 'Алгебра' ? '' : t.s}</small></a></li>`).join('')}</ol></details>`; }).join('')}</main>`;
+  }
+
   /* ---------- Урок ---------- */
   function lesson(t) {
+    const calc = 'fm'.includes(t.sub), PARTS = [...(t.life ? [['life', 'В жизни']] : []), ['ex', 'Разборы'], ...(t.tog.length ? [['tog', 'Вместе']] : []), ...(t.teach ? [['teach', 'Объясни другому']] : [])];
     const need = t.need.map(id => BY[id]).filter(x => !good(x.id)), all = t.gen.length ? 'задачи не кончаются, числа каждый раз новые' : '';
-    app.innerHTML = `<header class="bar"><div class="in"><a class="back" href="#" aria-label="К списку тем">←</a><span>${stage(t.st).g} · ${esc(t.s)}</span></div></header>
+    app.innerHTML = `<header class="bar"><div class="in"><a class="back" href="#${subj(t.sub).h}" aria-label="К списку тем">←</a><span>${NUMG(stage(t.st).g) ? stage(t.st).g : subj(t.sub).t} · ${esc(t.s)}</span></div></header>
       <main class="in read"><h1>${esc(t.t)}</h1><p class="goal">${H(t.goal)}</p>
       ${need.length ? `<p class="need">Опирается на: ${need.map(x => `<a href="#tema-${x.id}">${esc(x.t)}</a>`).join(', ')}</p>` : ''}
+      ${PARTS.length > 2 ? `<div class="toc scroll" role="navigation" aria-label="Части урока">${PARTS.map(([k, x]) => `<button data-to="${k}">${x}</button>`).join('')}</div>` : ''}
       <section class="say">${B(t.say)}</section>
+      ${t.cmp ? `<section class="cmp"><h2>На что это похоже</h2>${B(t.cmp)}</section>` : ''}
       <section class="rule"><h2>Коротко</h2>${B(t.rule)}</section>
-      <section><h2>Разбор по шагам</h2>${t.ex.map((e, i) => `<div class="ex" data-i="${i}"><div class="eq">${B(e.q)}</div><ol>${e.s.map(x => `<li hidden>${H(x)}</li>`).join('')}</ol><p class="ea" hidden>Ответ: ${H(e.a)}</p><button class="btn soft">Показать первый шаг</button></div>`).join('')}</section>
+      ${t.life ? `<section id="p-life"><h2>В жизни</h2><ul class="life">${t.life.map(x => `<li>${H(x)}</li>`).join('')}</ul></section>` : ''}
+      <section id="p-ex"><h2>${calc ? 'Разбор по шагам' : 'Разборы'}</h2>${t.ex.map((e, i) => `<div class="ex" data-i="${i}"><div class="eq">${B(e.q)}</div>${e.d ? `<div class="dano"><b>Дано</b>${e.d.map(x => `<span>${H(x)}</span>`).join('')}</div>` : ''}<ol>${e.s.map(x => `<li hidden>${/@@/.test(x) ? B(x) : H(x)}</li>`).join('')}</ol><p class="ea" hidden>${calc ? 'Ответ' : 'Вывод'}: ${H(e.a)}</p><button class="btn soft">Показать первый шаг</button></div>`).join('')}</section>
+      ${t.tog.length ? `<section id="p-tog" class="tgs"><h2>Решаем вместе</h2><p>${calc ? 'Ты делаешь шаг, я сразу проверяю. Так рука привыкает к порядку.' : 'Разбираем случай по шагам: ты решаешь, я подсказываю.'}</p><a class="btn soft" href="#vmeste-${t.id}">${t.tog.length > 1 ? `Решать вместе: ${t.tog.length} ${pl(t.tog.length, 'задача', 'задачи', 'задач')}` : 'Решать вместе'}</a></section>` : ''}
       ${t.oops && t.oops.length ? `<section class="oops"><h2>Где ошибаются</h2><ul>${t.oops.map(o => `<li>${H(o)}</li>`).join('')}</ul></section>` : ''}
-      <section class="end"><h2>Теперь сам</h2><p>Десять задач, от простых к трудным. ${all ? 'Можно решать сколько угодно раз: ' + all + '.' : ''}</p></section></main>
-      <div class="dock"><div class="in"><button class="btn big" id="solve">${P.s.cur && P.s.cur.id === t.id && P.s.cur.k === 'z' ? `Продолжить задачи: ${P.s.cur.i + 1} из ${P.s.cur.q.length}` : 'Решать задачи'}</button></div></div>`;
+      ${t.teach ? `<section id="p-teach" class="teach"><h2>Объясни другому</h2><p>Если смог объяснить, значит, понял сам.</p><h3>Ребёнку, в двух словах</h3><p>${H(t.teach.say)}</p><h3>Вопрос ученику</h3><p>${H(t.teach.ask[0])}</p><details><summary>Ответ</summary><p>${H(t.teach.ask[1])}</p></details><h3>${calc ? 'Покажи дома' : 'Попробуй на деле'}</h3><p>${H(t.teach.do)}</p></section>` : ''}
+      ${t.src ? `<section class="src"><h2>Источники</h2><ul>${t.src.map(x => `<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('')}</ul></section>` : ''}
+      <section class="end"><h2>${calc ? 'Теперь сам' : 'Проверь себя'}</h2><p>${calc ? 'Десять задач, от простых к трудным.' : 'Короткие вопросы по теме, от простых к хитрым.'} ${all ? 'Можно решать сколько угодно раз: ' + all + '.' : ''}</p></section></main>
+      <div class="dock"><div class="in"><button class="btn big" id="solve">${P.s.cur && P.s.cur.id === t.id && P.s.cur.k === 'z' ? `Продолжить задачи: ${P.s.cur.i + 1} из ${P.s.cur.q.length}` : calc ? 'Решать задачи' : 'Ответить на вопросы'}</button></div></div>`;
+    app.querySelectorAll('[data-to]').forEach(b => b.onclick = () => $('#p-' + b.dataset.to).scrollIntoView({ behavior: 'smooth', block: 'start' }));
     app.querySelectorAll('.ex').forEach(x => { const b = x.querySelector('button'), li = [...x.querySelectorAll('li')]; let k = 0; b.onclick = () => { if (P.status(t.id) === 'new') P.put(t.id, { st: 'go' }); if (k < li.length) li[k++].hidden = false; if (k === li.length) { x.querySelector('.ea').hidden = false; b.remove(); } else b.textContent = 'Следующий шаг'; }; });
     $('#solve').onclick = () => go('zadachi-' + t.id);
   }
 
   /* ---------- Одна задача: ввод, проверка, подсказка, решение ---------- */
-  const HINT = { num: 'Число или дробь: 5; −3; 3/4; 0,75; 1 2/3', set: 'Все ответы через точку с запятой. Если их нет, нажми «нет»', pair: 'Числа по порядку через точку с запятой', int: 'Промежуток: (2;5], через ∪, если кусков несколько', expr: 'Выражение, например 2x^2−3x+1' };
+  const HINT = { ph: 'Число или выражение: 120/60 посчитаю сам', num: 'Число или дробь: 5; −3; 3/4; 0,75; 1 2/3', set: 'Все ответы через точку с запятой. Если их нет, нажми «нет»', pair: 'Числа по порядку через точку с запятой', int: 'Промежуток: (2;5], через ∪, если кусков несколько', expr: 'Выражение, например 2x^2−3x+1' };
   function keys(p, t) {
+    if (p.ph) { const w = p.q + p.s + [].concat(p.h || []).join(' '), tr = /\\(sin|cos|tg|arc)|°|угл|угол/.test(w); return [['7', '8', '9', '/', '⌫'], ['4', '5', '6', '·', '−'], ['1', '2', '3', '(', ')'], ['0', ',', M.kind(p) === 'num' ? '+' : ';', '√', '·10^'], ...(tr ? [['sin', 'cos', 'tg', 'arcsin', '^']] : [['^', 'π']])]; }
     const k = M.kind(p), st = +t.st[1], ex = [];
     if (k === 'int') return [['(', '[', ']', ')', '⌫'], ['7', '8', '9', '{', '}'], ['4', '5', '6', '−', '/'], ['1', '2', '3', '∞', '√'], ['0', ',', ';', '∪', 'нет']];
     const v = k === 'expr' ? [...new Set([...M.vars(M.parse(p.a.e)), 'x'])].filter((x, i, a) => a.length === 1 || M.vars(M.parse(p.a.e)).has(x)) : [];
@@ -65,13 +90,13 @@
     rows.push(ex.slice(0, 5)); return rows.filter(r => r.length);
   }
   // Голая формула без слов: добавляем, что с ней сделать
-  const ask = p => { const k = M.kind(p), q = p.q; if (k === 'opts' || !/^\$[^$]+\$\.?$/.test(q.trim())) return q; const f = k === 'expr' ? (p.a.f === 'prod' ? 'Разложи на множители' : p.a.f === 'sum' ? 'Раскрой скобки и приведи подобные' : 'Упрости') : k === 'num' && !/[=<>]|\\[lg]e/.test(q) ? 'Вычисли' : 'Реши'; return f + ': ' + q; };
+  const ask = p => { const k = M.kind(p), q = p.q; if (p.ph || k === 'opts' || !/^\$[^$]+\$\.?$/.test(q.trim())) return q; const f = k === 'expr' ? (p.a.f === 'prod' ? 'Разложи на множители' : p.a.f === 'sum' ? 'Раскрой скобки и приведи подобные' : 'Упрости') : k === 'num' && !/[=<>]|\\[lg]e/.test(q) ? 'Вычисли' : 'Реши'; return f + ': ' + q; };
   // opt: {once: одна попытка без подсказок (проверка), done(ok), t}
   function problem(box, p, o) {
     const k = M.kind(p), t = o.t, tries = k === 'opts' ? 1 : 2; let miss = 0, shown = 0, over = false; const hs = [].concat(p.h || []);
     const order = k === 'opts' ? M.rng(o.seed || 1).sh(p.opts.map((_, i) => i)) : [];
-    box.innerHTML = `<div class="q">${B(ask(p))}</div>${k === 'opts' ? `<div class="opts">${order.map(i => `<button class="opt" data-i="${i}">${H(p.opts[i])}</button>`).join('')}</div>`
-      : `<form class="ans"><label class="vh" for="inp">Ответ</label><div class="fld"><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" ${touch ? 'inputmode="none"' : ''} placeholder="Твой ответ">${p.u ? `<span>${esc(p.u)}</span>` : ''}</div><p class="pre" id="pre">${HINT[k]}</p><div class="pad" aria-label="Клавиатура">${keys(p, t).map(r => `<div>${r.map(x => `<button type="button" data-k="${x}"${x === '⌫' ? ' aria-label="Стереть"' : ''}>${x === '⌫' ? '<svg viewBox="0 0 24 18" width="24"><path d="M8 2h13v14H8L2 9zM11 6l6 6M17 6l-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' : /^[a-z]$/.test(x) ? `<em>${x}</em>` : x}</button>`).join('')}</div>`).join('')}</div><button class="btn big" type="submit">Проверить</button></form>`}
+    box.innerHTML = `<div class="q">${B(ask(p))}</div>${p.k && p.k.length ? `<p class="ref"><b>Из справочника:</b> ${p.k.map(x => H(K[x] || x)).join('; ')}</p>` : ''}${k === 'opts' ? `<div class="opts">${order.map(i => `<button class="opt" data-i="${i}">${H(p.opts[i])}</button>`).join('')}</div>`
+      : `<form class="ans"><label class="vh" for="inp">Ответ</label><div class="fld"><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" ${touch ? 'inputmode="none"' : ''} placeholder="Твой ответ">${p.u ? `<span>${esc(p.u)}</span>` : ''}</div><p class="pre" id="pre">${HINT[p.ph && k === 'num' ? 'ph' : k]}</p><div class="pad" aria-label="Клавиатура">${keys(p, t).map(r => `<div>${r.map(x => `<button type="button" data-k="${x}"${x === '⌫' ? ' aria-label="Стереть"' : x.length > 3 ? ' class="wd"' : ''}>${x === '⌫' ? '<svg viewBox="0 0 24 18" width="24"><path d="M8 2h13v14H8L2 9zM11 6l6 6M17 6l-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>' : /^[a-z]$/.test(x) ? `<em>${x}</em>` : x}</button>`).join('')}</div>`).join('')}</div><button class="btn big" type="submit">Проверить</button></form>`}
       <div class="fb" role="status"></div><div class="row aid">${o.once ? '<button class="btn soft" data-a="idk">Не знаю</button>' : `<button class="btn soft" data-a="hint">Подсказка</button><button class="btn soft" data-a="sol">Показать решение</button>`}</div>`;
     const fb = box.querySelector('.fb'), inp = box.querySelector('#inp'), aid = box.querySelector('.aid');
     const sol = ok => `<div class="sol"><p>Ответ: <strong>${H(M.show(p))}${p.u ? ' ' + esc(p.u) : ''}</strong></p>${B(p.s)}</div>`;
@@ -89,13 +114,13 @@
       const d = document.createElement('div'); d.className = 'hint'; d.innerHTML = `<p>${H(hs[shown++])}</p>`; fb.before(d); if (shown >= hs.length) e.target.remove();
     };
     if (!inp) return;
-    const pre = box.querySelector('#pre'), look = () => { let s = inp.value.trim(), h = ''; if (s && k !== 'int') try { if (/[\/^√]|\d\s+\d/.test(s)) h = 'Читаю как ' + s.split(';').map(z => md.tex(M.tex(z))).join(' ; '); } catch (e) { h = ''; } if (h) pre.innerHTML = h; else pre.textContent = s ? '' : HINT[k]; };
+    const pre = box.querySelector('#pre'), look = () => { let s = inp.value.trim(), h = ''; if (p.ph) { if (!s) { pre.textContent = HINT[k === 'num' ? 'ph' : k]; return; } if (k === 'num' && /[^\d,.\-−]/.test(s)) try { const v = M.calc(s); if (Number.isFinite(v)) h = 'Считаю: ' + md.tex(M.tex(M.lexph(s)) + M.eq(v, 4)); } catch (e) { h = ''; } if (h) pre.innerHTML = h; else pre.textContent = ''; return; } if (s && k !== 'int') try { if (/[\/^√]|\d\s+\d/.test(s)) h = 'Читаю как ' + s.split(';').map(z => md.tex(M.tex(z))).join(' ; '); } catch (e) { h = ''; } if (h) pre.innerHTML = h; else pre.textContent = s ? '' : HINT[k]; };
     const put = x => { let a = inp.selectionStart, b = inp.selectionEnd; if (a === null) a = b = inp.value.length; if (x === '⌫') { if (a === b) a = Math.max(0, a - 1); x = ''; } else if (x === 'пробел') x = ' '; if (x === 'нет') { inp.value = 'нет'; a = 3; } else { if (inp.value === 'нет') { inp.value = ''; a = b = 0; } inp.value = inp.value.slice(0, a) + x + inp.value.slice(b); a += x.length; } inp.focus({ preventScroll: true }); inp.setSelectionRange(a, a); look(); };
     box.querySelector('.pad').onclick = e => { const b = e.target.closest('button'); if (b) put(b.dataset.k); };
     inp.oninput = look; if (!touch) inp.focus({ preventScroll: true });
     box.querySelector('form').onsubmit = e => {
       e.preventDefault(); if (over) return; if (!inp.value.trim()) { fb.className = 'fb'; fb.innerHTML = '<p class="w">Введи ответ или открой подсказку.</p>'; return; }
-      const r = M.check(p, inp.value); if (r.ok) return end(true); if (r.soft) { fb.className = 'fb soft'; fb.innerHTML = `<p class="w">${esc(r.soft)}</p>`; return; } bad();
+      const r = M.check(p, inp.value); if (r.ok) return end(true); if (r.soft) {  fb.className = 'fb soft'; fb.innerHTML = `<p class="w">${esc(r.soft)}</p>`; return; } bad(r.m);
     };
   }
 
@@ -111,12 +136,27 @@
       problem($('#box'), x.p, { t, seed: x.seed, done: ok => { c.r[c.i] = ok ? 1 : 0; if (c.q[c.i][0] === 's') P.seen(t.id, c.q[c.i]); c.i++; P.cur(c); step(); } });
     };
     const finish = () => {
-      const k = c.r.filter(Boolean).length, n = c.q.length, pass = P.result(t.id, k / n), nx = next(t.n), miss = c.q.map((q, j) => c.r[j] ? null : q).filter(Boolean); P.cur(null);
+      const k = c.r.filter(Boolean).length, n = c.q.length, pass = P.result(t.id, k / n), nx = next(t.sub, t.n), miss = c.q.map((q, j) => c.r[j] ? null : q).filter(Boolean); P.cur(null);
       app.innerHTML = frame('tema-' + t.id, esc(t.t)); scrollTo(0, 0);
-      $('#box').innerHTML = `<div class="res"><p class="big">${k} из ${n}</p><h1>${pass ? 'Тема освоена' : k / n >= .5 ? 'Почти получилось' : 'Тема пока сырая, и это нормально'}</h1><p>${pass ? 'Вернём её на повторение через несколько дней, чтобы не забылась.' : 'Для зачёта нужно 80%. Перечитай «Коротко» и реши ещё десять: числа будут другими.'}</p><div class="row">${pass && nx ? `<a class="btn big" href="#tema-${nx.id}">Дальше: ${esc(nx.t)}</a>` : ''}<button class="btn ${pass ? 'soft' : 'big'}" id="again">Ещё десять задач</button><a class="btn soft" href="#tema-${t.id}">К объяснению</a></div>${miss.length ? `<h2>Разобрать ошибки</h2>${miss.map(q => { const p = M.make(t, q); return `<details class="mis"><summary>${H(ask(p).replace(/\n*@@\d+@@\n*/g, ' '))}</summary><p>Ответ: <strong>${H(M.show(p))}${p.u ? ' ' + esc(p.u) : ''}</strong></p>${B(p.s)}</details>`; }).join('')}` : ''}</div>`;
+      $('#box').innerHTML = `<div class="res"><p class="big">${k} из ${n}</p><h1>${pass ? 'Тема освоена' : k / n >= .5 ? 'Почти получилось' : 'Тема пока сырая, и это нормально'}</h1><p>${pass ? 'Вернём её на повторение через несколько дней, чтобы не забылась.' : 'Для зачёта нужно 80%. ' + (t.gen.length ? 'Перечитай «Коротко» и реши ещё десять: числа будут другими.' : 'Перечитай «Коротко» и разборы, потом попробуй ещё раз.')}</p><div class="row">${pass && nx ? `<a class="btn big" href="#tema-${nx.id}">Дальше: ${esc(nx.t)}</a>` : ''}<button class="btn ${pass ? 'soft' : 'big'}" id="again">${t.gen.length ? 'Ещё десять задач' : 'Пройти ещё раз'}</button><a class="btn soft" href="#tema-${t.id}">К объяснению</a></div>${miss.length ? `<h2>Разобрать ошибки</h2>${miss.map(q => { const p = M.make(t, q); return `<details class="mis"><summary>${H(ask(p).replace(/\n*@@\d+@@\n*/g, ' '))}</summary><p>Ответ: <strong>${H(M.show(p))}${p.u ? ' ' + esc(p.u) : ''}</strong></p>${B(p.s)}</details>`; }).join('')}` : ''}</div>`;
       $('#again').onclick = () => practice(t); badge();
     };
     step();
+  }
+
+  /* ---------- Решаем вместе: задача по маленьким шагам ---------- */
+  function together(t, g = 0) {
+    const z = t.tog[g]; let i = 0; const log = [];
+    const step = () => {
+      app.innerHTML = frame('tema-' + t.id, 'Вместе: ' + esc(t.t)); scrollTo(0, 0);
+      const main = $('#box').parentNode, big = document.createElement('div'); big.className = 'tz'; big.innerHTML = `<div class="q">${B(z.q)}</div>${log.length ? `<ol class="lg">${log.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${H(x.q.replace(/\n*@@\d+@@\n*/g, ' '))} <strong>${H(x.a)}</strong></li>`).join('')}</ol>` : ''}`; main.insertBefore(big, $('#box'));
+      if (i >= z.st.length) {
+        P.put(t.id, { tg: Math.max(P.topic(t.id).tg || 0, g + 1), st: P.topic(t.id).st || 'go' });
+        $('#box').innerHTML = `<div class="res"><h1>${log.every(x => x.ok) ? 'Решено, каждый шаг твой' : 'Решено вместе'}</h1><p>${H(z.end)}</p><div class="row">${t.tog[g + 1] ? '<button class="btn big" id="more">Следующая задача</button>' : `<a class="btn big" href="#zadachi-${t.id}">${'fm'.includes(t.sub) ? 'Теперь сам: задачи' : 'Проверить себя'}</a>`}<a class="btn soft" href="#tema-${t.id}">К объяснению</a></div></div>`; if ($('#more')) $('#more').onclick = () => together(t, g + 1); return;
+      }
+      const h = document.createElement('p'); h.className = 'stp'; h.textContent = `Шаг ${i + 1} из ${z.st.length}`; big.after(h); const p = z.st[i];
+      problem($('#box'), p, { t, seed: i * 31 + g + 5, done: ok => { log.push({ ok, q: p.q, a: M.show(p) + (p.u && !p.opts ? ' ' + esc(p.u) : '') }); i++; step(); } });
+    }; step();
   }
 
   /* ---------- Повторение ---------- */
@@ -141,32 +181,35 @@
     }; step();
   }
 
-  /* ---------- Формулы ---------- */
-  function rules() {
-    app.innerHTML = `<main class="in"><h1>Формулы</h1><label class="vh" for="find">Поиск</label><input id="find" type="search" placeholder="Найти тему: логарифм, модуль, площадь"><div id="fl"></div></main>`;
-    const low = s => s.toLowerCase().replace(/ё/g, 'е'), draw = () => { const q = low($('#find').value.trim()); const a = TOPICS.filter(t => !q || low(t.t + ' ' + t.goal + ' ' + t.s + ' ' + t.rule).includes(q)); $('#fl').innerHTML = a.length ? STAGES.map(s => { const b = a.filter(t => t.st === s.id); return b.length ? `<h2>${s.g}: ${s.t}</h2>${b.map(t => `<div class="fr"><h3><a href="#tema-${t.id}">${esc(t.t)}</a></h3>${B(t.rule)}</div>`).join('')}` : ''; }).join('') : '<p>Ничего не нашлось. Попробуй одно слово.</p>'; };
+  /* ---------- Справочник ---------- */
+  const tabs = (at, hs) => LIVE.length > 1 ? `<div class="tabs scroll">${LIVE.filter(q => !hs || hs[q.id]).map(q => `<a href="#${at}-${q.h}" data-s="${q.id}"${q.id === P.sub ? ' aria-current="page"' : ''}>${q.t}</a>`).join('')}</div>` : '';
+  function rules(q) {
+    P.sub = q.id; const TT = inSub(q.id);
+    app.innerHTML = `<main class="in"><h1>Справочник</h1>${tabs('formuly')}<label class="vh" for="find">Поиск</label><input id="find" type="search" placeholder="${{ f: 'Найти: плотность, ток, линза', m: 'Найти: логарифм, модуль, площадь', a: 'Найти: MCP, агент, Python', z: 'Найти: фишинг, SQL, пароль', r: 'Найти: вопрос, пауза, подколка' }[q.id]}">${q.id === 'f' ? `<div id="tb">${TABLES.map(x => `<details class="tbl"><summary>${x.t}</summary>${fig.draw.table({ h: x.h, r: x.r })}</details>`).join('')}</div>` : ''}<div id="fl"></div></main>`;
+    const low = s => s.toLowerCase().replace(/ё/g, 'е'), draw = () => { const z = low($('#find').value.trim()); const a = TT.filter(t => !z || low(t.t + ' ' + t.goal + ' ' + t.s + ' ' + t.rule).includes(z)); if ($('#tb')) $('#tb').hidden = !!z; $('#fl').innerHTML = a.length ? STAGES.map(s => { const b = a.filter(t => t.st === s.id); return b.length ? `<h2>${NUMG(s.g) ? s.g + ': ' : ''}${s.t}</h2>${b.map(t => `<div class="fr"><h3><a href="#tema-${t.id}">${esc(t.t)}</a></h3>${B(t.rule)}</div>`).join('')}` : ''; }).join('') : '<p>Ничего не нашлось. Попробуй одно слово.</p>'; };
     $('#find').oninput = draw; draw();
   }
 
   /* ---------- Стартовая проверка ---------- */
-  const DIAG = { e1: [['poryadok', 1], ['stolbik', 1], ['zadachi4', 2]], e2: [['drobplus', 1], ['drobmul', 1], ['desyat', 2], ['procent', 1]], e3: [['minusmul', 2], ['modul', 1], ['uravn', 1], ['proporcii', 0]], e4: [['stepen', 0], ['fsu', 0], ['mnozhiteli', 1], ['sistemy', 1], ['treug', 0]], e5: [['korni2', 2], ['kvur', 0], ['parabola', 0], ['pifagor', 1]], e6: [['intervaly', 0], ['nermodul', 0], ['arifprog', 0], ['krugtrig', 1], ['veroyat', 1]], e7: [['triguravn', 0], ['proizvprav', 0], ['issled', 0], ['stereo2', 0]], e8: [['pokaz', 0], ['logar', 0], ['integral', 0], ['piramida', 0]] };
-  function test() {
-    const was = P.s.test;
-    app.innerHTML = `<main class="in"><h1>Найти, с чего начать</h1><p>Задачи идут от простых к трудным, по несколько на каждый класс. Как только в классе не сойдутся две, проверка остановится. Подсказок здесь нет, а «Не знаю» это честный и полезный ответ.</p>${was ? `<p>Прошлая проверка: ${was.ok} из ${was.n}. Новая заменит её, освоенные темы останутся.</p>` : ''}<button class="btn big" id="go">Начать проверку</button></main>`;
+  const DIAG = { m: { e1: [['poryadok', 1], ['stolbik', 1], ['zadachi4', 2]], e2: [['drobplus', 1], ['drobmul', 1], ['desyat', 2], ['procent', 1]], e3: [['minusmul', 2], ['modul', 1], ['uravn', 1], ['proporcii', 0]], e4: [['stepen', 0], ['fsu', 0], ['mnozhiteli', 1], ['sistemy', 1], ['treug', 0]], e5: [['korni2', 2], ['kvur', 0], ['parabola', 0], ['pifagor', 1]], e6: [['intervaly', 0], ['nermodul', 0], ['arifprog', 0], ['krugtrig', 1], ['veroyat', 1]], e7: [['triguravn', 0], ['proizvprav', 0], ['issled', 0], ['stereo2', 0]], e8: [['pokaz', 0], ['logar', 0], ['integral', 0], ['piramida', 0]] },
+    f: { f1: [['fvel', 1], ['fperevod', 0], ['fvyraz', 1]], f2: [['fskorost', 0], ['fplotn', 0], ['fdavl', 0], ['frab', 1]], f3: [['fteplo', 1], ['fom', 0], ['fparal', 0], ['ftokp', 1]], f4: [['fput', 0], ['fpad', 0], ['fnewt', 1], ['fimp', 0]], f5: [['fbros', 1], ['fizo', 0], ['fmend', 0], ['fterm', 0]], f6: [['fkul', 0], ['feds', 0], ['famp', 0], ['find', 1]], f7: [['fgarm', 0], ['ftrans', 0], ['femv', 0]], f8: [['ffoton', 0], ['fpolur', 0], ['fsvyaz', 0]] } };
+  function test(sb) {
+    const DG = DIAG[sb.id], SG = STAGES.filter(q => (q.sub || 'm') === sb.id), was = P.tested(sb.id); P.sub = sb.id;
+    app.innerHTML = `<main class="in"><h1>Найти, с чего начать</h1>${tabs('proverka', DIAG)}<p>Задачи идут от простых к трудным, по несколько на каждую ступень. Как только на ступени не сойдутся две, проверка остановится. Подсказок здесь нет, а «Не знаю» это честный и полезный ответ.</p>${was ? `<p>Прошлая проверка: ${was.ok} из ${was.n}. Новая заменит её, освоенные темы останутся.</p>` : ''}<button class="btn big" id="go">Начать проверку</button></main>`;
     $('#go').onclick = () => {
       const seed = Date.now(), r = M.rng(seed); let s = 0, j = 0; const log = [];
       const step = () => {
-        const sid = STAGES[s].id, L = DIAG[sid];
-        if (j >= L.length) { if (log.filter(x => x.s === s && !x.ok).length >= 2 || s === 7) return end(); s++; j = 0; return step(); }
-        const [id, g] = L[j], t = BY[id]; app.innerHTML = `<header class="bar"><div class="in"><a class="back" href="#" aria-label="Выйти">←</a><span>Проверка: ${STAGES[s].g}, задача ${j + 1} из ${L.length}</span></div></header><main class="in work"><div class="dots">${L.map((_, i) => { const x = log.find(z => z.s === s && z.j === i); return `<i class="${x ? x.ok ? 'ok' : 'no' : i === j ? 'now' : ''}"></i>`; }).join('')}</div><div id="box"></div></main>`; scrollTo(0, 0);
+        const sid = SG[s].id, L = DG[sid];
+        if (j >= L.length) { if (log.filter(x => x.s === s && !x.ok).length >= 2 || s === SG.length - 1) return end(); s++; j = 0; return step(); }
+        const [id, g] = L[j], t = BY[id]; app.innerHTML = `<header class="bar"><div class="in"><a class="back" href="#${sb.h}" aria-label="Выйти">←</a><span>Проверка: ${SG[s].g}, задача ${j + 1} из ${L.length}</span></div></header><main class="in work"><div class="dots">${L.map((_, i) => { const x = log.find(z => z.s === s && z.j === i); return `<i class="${x ? x.ok ? 'ok' : 'no' : i === j ? 'now' : ''}"></i>`; }).join('')}</div><div id="box"></div></main>`; scrollTo(0, 0);
         problem($('#box'), t.gen[g](M.rng(r.i(1, 1e9))), { t, once: true, seed: r.i(1, 1e6), done: ok => { log.push({ s, j, id, ok }); j++; step(); } });
       };
       const end = () => {
-        const stop = log.filter(x => x.s === s && !x.ok).length >= 2 ? s : 8, gaps = log.filter(x => !x.ok && x.s < stop).map(x => x.id);
-        TOPICS.forEach(t => { const i = STAGES.findIndex(q => q.id === t.st); const hit = log.find(x => x.id === t.id); if (P.status(t.id) === 'done') return; const kn = i < stop ? !(hit && !hit.ok) : !!(hit && hit.ok); if (kn) P.put(t.id, { st: 'known' }); else if (P.status(t.id) === 'known') P.put(t.id, { st: 'new' }); });
-        const first = gaps[0] ? BY[gaps[0]] : stop < 8 ? of(STAGES[stop].id).find(t => !good(t.id)) : null; P.test({ ok: log.filter(x => x.ok).length, n: log.length }, first ? first.n : 0);
-        app.innerHTML = frame('', 'Проверка'); scrollTo(0, 0);
-        $('#box').innerHTML = `<div class="res"><p class="big">${log.filter(x => x.ok).length} из ${log.length}</p><h1>${first ? `Начинаем с темы «${esc(first.t)}»` : 'Школьная программа у тебя в руках'}</h1><p>${stop === 0 ? 'Пойдём с самого начала, эти темы короткие.' : stop < 8 ? `Всё до уровня «${STAGES[stop].g}» отмечено как знакомое${gaps.length ? ', кроме пробелов ниже' : ''}. Любую тему всё равно можно открыть и повторить.` : 'Можно выбрать любую тему и решать трудные задачи.'}</p>${gaps.length ? `<h2>Пробелы, которые закроем первыми</h2><ul class="lst">${gaps.map(id => `<li><a href="#tema-${id}">${esc(BY[id].t)}</a></li>`).join('')}</ul>` : ''}<div class="row">${first ? `<a class="btn big" href="#tema-${first.id}">Начать урок</a>` : ''}<a class="btn soft" href="#">Ко всем темам</a></div></div>`;
+        const stop = log.filter(x => x.s === s && !x.ok).length >= 2 ? s : SG.length, gaps = log.filter(x => !x.ok && x.s < stop).map(x => x.id);
+        inSub(sb.id).forEach(t => { const i = SG.findIndex(q => q.id === t.st); const hit = log.find(x => x.id === t.id); if (P.status(t.id) === 'done') return; const kn = i < stop ? !(hit && !hit.ok) : !!(hit && hit.ok); if (kn) P.put(t.id, { st: 'known' }); else if (P.status(t.id) === 'known') P.put(t.id, { st: 'new' }); });
+        const first = gaps[0] ? BY[gaps[0]] : stop < SG.length ? of(SG[stop].id).find(t => !good(t.id)) : null; P.test(sb.id, { ok: log.filter(x => x.ok).length, n: log.length }, first ? first.n : 0);
+        app.innerHTML = frame(sb.h, 'Проверка'); scrollTo(0, 0);
+        $('#box').innerHTML = `<div class="res"><p class="big">${log.filter(x => x.ok).length} из ${log.length}</p><h1>${first ? `Начинаем с темы «${esc(first.t)}»` : 'Школьная программа у тебя в руках'}</h1><p>${stop === 0 ? 'Пойдём с самого начала, эти темы короткие.' : stop < SG.length ? `Всё до ступени «${SG[stop].t}» отмечено как знакомое${gaps.length ? ', кроме пробелов ниже' : ''}. Любую тему всё равно можно открыть и повторить.` : 'Можно выбрать любую тему и решать трудные задачи.'}</p>${gaps.length ? `<h2>Пробелы, которые закроем первыми</h2><ul class="lst">${gaps.map(id => `<li><a href="#tema-${id}">${esc(BY[id].t)}</a></li>`).join('')}</ul>` : ''}<div class="row">${first ? `<a class="btn big" href="#tema-${first.id}">Начать урок</a>` : ''}<a class="btn soft" href="#${sb.h}">Ко всем темам</a></div></div>`;
       };
       step();
     };
@@ -175,10 +218,12 @@
   /* ---------- Переходы ---------- */
   const badge = () => { const n = P.due().length, b = $('#due'); b.hidden = !n; b.textContent = n; };
   function route() {
-    const h = location.hash.slice(1), [a, id] = h.split('-'), t = BY[id]; let r = 'home';
-    if (a === 'tema' && t) lesson(t); else if (a === 'zadachi' && t) practice(t); else if (h === 'povtor') { r = h; review(); } else if (h === 'formuly') { r = h; rules(); } else if (h === 'proverka') { r = h; test(); } else home();
-    document.body.dataset.v = a || 'home'; document.querySelectorAll('#nav a').forEach(x => { if (x.dataset.r === r) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
-    document.title = t ? t.t + ' · Математика 1–11' : 'Математика 1–11'; badge(); scrollTo(0, 0);
+    const h = location.hash.slice(1), [a, id] = h.split('-'), t = BY[id], byH = x => LIVE.find(q => q.h === x), dflt = LIVE.find(q => q.id === P.sub) || LIVE[0], sb = byH(a); let r = 'home', s = '';
+    if (['tema', 'zadachi', 'vmeste'].includes(a) && t) { P.sub = s = t.sub; if (a === 'tema') lesson(t); else if (a === 'zadachi') practice(t); else if (t.tog.length) together(t); else lesson(t); }
+    else if (h === 'povtor') { r = h; review(); } else if (a === 'formuly') { r = a; rules(byH(id) || dflt); s = P.sub; } else if (a === 'proverka') { r = a; test([byH(id), dflt, LIVE.find(q => DIAG[q.id])].find(q => q && DIAG[q.id])); s = P.sub; }
+    else if (sb) { P.sub = s = sb.id; subject(sb); } else home();
+    document.body.dataset.v = a || 'home'; document.body.dataset.s = s; document.querySelectorAll('#nav a').forEach(x => { if (x.dataset.r === r) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    document.title = t ? t.t + ' · Физика-математика' : 'Физика-математика'; badge(); scrollTo(0, 0);
   }
   P.read(); P.onsync = () => { badge(); if (!location.hash || location.hash === '#') home(); }; addEventListener('hashchange', route); route(); P.cloud();
 }

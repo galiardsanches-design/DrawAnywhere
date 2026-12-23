@@ -8,7 +8,7 @@ function lex(s) {
     const r = s.slice(i); let m;
     if ((m = r.match(/^\s+/))) { i += m[0].length; continue; }
     if ((m = r.match(/^\d+(\.\d+)?/))) t.push({ k: 'n', v: +m[0] });
-    else if ((m = r.match(/^\^\{?\\circ\}?/))) t.push({ k: 'deg' });
+    else if ((m = r.match(/^\^\{\\circ\}|^\^\\circ/))) t.push({ k: 'deg' });
     else if ((m = r.match(/^\\(text|operatorname|mathrm)\{([^}]*)\}/))) throw Error('текст');
     else if ((m = r.match(/^\\([a-z]+)/i))) t.push({ k: '\\' + m[1] });
     else if ((m = r.match(/^[a-zα-ω]('*)/i))) t.push({ k: 'v', v: m[0] });
@@ -22,7 +22,7 @@ function evalTex(s, env = {}) {
   const t = lex(s); let i = 0, abs = 0; const pk = () => t[i] && t[i].k, eat = k => { if (pk() !== k) throw Error('ждал ' + k + ' вместо ' + pk()); i++; };
   const GRP = () => { if (pk() === '{') { i++; const v = sum(); eat('}'); return v; } const x = t[i]; if (x.k === 'n' && x.v >= 10 && Number.isInteger(x.v)) { const d = String(x.v); x.v = +d.slice(1); if (!d.slice(1)) i++; return +d[0]; } return atom(); };
   function sum() { let a = prod(); while (pk() === '+' || pk() === '-') { const o = t[i++].k, b = prod(); a = o === '+' ? a + b : a - b; } return a; }
-  const START = k => ['n', 'v', '(', '\\frac', '\\sqrt', '\\pi', '{', '\\sin', '\\cos', '\\tg', '\\ctg', '\\ln', '\\lg', '\\log', '\\alpha', '\\beta', '\\varphi', '\\arcsin', '\\arccos', '\\arctg', '['].includes(k) || k === '|' && !abs || /^\\(rho|eta|lambda|mu|nu|omega|Omega|varepsilon|epsilon|Phi|tau|sigma|theta|delta|chi|psi|alpha|beta|varphi|gamma)$/.test(k);
+  const START = k => ['n', 'v', '(', '\\frac', '\\sqrt', '\\pi', '{', '\\sin', '\\cos', '\\tg', '\\ctg', '\\ln', '\\lg', '\\log', '\\alpha', '\\beta', '\\varphi', '\\arcsin', '\\arccos', '\\arctg', '['].includes(k) || k === '|' && !abs || /^\\(rho|eta|lambda|mu|nu|omega|Omega|varepsilon|epsilon|Phi|tau|sigma|theta|delta|chi|psi|Gamma|alpha|beta|varphi|gamma)$/.test(k);
   function prod(fn) {
     let a = un();
     for (;;) {
@@ -41,7 +41,7 @@ function evalTex(s, env = {}) {
     const x = t[i++]; if (!x) throw Error('конец');
     if (x.k === 'n') return x.v;
     if (x.k === '\\pi') return Math.PI;
-    if (x.k === 'v' || /^\\(rho|eta|lambda|mu|nu|omega|Omega|varepsilon|epsilon|Phi|tau|sigma|theta|delta|chi|psi|alpha|beta|varphi|gamma)$/.test(x.k)) { let n = x.v || x.k; if (pk() === '_') { i++; if (pk() === '{') { while (pk() !== '}') { n += t[i].v || t[i].k; i++; } i++; } else { n += t[i].v || t[i].k; i++; } } if (n in env) return env[n]; if (n === 'e') return Math.E; const er = Error('буква ' + n); er.v = n; throw er; }
+    if (x.k === 'v' || /^\\(rho|eta|lambda|mu|nu|omega|Omega|varepsilon|epsilon|Phi|tau|sigma|theta|delta|chi|psi|Gamma|alpha|beta|varphi|gamma)$/.test(x.k)) { let n = x.v || x.k; if (pk() === '_') { i++; if (pk() === '{') { while (pk() !== '}') { n += t[i].v || t[i].k; i++; } i++; } else { n += t[i].v || t[i].k; i++; } } if (n in env) return env[n]; if (n === 'e' && !PHY) return Math.E; const er = Error('буква ' + n); er.v = n; throw er; }
     if (x.k === '(') { const o = abs; abs = 0; const v = sum(); eat(')'); abs = o; return v; }
     if (x.k === '[') { const v = sum(); eat(']'); return v; }
     if (x.k === '{') { const v = sum(); eat('}'); return v; }
@@ -55,8 +55,9 @@ function evalTex(s, env = {}) {
   const v = sum(); if (i < t.length) throw Error('хвост ' + pk()); return v;
 }
 // Проверяет цепочку «a = b = c» или «a < b». Возвращает {n: проверено, bad, id: 'тождество'|'уравнение'}
+let PHY = 0; // в физике e это заряд, а не 2,718
 function chain(s, ph) {
-  if (ph) s = norm(s);
+  PHY = ph; if (ph) s = norm(s);
   if (/\\(to|Rightarrow|ldots|dots|lim|int|begin|in|cup|cap|sum|pm|mp|infty|angle|triangle|vec|overline|Delta|parallel|perp|widehat|Leftrightarrow|iff|varnothing|mathbb|approx\s*$|binom|lvert|cos A|Big)/.test(s) || /[;?…]|\\\{|[а-яА-Я]/.test(s)) return { n: 0, skip: 1 };
   const p = s.split(/(=|\\approx|\\le(?!f)|\\ge|\\ne(?!q)|<|>)/); if (p.length < 3) return { n: 0 };
   let n = 0; const val = (q, e) => evalTex(q, e);

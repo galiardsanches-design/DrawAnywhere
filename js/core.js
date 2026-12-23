@@ -16,6 +16,14 @@
     { id: 'e7', t: 'Тригонометрические уравнения и производная', g: '10 класс', d: 'Функции, уравнения с синусом, производная, прямые и плоскости.' },
     { id: 'e8', t: 'Логарифмы, интеграл, объёмы', g: '11 класс', d: 'Показательная функция, логарифм, первообразная, тела.' }
   ];
+  // Направления приложения. h — адрес страницы, d — строка на главной, p — о чём оно
+  const SUBS = [
+    { id: 'f', h: 'fizika', t: 'Физика', t2: 'Физика с нуля', d: 'От единиц измерения до звёзд: силы, тепло, ток, свет, атом.', go: 'Начать с нуля' },
+    { id: 'm', h: 'matematika', t: 'Математика', t2: 'Математика с нуля', d: 'От счёта до интеграла: дроби, уравнения, функции, геометрия.', go: 'Начать с нуля' },
+    { id: 'a', h: 'ai', t: 'ИИ и код', t2: 'ИИ, агенты и языки', d: 'Как работать с агентами, что такое MCP, чем отличаются Python, Go и Rust.', go: 'Начать с первой темы' },
+    { id: 'z', h: 'zashchita', t: 'Защита и атака', t2: 'Защита и атака', d: 'Громкие взломы: что сделали хакеры и как закрыть такую же дыру у себя.', go: 'Начать с первой темы' },
+    { id: 'r', h: 'freymy', t: 'Фреймы', t2: 'Фреймы: кто ведёт разговор', d: 'Как отвечать на давление, подколки и неудобные вопросы.', go: 'Начать с первой темы' }
+  ];
   const SUB = st => STAGES.find(s => s.id === st).sub || 'm';                  // предмет: m математика, f физика
   // T(...) добавляет тему. Поля описаны в README.
   function T(o) {
@@ -62,7 +70,7 @@
 
   /* ---------- Разбор того, что ввёл человек ---------- */
   let DEG = 1; // в физике углы вводят в градусах
-  const FN = { sin: x => Math.sin(x * DEG), cos: x => Math.cos(x * DEG), tg: x => Math.tan(x * DEG), tan: x => Math.tan(x * DEG), ctg: x => 1 / Math.tan(x * DEG), ln: Math.log, lg: Math.log10, abs: Math.abs, sqrt: Math.sqrt };
+  const FN = { sin: x => Math.sin(x * DEG), cos: x => Math.cos(x * DEG), tg: x => Math.tan(x * DEG), tan: x => Math.tan(x * DEG), ctg: x => 1 / Math.tan(x * DEG), ln: Math.log, lg: Math.log10, abs: Math.abs, sqrt: Math.sqrt, arcsin: x => Math.asin(x) / DEG, arccos: x => Math.acos(x) / DEG, arctg: x => Math.atan(x) / DEG };
   function lex(s) {
     s = s.toLowerCase().replace(/[−–—]/g, '-').replace(/[·×∙⋅]/g, '*').replace(/[:÷]/g, '/').replace(/²/g, '^2').replace(/³/g, '^3').replace(/°|%/g, '')
       .replace(/х/g, 'x').replace(/у/g, 'y').replace(/а/g, 'a').replace(/с/g, 'c').replace(/е/g, 'e').replace(/(\d)\s*[,.]\s*(?=\d)/g, '$1.').replace(/пи|pi/g, 'π');
@@ -73,7 +81,7 @@
       const c = s[i], rest = s.slice(i); let m;
       if (/\s/.test(c)) { i++; continue; }
       if ((m = rest.match(/^\d+(\.\d+)?/))) { out.push({ k: 'n', v: +m[0] }); i += m[0].length; continue; }
-      if ((m = rest.match(/^(sqrt|sin|cos|ctg|tg|tan|ln|lg|abs)/))) { out.push({ k: 'f', v: m[0] }); i += m[0].length; continue; }
+      if ((m = rest.match(/^(arcsin|arccos|arctg|sqrt|sin|cos|ctg|tg|tan|ln|lg|abs)/))) { out.push({ k: 'f', v: m[0] }); i += m[0].length; continue; }
       if (c === '√') { out.push({ k: 'f', v: 'sqrt' }); i++; continue; }
       if (c === 'π') { out.push({ k: 'n', v: Math.PI, pi: 1 }); i++; continue; }
       if (/[a-z]/.test(c)) { out.push({ k: 'v', v: c }); i++; continue; }
@@ -394,6 +402,6 @@
     return out.map(x => [lv(x) + r.f() * .6, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   }
 
-  Object.assign(G, { R, T, X, TOPICS, BY, STAGES, V });
+  Object.assign(G, { R, T, X, TOPICS, BY, STAGES, SUBS, V });
   G.M = { rng, gcd, lcm, rd, num, fr, rawfr, poly, sg, pr, plural, parse, ev, vars, check, kind, show, tex, nice, interval, inInt, sameExpr, make, session, close, calc, lexph, sci, eq, typed };
 })(typeof window !== 'undefined' ? window : globalThis);
