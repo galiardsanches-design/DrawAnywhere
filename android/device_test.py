@@ -113,7 +113,7 @@ ok('прогресс сохранился после закрытия')
 
 # перенос прогресса кодом, как со страницы
 st = {'v': 1, 't': {i: {'st': 'done', 'lv': 1, 'due': 99999, 'ts': 1766000000000} for i in ('plusminus', 'umndel', 'poryadok')}, 'test': None, 'start': 0}
-code = base64.b64encode(json.dumps(st).encode()).decode()
+code = base64.b64encode(json.dumps(st, separators=(',', ':')).encode()).decode()
 swipe(k=25)
 tap('Перенести или сбросить')
 swipe(k=4)
@@ -121,17 +121,19 @@ f = [q for q in nodes() if 'EditText' in q[2]] or [find('Код прогресс
 b = f[0][1]
 adb('shell', 'input', 'tap', str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
 time.sleep(1)
-adb('shell', 'input', 'text', code)
-time.sleep(1)
+for i in range(0, len(code), 40):
+    adb('shell', 'input', 'text', code[i:i + 40])
+    time.sleep(1)
 adb('shell', 'input', 'keyevent', 'BACK')
 time.sleep(1)
 shot('kod')
 tap('Загрузить из кода')
+find('^3/8$')
+time.sleep(8)  # запись на диск идёт с задержкой
 adb('shell', 'am', 'force-stop', PKG)
 start()
-time.sleep(4)
-t = ' '.join(q[0] for q in nodes())
-assert re.search(r'3\s*из 95', t), 'код прогресса не загрузился: ' + t[:400]
+find('Математика с 1 по 11 класс', 60)
+find('^3$')
 shot('kod-zagruzhen')
 ok('прогресс переносится кодом')
 
