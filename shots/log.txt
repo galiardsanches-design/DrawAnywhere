@@ -1,0 +1,65 @@
+Performing Streamed Install
+Success
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 805
+WaitTime: 809
+Complete
+
+Serving...
+Performing Incremental Install
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+Performing Streamed Install
+All files should be loaded. Notifying the device.
+adb: failed to install build/test.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+
+
+ПРОПУСК: обновление поверх проверяется только с настоящей подписью
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 216 ms
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 826
+WaitTime: 831
+Complete
+
+ОК: запускается
+ОК: клавиатура, счёт выражения и проверка ответа работают
+ОК: кнопка «Назад» возвращает к уроку
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 741
+WaitTime: 762
+Complete
+
+ОК: прогресс сохранился после закрытия
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 991
+WaitTime: 1011
+Complete
+
+ОК: прогресс переносится кодом
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 700
+WaitTime: 704
+Complete
+
+НЕТ НА ЭКРАНЕ: Решать задачи|Продолжить задачи
+видно: ['Один агент или несколько · Физика-математика', 'К списку тем', '←', 'ИИ и код · Агенты и инструменты', 'Один агент или несколько', 'Понять, почему три агента на одной задаче мешают друг другу, и научиться делить работу так, чтобы помогали.', 'Опирается на:', 'Чем агент отличается от чата', 'Чем агент отличается от чата', ',', 'Правила проекта и навыки', 'Правила проекта и навыки', 'Части урока', 'В жизни', 'Разборы', 'Вместе', 'Объясни другому', 'Одну стену красят три маляра. Никто ни с кем не говорил. Первый выбрал матовую краску, второй глянцевую, третий решил, что стену надо сначала ободрать, и ободрал то, что покрасил первый. Каждый работал хорошо. Стена испорчена.', 'Три агента на одной задаче ведут себя так же. Причин четыре.', '1. Правят одни и те же файлы. Оба открыли страницу, каждый изменил свою копию в голове и сохранил. Остаётся то, что сохранили последним, или каша из двух версий.', 'Ответить на вопросы']
