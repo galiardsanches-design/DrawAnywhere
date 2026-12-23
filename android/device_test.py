@@ -225,7 +225,7 @@ for name, stage, topic, n in [('Как работать с агентами', '�
             break
         swipe(k=1)
     tap(exact)
-    find('Решать задачи|Продолжить задачи')
+    find('К списку тем')
     time.sleep(1)
     for i in range(n):
         shot('tema')
