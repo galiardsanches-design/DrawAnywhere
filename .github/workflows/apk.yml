@@ -3,8 +3,6 @@ name: Математика APK
 on:
   push:
     branches: [main]
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -12,8 +10,6 @@ permissions:
 
 jobs:
   apk:
-    # Чужие релизы в этом репозитории не трогаем
-    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'matematika-')
     runs-on: ubuntu-latest
     defaults: { run: { shell: "bash -eo pipefail {0}" } }
     timeout-minutes: 35
@@ -23,11 +19,9 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
 
       - name: Проверить ответы и экраны
-        if: github.event_name != 'release'
         run: npm install --no-audit --no-fund && npm test
 
       - name: Собрать APK без подписи
-        if: github.event_name != 'release'
         run: |
           bash android/build.sh build
           BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
@@ -35,14 +29,16 @@ jobs:
           keytool -genkeypair -keystore /tmp/t.jks -storepass android -keypass android -alias t -keyalg RSA -dname CN=test -validity 30
           $BT/apksigner sign --ks /tmp/t.jks --ks-pass pass:android --out build/test.apk build/matematika-unsigned.apk
 
-      - name: Взять готовый APK из релиза и проверить подпись
-        if: github.event_name == 'release'
-        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ github.event.release.tag_name }}" }
+      # Готовый подписанный APK лежит в apk/. Если он той же версии, на эмуляторе проверяем именно его
+      - name: Проверить подпись готового APK
         run: |
-          mkdir -p build && gh release download "$TAG" -p '*.apk' -O build/test.apk
           BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
-          $BT/apksigner verify --verbose --print-certs build/test.apk
-          $BT/zipalign -c -p 4 build/test.apk && $BT/aapt2 dump badging build/test.apk | head -5
+          read -r CODE NAME < android/version.txt
+          mkdir -p shots
+          for f in apk/*.apk; do
+            { echo "$f"; $BT/apksigner verify --verbose --print-certs "$f"; $BT/zipalign -c -p 4 "$f" && echo aligned; $BT/aapt2 dump badging "$f" | head -4; } | tee -a shots/sign.txt
+            if $BT/aapt2 dump badging "$f" | grep -q "versionCode='$CODE'"; then cp "$f" build/test.apk; echo "на эмулятор идёт $f" | tee -a shots/sign.txt; fi
+          done
 
       - name: Запустить эмулятор и пройти по приложению
         run: |
