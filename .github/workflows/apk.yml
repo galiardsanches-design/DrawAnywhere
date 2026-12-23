@@ -3,8 +3,6 @@ name: Математика APK
 on:
   push:
     branches: [main]
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -12,8 +10,6 @@ permissions:
 
 jobs:
   apk:
-    # Чужие релизы в этом репозитории не трогаем
-    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'matematika-')
     runs-on: ubuntu-latest
     defaults: { run: { shell: "bash -eo pipefail {0}" } }
     timeout-minutes: 35
@@ -23,11 +19,9 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
 
       - name: Проверить ответы и экраны
-        if: github.event_name != 'release'
         run: npm install --no-audit --no-fund && npm test
 
       - name: Собрать APK без подписи
-        if: github.event_name != 'release'
         run: |
           bash android/build.sh build
           BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
@@ -35,33 +29,38 @@ jobs:
           keytool -genkeypair -keystore /tmp/t.jks -storepass android -keypass android -alias t -keyalg RSA -dname CN=test -validity 30
           $BT/apksigner sign --ks /tmp/t.jks --ks-pass pass:android --out build/test.apk build/matematika-unsigned.apk
 
-      - name: Взять готовый APK из релиза и проверить подпись
-        if: github.event_name == 'release'
-        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ github.event.release.tag_name }}" }
+      # Готовый подписанный APK лежит в apk/. Если он той же версии, на эмуляторе проверяем именно его
+      - name: Проверить подпись готового APK
         run: |
-          mkdir -p build && gh release download "$TAG" -p '*.apk' -O build/test.apk
           BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
-          $BT/apksigner verify --verbose --print-certs build/test.apk
-          $BT/zipalign -c -p 4 build/test.apk && $BT/aapt2 dump badging build/test.apk | head -5
+          read -r CODE NAME < android/version.txt
+          mkdir -p shots
+          for f in apk/*.apk; do
+            { echo "$f"; $BT/apksigner verify --verbose --print-certs "$f"; $BT/zipalign -c -p 4 "$f" && echo aligned; $BT/aapt2 dump badging "$f" | head -4; } | tee -a shots/sign.txt
+            if $BT/aapt2 dump badging "$f" | grep -q "versionCode='$CODE'"; then cp "$f" build/test.apk; echo "на эмулятор идёт $f" | tee -a shots/sign.txt; fi
+          done
 
       - name: Запустить эмулятор и пройти по приложению
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          S=$ANDROID_HOME/cmdline-tools/latest/bin; IMG='system-images;android-34;google_apis;x86_64'
-          yes | $S/sdkmanager --install emulator platform-tools "$IMG" > /dev/null
+          S=$ANDROID_HOME/cmdline-tools/latest/bin; IMG='system-images;android-34;default;x86_64'
+          (yes || true) | $S/sdkmanager --install emulator platform-tools "$IMG" > /dev/null
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
           echo no | $S/avdmanager create avd -n t -k "$IMG" -d pixel_5
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > /tmp/emu.log 2>&1 &
-          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          date; timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat /tmp/emu.log; exit 1; }
           adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
-          sleep 15
-          mkdir -p shots; python3 android/device_test.py build/test.apk shots 2>&1 | tee shots/log.txt
+          adb logcat -G 16M
+          adb logcat -v time > /tmp/logcat.txt 2>&1 &
+          date; sleep 40
+          mkdir -p shots; adb devices; timeout 900 python3 -u android/device_test.py build/test.apk shots 2>&1 | tee shots/log.txt
 
       # Неподписанный APK и снимки экрана уходят во временную ветку, её потом удаляют
       - name: Сохранить результат
         if: always()
         run: |
-          mkdir -p /tmp/o && { cp -r shots build/*.apk /tmp/o/ || true; tail -30 /tmp/emu.log > /tmp/o/emu.txt || true; }
+          mkdir -p /tmp/o && { cp -r shots build/*.apk /tmp/o/ || true; tail -30 /tmp/emu.log > /tmp/o/emu.txt || true; grep -aE 'matematika|chromium|AndroidRuntime|WebView|webview|Killing|FATAL|am_kill|DEBUG' /tmp/logcat.txt | tail -1500 > /tmp/o/logcat.txt || true; }
           cd /tmp/o && git init -q -b "apk-build-${{ github.run_number }}" && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Сборка ${{ github.run_number }}"
           git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD

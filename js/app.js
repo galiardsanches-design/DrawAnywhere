@@ -2,7 +2,7 @@
 {
   const $ = s => document.querySelector(s), app = $('#app'), H = md.inline, B = md.block, esc = md.esc;
   const APK = location.hostname === 'appassets.androidplatform.net';
-  const touch = matchMedia('(pointer:coarse)').matches, pl = M.plural;
+  const touch = APK || matchMedia('(pointer:coarse)').matches, pl = M.plural;
   const stage = id => STAGES.find(s => s.id === id), of = id => TOPICS.filter(t => t.st === id), good = id => ['done', 'known'].includes(P.status(id));
   const go = h => { if (location.hash === '#' + h || (!h && !location.hash)) route(); else location.hash = h; };
   const MARK = { new: ['', 'не начата'], go: ['half', 'начата'], done: ['full', 'освоена'], known: ['ring', 'знаешь по проверке'] };
@@ -34,7 +34,7 @@
         <div class="row"><button class="btn soft" id="exp">Скопировать код</button></div><label for="code">Код прогресса</label><textarea id="code" rows="3" spellcheck="false"></textarea><div class="row"><button class="btn soft" id="imp">Загрузить из кода</button><button class="btn soft" id="rst">Сбросить всё</button></div><p id="msg" role="status"></p></details></main>`;
     const msg = $('#msg');
     $('#exp').onclick = () => { $('#code').value = P.out(); const q = navigator.clipboard && navigator.clipboard.writeText($('#code').value); (q || Promise.reject()).then(() => { msg.textContent = 'Код скопирован.'; }).catch(() => { $('#code').select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } msg.textContent = ok ? 'Код скопирован.' : 'Код в поле выше, скопируй его вручную.'; }); };
-    $('#imp').onclick = () => { try { P.in($('#code').value); home(); $('#msg').textContent = 'Прогресс загружен.'; } catch (e) { msg.textContent = 'Код не подошёл. Проверь, что он скопирован целиком.'; } };
+    $('#imp').onclick = () => { try { P.in($('#code').value); home(); $('.set').open = true; $('#msg').textContent = 'Прогресс загружен: ' + TOPICS.filter(t => good(t.id)).length + ' из ' + TOPICS.length + ' тем освоено.'; $('#msg').scrollIntoView({ block: 'center' }); } catch (e) { msg.textContent = 'Код не подошёл. Проверь, что он скопирован целиком.'; } };
     $('#rst').onclick = e => { if (e.target.dataset.sure) { P.reset(); home(); scrollTo(0, 0); } else { e.target.dataset.sure = 1; e.target.textContent = 'Точно сбросить?'; msg.textContent = 'Все отметки о темах пропадут. Нажми ещё раз, если уверен.'; } };
   }
 

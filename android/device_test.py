@@ -44,7 +44,6 @@ def find(pat, wait=25):
                 return q
         if time.time() > end:
             shot('ne-nashel')
-            print(adb('logcat', '-d', '-t', '150'))
             sys.exit(f'НЕТ НА ЭКРАНЕ: {pat}\nвидно: {[z[0] for z in a][:60]}')
         time.sleep(1)
 
@@ -74,7 +73,7 @@ adb('shell', 'cmd', 'uimode', 'night', 'no')
 r = adb('install', '-r', APK)
 print(r)
 assert 'Success' in r, 'не установилось'
-adb('logcat', '-c')
+T0 = time.strftime('%m-%d %H:%M:%S.000')
 start()
 find('Математика с 1 по 11 класс', 90)
 time.sleep(2)
@@ -94,8 +93,8 @@ for _ in range(10):  # до задачи с клавиатурой
     tap('^Дальше$')
 for k in '357':
     tap(f'^{k}$')
-assert '357' in ' '.join(q[0] for q in nodes() if 'EditText' in q[2]), 'клавиатура не ввела число'
 shot('vvod')
+assert any(q[0].startswith('357') for q in nodes()), 'клавиатура не ввела число: ' + str(nodes())
 tap('^Проверить$')
 find('Пока не так|Верно')
 shot('otvet')
@@ -113,7 +112,7 @@ ok('прогресс сохранился после закрытия')
 
 # перенос прогресса кодом, как со страницы
 st = {'v': 1, 't': {i: {'st': 'done', 'lv': 1, 'due': 99999, 'ts': 1766000000000} for i in ('plusminus', 'umndel', 'poryadok')}, 'test': None, 'start': 0}
-code = base64.b64encode(json.dumps(st).encode()).decode()
+code = base64.b64encode(json.dumps(st, separators=(',', ':')).encode()).decode()
 swipe(k=25)
 tap('Перенести или сбросить')
 swipe(k=4)
@@ -121,17 +120,20 @@ f = [q for q in nodes() if 'EditText' in q[2]] or [find('Код прогресс
 b = f[0][1]
 adb('shell', 'input', 'tap', str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
 time.sleep(1)
-adb('shell', 'input', 'text', code)
-time.sleep(1)
+for i in range(0, len(code), 40):
+    adb('shell', 'input', 'text', code[i:i + 40])
+    time.sleep(1)
 adb('shell', 'input', 'keyevent', 'BACK')
 time.sleep(1)
 shot('kod')
 tap('Загрузить из кода')
+find('Прогресс загружен')
+shot('kod-soobshenie')
+time.sleep(8)  # запись на диск идёт с задержкой
 adb('shell', 'am', 'force-stop', PKG)
 start()
-time.sleep(4)
-t = ' '.join(q[0] for q in nodes())
-assert re.search(r'3\s*из 95', t), 'код прогресса не загрузился: ' + t[:400]
+find('Математика с 1 по 11 класс', 60)
+find('Счёт.*3/8')
 shot('kod-zagruzhen')
 ok('прогресс переносится кодом')
 
@@ -144,7 +146,7 @@ shot('temnaya-urok')
 tap('Решать задачи|Продолжить задачи')
 shot('temnaya-zadacha')
 adb('shell', 'cmd', 'uimode', 'night', 'no')
-log = adb('logcat', '-d')
+log = adb('logcat', '-d', '-t', T0)
 bad = [x for x in log.splitlines() if ('FATAL EXCEPTION' in x or 'Uncaught' in x or 'ERR_' in x) and ('chromium' in x or PKG in x or 'AndroidRuntime' in x)]
 print('\n'.join(bad[:20]))
 assert not bad, 'ошибки в журнале'
