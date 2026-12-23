@@ -1,0 +1,59 @@
+Performing Streamed Install
+Success
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 749
+WaitTime: 752
+Complete
+
+Serving...
+Performing Incremental Install
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+Performing Streamed Install
+All files should be loaded. Notifying the device.
+adb: failed to install build/test.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+
+
+ПРОПУСК: обновление поверх проверяется только с настоящей подписью
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 226 ms
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 662
+WaitTime: 663
+Complete
+
+ОК: запускается
+ОК: клавиатура, счёт выражения и проверка ответа работают
+ОК: кнопка «Назад» возвращает к уроку
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 612
+WaitTime: 616
+Complete
+
+ОК: прогресс сохранился после закрытия
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 969
+WaitTime: 978
+Complete
+
+Traceback (most recent call last):
+  File "/home/runner/work/DrawAnywhere/DrawAnywhere/android/device_test.py", line 173, in <module>
+    assert re.search(r'2\s*из 1\d\d', t) and re.search((r'5' if UP else r'2') + r'\s*из 9\d', t), 'код прогресса не загрузился: ' + t[:500]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: код прогресса не загрузился: Физика-математика Физика-математика Физика, продолжаем: Физическая величина К задачам: 1 из 10 К задачам: 1 из 10 Физика От единиц измерения до квантов и чёрных дыр: силы, тепло, ток, свет, атом. 2 из 136 тем освоено Физика От единиц измерения до квантов и чёрных дыр: силы, тепло, ток, свет, атом. 2 из 136 тем освоено Математика От счёта до высшей математики: дроби, уравнения, функции, интеграл. 2 из 124 тем освоено Математика От счёта до высшей математики: дроби, уравнения, функции, интеграл. 2
