@@ -1,0 +1,17 @@
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 335 ms
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 2151
+WaitTime: 2184
+Complete
+
+ОК: запускается
+НЕТ НА ЭКРАНЕ: Начать с нуля
+видно: ['Wed, Dec 23Wed, Dec 23', 'GmailGmail', 'PhotosPhotos', 'YouTubeYouTube', 'Home', 'PhonePhone', 'MessagesMessages', 'ChromeChrome', 'Математика 1–11Predicted app: Математика 1–11', 'Search', 'Google app', 'Voice search', 'Google Lens']
