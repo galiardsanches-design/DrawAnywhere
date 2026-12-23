@@ -22,7 +22,7 @@ function evalTex(s, env = {}) {
   const t = lex(s); let i = 0, abs = 0; const pk = () => t[i] && t[i].k, eat = k => { if (pk() !== k) throw Error('ждал ' + k + ' вместо ' + pk()); i++; };
   const GRP = () => { if (pk() === '{') { i++; const v = sum(); eat('}'); return v; } const x = t[i]; if (x.k === 'n' && x.v >= 10 && Number.isInteger(x.v)) { const d = String(x.v); x.v = +d.slice(1); if (!d.slice(1)) i++; return +d[0]; } return atom(); };
   function sum() { let a = prod(); while (pk() === '+' || pk() === '-') { const o = t[i++].k, b = prod(); a = o === '+' ? a + b : a - b; } return a; }
-  const START = k => ['n', 'v', '(', '\\frac', '\\sqrt', '\\pi', '{', '\\sin', '\\cos', '\\tg', '\\ctg', '\\ln', '\\lg', '\\log', '\\alpha', '\\beta', '\\varphi', '\\arcsin', '\\arccos', '\\arctg', '['].includes(k) || k === '|' && !abs;
+  const START = k => ['n', 'v', '(', '\\frac', '\\sqrt', '\\pi', '{', '\\sin', '\\cos', '\\tg', '\\ctg', '\\ln', '\\lg', '\\log', '\\alpha', '\\beta', '\\varphi', '\\arcsin', '\\arccos', '\\arctg', '['].includes(k) || k === '|' && !abs || /^\\(rho|eta|lambda|mu|nu|omega|Omega|varepsilon|epsilon|Phi|tau|sigma|theta|delta|chi|psi|alpha|beta|varphi|gamma)$/.test(k);
   function prod(fn) {
     let a = un();
     for (;;) {
@@ -41,7 +41,7 @@ function evalTex(s, env = {}) {
     const x = t[i++]; if (!x) throw Error('конец');
     if (x.k === 'n') return x.v;
     if (x.k === '\\pi') return Math.PI;
-    if (x.k === 'v' || /^\\(alpha|beta|varphi|gamma)$/.test(x.k)) { let n = x.v || x.k; if (pk() === '_') { i++; if (pk() === '{') { while (pk() !== '}') { n += t[i].v || t[i].k; i++; } i++; } else { n += t[i].v || t[i].k; i++; } } if (n in env) return env[n]; if (n === 'e') return Math.E; const er = Error('буква ' + n); er.v = n; throw er; }
+    if (x.k === 'v' || /^\\(rho|eta|lambda|mu|nu|omega|Omega|varepsilon|epsilon|Phi|tau|sigma|theta|delta|chi|psi|alpha|beta|varphi|gamma)$/.test(x.k)) { let n = x.v || x.k; if (pk() === '_') { i++; if (pk() === '{') { while (pk() !== '}') { n += t[i].v || t[i].k; i++; } i++; } else { n += t[i].v || t[i].k; i++; } } if (n in env) return env[n]; if (n === 'e') return Math.E; const er = Error('буква ' + n); er.v = n; throw er; }
     if (x.k === '(') { const o = abs; abs = 0; const v = sum(); eat(')'); abs = o; return v; }
     if (x.k === '[') { const v = sum(); eat(']'); return v; }
     if (x.k === '{') { const v = sum(); eat('}'); return v; }
@@ -55,11 +55,12 @@ function evalTex(s, env = {}) {
   const v = sum(); if (i < t.length) throw Error('хвост ' + pk()); return v;
 }
 // Проверяет цепочку «a = b = c» или «a < b». Возвращает {n: проверено, bad, id: 'тождество'|'уравнение'}
-function chain(s) {
+function chain(s, ph) {
+  if (ph) s = norm(s);
   if (/\\(to|Rightarrow|ldots|dots|lim|int|begin|in|cup|cap|sum|pm|mp|infty|angle|triangle|vec|overline|Delta|parallel|perp|widehat|Leftrightarrow|iff|varnothing|mathbb|approx\s*$|binom|lvert|cos A|Big)/.test(s) || /[;?…]|\\\{|[а-яА-Я]/.test(s)) return { n: 0, skip: 1 };
   const p = s.split(/(=|\\approx|\\le(?!f)|\\ge|\\ne(?!q)|<|>)/); if (p.length < 3) return { n: 0 };
   let n = 0; const val = (q, e) => evalTex(q, e);
-  const cmp = (a, o, b) => o === '=' ? Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b)) : o === '\\approx' ? Math.abs(a - b) <= .06 * Math.max(Math.abs(a), Math.abs(b), .01) : o === '<' ? a < b : o === '>' ? a > b : o === '\\le' ? a <= b + 1e-12 : o === '\\ge' ? a >= b - 1e-12 : Math.abs(a - b) > 1e-12;
+  const cmp = (a, o, b) => ph && (o === '=' || o === '\\approx') ? Math.abs(a - b) <= (o === '=' ? 1e-6 : .025) * Math.max(Math.abs(a), Math.abs(b)) : o === '=' ? Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b)) : o === '\\approx' ? Math.abs(a - b) <= .06 * Math.max(Math.abs(a), Math.abs(b), .01) : o === '<' ? a < b : o === '>' ? a > b : o === '\\le' ? a <= b + 1e-12 : o === '\\ge' ? a >= b - 1e-12 : Math.abs(a - b) > 1e-12;
   const vals = [], letters = new Set();
   const grab = q => { const env = {}; for (let k = 0; k < 30; k++) { try { return val(q, env); } catch (e) { if (!e.v) throw e; letters.add(e.v); env[e.v] = 1.3 + k; } } };
   for (let k = 0; k < p.length; k += 2) { if (!p[k].trim()) { vals.push(null); continue; } const before = letters.size; let v; const l0 = new Set(letters); letters.clear(); try { v = grab(p[k]); } catch (e) { v = undefined; } vals.push({ v, l: [...letters] }); l0.forEach(x => letters.add(x)); }
@@ -74,4 +75,12 @@ function chain(s) {
   }
   return { n };
 }
-module.exports = { evalTex, chain };
+// Физика: v_{\text{ср}}, \Delta t, \vec F, \mathcal{E} превращаем в обычные буквы с номером
+const hash = x => [...x].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 9973, 7);
+function norm(s) {
+  return s.replace(/\\(?:vec|bar|overline)\s*(?:\{([^{}]*)\}|([a-zA-Z]))/g, (_, a, b) => a || b).replace(/\\mathcal\s*\{?([A-Z])\}?/g, '$1_{888}').replace(/\\ell/g, 'l_{889}')
+    .replace(/_(?:\{((?:[^{}]|\{[^{}]*\})*)\}|([^\\{\s]))/g, (_, a, b) => `_{${a !== undefined ? /^[0-9]$/.test(a) ? a : hash(a.replace(/\\text|[{}\s]/g, '')) : /\d/.test(b) ? b : hash(b)}}`)
+    .replace(/(_\{888\})_\{(\d+)\}/g, (_, a, b) => `_{${888 + +b}}`)
+    .replace(/\\Delta\s*(\\?[a-zA-Z]+)(?:_\{(\d+)\})?/g, (_, a, b) => { const m = a[0] === '\\' ? a : a[0]; return `${m}_{${7000 + +(b || 0)}}${a[0] === '\\' ? '' : a.slice(1)}`; }).replace(/\\%/g, '%').replace(/\\,/g, ' ');
+}
+module.exports = { evalTex, chain, norm };

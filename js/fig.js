@@ -110,6 +110,6 @@
     col(o) { return `<pre class="col">${esc(o)}</pre>`; }
   };
   const piS = i => { if (i % 2 === 0) { const k = i / 2; return (k === 1 ? '' : k === -1 ? '−' : nm(k)) + 'π'; } return (i === 1 ? '' : i === -1 ? '−' : nm(i)) + 'π/2'; };
-  const fig = {}; for (const k in DRAW) fig[k] = o => put(k, o);
+  const fig = { draw: DRAW, bind() { for (const k in DRAW) fig[k] = o => put(k, o); } }; fig.bind();
   fig.render = i => DRAW[L[i][0]](L[i][1]); fig.list = L; G.fig = fig;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -16,12 +16,16 @@
     { id: 'e7', t: 'Тригонометрические уравнения и производная', g: '10 класс', d: 'Функции, уравнения с синусом, производная, прямые и плоскости.' },
     { id: 'e8', t: 'Логарифмы, интеграл, объёмы', g: '11 класс', d: 'Показательная функция, логарифм, первообразная, тела.' }
   ];
+  const SUB = st => STAGES.find(s => s.id === st).sub || 'm';                  // предмет: m математика, f физика
   // T(...) добавляет тему. Поля описаны в README.
   function T(o) {
     if (BY[o.id]) throw Error('Повтор темы ' + o.id);
-    o.gen = o.gen || []; o.tasks = o.tasks || []; o.need = o.need || [];
-    o.n = TOPICS.length; TOPICS.push(o); BY[o.id] = o;
+    o.gen = o.gen || []; o.tasks = o.tasks || []; o.need = o.need || []; o.tog = o.tog || [];
+    o.sub = SUB(o.st); o.n = TOPICS.length; TOPICS.push(o); BY[o.id] = o;
   }
+
+  // X(id, {...}) дополняет готовую тему: разборы ex, «вместе» tog, сравнение cmp, жизнь life, «объясни другому» teach
+  function X(id, o) { const t = BY[id]; if (!t) throw Error('Нет темы ' + id); if (o.ex) t.ex.push(...o.ex); if (o.tog) t.tog.push(...o.tog); ['cmp', 'life', 'teach'].forEach(k => { if (o[k]) t[k] = o[k]; }); }
 
   /* ---------- Случайные числа с зерном: одна и та же задача открывается снова ---------- */
   function rng(seed) {
@@ -57,7 +61,8 @@
   const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const d = n % 10; return n > 10 && n < 20 ? c : d === 1 ? a : d > 1 && d < 5 ? b : c; };
 
   /* ---------- Разбор того, что ввёл человек ---------- */
-  const FN = { sin: Math.sin, cos: Math.cos, tg: Math.tan, tan: Math.tan, ctg: x => 1 / Math.tan(x), ln: Math.log, lg: Math.log10, abs: Math.abs, sqrt: Math.sqrt };
+  let DEG = 1; // в физике углы вводят в градусах
+  const FN = { sin: x => Math.sin(x * DEG), cos: x => Math.cos(x * DEG), tg: x => Math.tan(x * DEG), tan: x => Math.tan(x * DEG), ctg: x => 1 / Math.tan(x * DEG), ln: Math.log, lg: Math.log10, abs: Math.abs, sqrt: Math.sqrt };
   function lex(s) {
     s = s.toLowerCase().replace(/[−–—]/g, '-').replace(/[·×∙⋅]/g, '*').replace(/[:÷]/g, '/').replace(/²/g, '^2').replace(/³/g, '^3').replace(/°|%/g, '')
       .replace(/х/g, 'x').replace(/у/g, 'y').replace(/а/g, 'a').replace(/с/g, 'c').replace(/е/g, 'e').replace(/(\d)\s*[,.]\s*(?=\d)/g, '$1.').replace(/пи|pi/g, 'π');
@@ -216,10 +221,50 @@
     s = s.trim(); if (!/^[({]/.test(s)) return s; let d = 0;
     for (let i = 0; i < s.length; i++) { if (/[({]/.test(s[i])) d++; if (/[)}]/.test(s[i]) && !--d) return i === s.length - 1 ? s.slice(1, -1) : s; } return s;
   }
+  /* ---------- Физика: ответ с допуском, выражения считаются сами, углы в градусах ---------- */
+  function lexph(s) { // 1,6·10^-19 читаем как одно число, лишние единицы в конце убираем
+    s = s.replace(/−|–/g, '-').replace(/(\d)[eеEЕ]([+-]?\d+)/g, '$1*10^$2').replace(/(\d+(?:[.,]\d+)?)\s*[·*×xх]\s*10\s*\^\s*(\(?-?\d+\)?)/g, '($1*10^$2)'); return s;
+  }
+  const calc = s => { DEG = Math.PI / 180; try { return ev(parse(lexph(s))); } finally { DEG = 1; } };
+  const sig = (x, n) => x ? +x.toPrecision(n) : 0;
+  function near(x, a, p) { // {ok} или {ok:false, m:'что похоже на ошибку'}
+    if (p.eps) return Math.abs(x - a) <= p.eps + 1e-12 ? OK : NO;
+    if (!a) return Math.abs(x) < 1e-12 ? OK : NO;
+    const q = x / a, exact = Math.abs(sig(a, 3) / a - 1) < 1e-9, is = (k, e = .006) => Math.abs(q / k - 1) < e;
+    if (is(1, exact ? .004 : .0101) || !exact && Math.abs(x / sig(a, 2) - 1) < 1e-9) return OK;
+    const no = m => ({ ok: false, m });
+    if (is(-1)) return no('Число верное. Проверь знак.');
+    if ((p.k || []).includes('g') && [.98, 1 / .98, Math.sqrt(.98), 1 / Math.sqrt(.98)].some(k => is(k, .002))) return soft('Похоже, ты взял g = 9,8. В этих задачах берём 10.');
+    for (let n = 1; n < 25; n++) if (is(10 ** n) || is(10 ** -n)) return no('Цифры верные, а порядок другой. Проверь перевод единиц и степени десяти.');
+    if ([3.6, 12.96, 60, 3600].some(k => is(k) || is(1 / k))) return no('Похоже на перевод единиц. Проверь минуты, часы и км/ч.');
+    if (is(2) || is(.5)) return no('Ты ошибся ровно в два раза. Проверь, не потерялась ли двойка или половина.');
+    if (is(a, 1e-6) && Math.abs(a) > 1.5 || is(1 / a, 1e-6) && Math.abs(a) > 1.5) return no('Проверь, не забыт ли квадрат или корень.');
+    return NO;
+  }
+  function phys(p, k, str) {
+    const u = (p.u || '').replace(/\s/g, ''), one = s => { s = s.replace(/^\s*[a-zа-яηλνρφωμ]\w?\s*=\s*/i, ''); const z = s.replace(/\s+$/, ''), c = z.replace(/\s/g, ''); if (u && c.endsWith(u) && c.length > u.length) s = c.slice(0, -u.length); let x; try { x = calc(s); } catch (e) { return { e: soft(/[а-я]{2,}|[а-я]\/[а-я]/i.test(s) ? 'Введи только число: единица уже подписана.' : e.message) }; } return Number.isFinite(x) ? { x } : { e: soft('Нужно число, без букв.') }; };
+    if (k === 'num') { if (/;/.test(str)) return soft('Здесь один ответ.'); const r = one(str); return r.e || near(r.x, p.a, p); }
+    const a = k === 'pair' ? p.a.p : p.a; if (k === 'set' && EMPTY.test(str)) return a.length ? NO : OK;
+    const xs = split(unwrap(str)).map(one), b = xs.find(q => q.e); if (b) return b.e;
+    if (xs.length !== a.length) return soft(`Нужно ${a.length} ${plural(a.length, 'число', 'числа', 'чисел')} через точку с запятой.`);
+    if (k === 'pair') { for (let j = 0; j < a.length; j++) { const r = near(xs[j].x, a[j], p); if (!r.ok) return r; } return OK; }
+    const left = a.slice(); for (const q of xs) { const j = left.findIndex(z => near(q.x, z, p).ok); if (j < 0) return NO; left.splice(j, 1); } return OK;
+  }
+  // Число для физики в TeX: 5,77; 120 000; 1,6·10^{-19}. Точное значение не округляет
+  function sci(x, n = 3) {
+    if (!x) return '0'; for (let k = n; k < 6; k++) if (Math.abs(sig(x, k) / x - 1) < 1e-9) { x = sig(x, k); break; } else if (k === 5) x = sig(x, n);
+    const a = Math.abs(x); if (a >= 1e-3 && a < 1e6) { let s = String(+a.toPrecision(12)); let [i, d] = s.split('.'); if (i.length > 4) i = i.replace(/\B(?=(\d{3})+$)/g, '\\,'); return (x < 0 ? '-' : '') + i + (d ? ',' + d : ''); }
+    let e = Math.floor(Math.log10(a) + 1e-12), m = +(a / 10 ** e).toPrecision(6); if (m >= 10) { m /= 10; e++; } return (x < 0 ? '-' : '') + (m === 1 ? '' : String(m).replace('.', ',') + '\\cdot ') + `10^{${e}}`;
+  }
+  const exact = x => !x || [3, 4, 5].some(k => Math.abs(sig(x, k) / x - 1) < 1e-9);
+  const eq = (x, n = 3) => (exact(x) ? '=' : '\\approx ') + sci(x, n);          // «=5» или «≈5,77»
+  const typed = x => sci(x).replace(/\\,/g, '').replace(/\\cdot /, '*').replace(/\^\{(-?\d+)\}/, '^$1');
+
   // Главная проверка: задача + строка → {ok, soft}
   function check(p, str) {
     try {
       const k = kind(p), a = p.a;
+      if (p.ph && (k === 'num' || k === 'pair' || k === 'set')) return phys(p, k, str);
       if (k === 'num') {
         if (/;/.test(str)) return soft('Здесь один ответ.');
         const n = parse(str.replace(/^\s*[a-zа-я]\s*=\s*/i, '')); if (vars(n).size) return soft('Нужно число, без букв.');
@@ -288,6 +333,8 @@
     if (p.at) return p.at;
     const k = kind(p), a = p.a;
     if (k === 'opts') return p.opts[0];
+    if (p.ph && k === 'num') return '$' + eq(a).replace(/^=/, '') + '$';
+    if (p.ph && (k === 'set' || k === 'pair')) return '$' + (k === 'set' ? a : a.p).map(x => sci(x)).join(';\\ ') + '$';
     if (k === 'num') return '$' + (p.eps ? num(a) : nice(a)) + '$';
     if (k === 'set') return a.length ? '$' + a.slice().sort((x, y) => x - y).map(nice).join(';\\ ') + '$' : 'корней нет';
     if (k === 'pair') return '$(' + a.p.map(nice).join(';\\ ') + ')$';
@@ -347,6 +394,6 @@
     return out.map(x => [lv(x) + r.f() * .6, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   }
 
-  Object.assign(G, { R, T, TOPICS, BY, STAGES, V });
-  G.M = { rng, gcd, lcm, rd, num, fr, rawfr, poly, sg, pr, plural, parse, ev, vars, check, kind, show, tex, nice, interval, inInt, sameExpr, make, session, close };
+  Object.assign(G, { R, T, X, TOPICS, BY, STAGES, V });
+  G.M = { rng, gcd, lcm, rd, num, fr, rawfr, poly, sg, pr, plural, parse, ev, vars, check, kind, show, tex, nice, interval, inInt, sameExpr, make, session, close, calc, lexph, sci, eq, typed };
 })(typeof window !== 'undefined' ? window : globalThis);

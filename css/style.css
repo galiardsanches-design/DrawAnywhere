@@ -115,3 +115,10 @@ table{border-collapse:collapse;font-size:15px;line-height:1.5}th,td{padding:8px 
 #nav b{background:var(--red);color:var(--bg);border-radius:10px;font-size:12px;line-height:20px;min-width:20px;text-align:center;padding:0 5px}
 body[data-v=zadachi] #nav,body[data-v=tema] #nav{display:none}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.btn:active{transform:none}}
+
+/* Рисунки по физике */
+.ar{stroke-width:2.8;stroke-linecap:round;fill:none}.k0{stroke:var(--ink)}.k1{stroke:var(--blue)}.k2{stroke:var(--red)}.k3{stroke:var(--ok)}
+.hk0{fill:var(--ink)}.hk1{fill:var(--blue)}.hk2{fill:var(--red)}.hk3{fill:var(--ok)}.hk5{fill:var(--mut)}
+.ht{stroke:var(--mut);stroke-width:1.3}.dm{stroke:var(--mut);stroke-width:1.4}.wl{stroke:var(--blue);stroke-width:2}.ry{stroke:var(--red);stroke-width:2;fill:none}.das{stroke-dasharray:7 6}
+.tr{fill:var(--mut);stroke:var(--ink);stroke-width:1.5}.b4{stroke-width:4.5}
+.qp{fill:var(--redbg);stroke:var(--red);stroke-width:2}.qm{fill:var(--soft);stroke:var(--blue);stroke-width:2}.qs{stroke:var(--ink);stroke-width:2}
