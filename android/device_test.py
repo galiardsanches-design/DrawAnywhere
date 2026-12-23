@@ -181,8 +181,8 @@ shot('spravochnik')
 tap('Плотность')
 shot('tablica')
 tap('^Учёба$')
-tap('От счёта до интеграла')
-find('из 95')
+tap('От счёта до высшей математики')
+find('из 124')
 shot('matematika')
 adb('shell', 'cmd', 'uimode', 'night', 'yes')
 time.sleep(4)
@@ -203,7 +203,8 @@ shot('temnaya-urok-fizika')
 adb('shell', 'cmd', 'uimode', 'night', 'no')
 
 # 5. Направления с текстами: по теме из каждого, с рисунками
-for name, stage, topic, n in [('Как работать с агентами', 'Агенты и инструменты', 'Один агент или несколько', 7), ('Громкие взломы', 'Дыры в программах', 'SQL-инъекция', 7), ('Как отвечать на давление', 'Приёмы давления', 'Подколка', 5)]:
+for name, stage, topic, n in [('Как работать с агентами', 'Агенты и инструменты', 'Один агент или несколько', 6), ('Громкие взломы', 'Дыры в программах', 'SQL-инъекция', 6), ('Как отвечать на давление', 'Приёмы давления', 'Подколка', 5),
+                              ('От единиц измерения', 'Квантов', 'Две щели', 5), ('От счёта до высшей', 'Пределы, ряды', 'Градиент и градиентный спуск', 5)]:
     adb('shell', 'am', 'force-stop', PKG)
     start()
     find('От единиц измерения', 60)
@@ -217,11 +218,14 @@ for name, stage, topic, n in [('Как работать с агентами', '�
             break
         swipe(k=1)
     tap(stage)
-    for _ in range(6):
-        if [q for q in nodes() if re.search(topic, q[0]) and q[1][3] < 2050]:
+    time.sleep(1)
+    exact = f'^{topic}( ?\\(.*\\))?$'
+    for _ in range(9):
+        if [q for q in nodes() if re.search(exact, q[0]) and q[1][3] < 2050]:
             break
         swipe(k=1)
-    tap(topic)
+    tap(exact)
+    find('Решать задачи|Продолжить задачи')
     time.sleep(1)
     for i in range(n):
         shot('tema')
