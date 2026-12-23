@@ -170,7 +170,7 @@ start()
 find('От единиц измерения', 60)
 time.sleep(2)
 t = ' '.join(q[0] for q in nodes())
-assert re.search(r'2\s*из 1\d\d', t) and re.search((r'5' if UP else r'2') + r'\s*из 9\d', t), 'код прогресса не загрузился: ' + t[:500]
+assert re.search(r'2\s*из 136', t) and re.search((r'5' if UP else r'2') + r'\s*из 124', t), 'код прогресса не загрузился: ' + t[:500]
 shot('kod-zagruzhen')
 ok('прогресс переносится кодом')
 
