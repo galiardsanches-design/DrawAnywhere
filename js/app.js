@@ -38,12 +38,12 @@
 
   /* ---------- Страница направления: ступени и темы ---------- */
   function curve(sub) { // кривая пути: у математики рост, у физики волна
-    const SG = STAGES.filter(s => (s.sub || 'm') === sub), N = SG.length, W = 360, X = i => 24 + i * 311.5 / (N - 1), Y = sub === 'f' ? i => 92 - 64 * Math.sin(i * Math.PI / 2 - .5) * (.55 + .45 * i / (N - 1)) : i => 168 - 142 * Math.pow(i / (N - 1), 1.45), done = SG.map(s => { const a = of(s.id); return cnt(a) / a.length; });
+    const SG = STAGES.filter(s => (s.sub || 'm') === sub && of(s.id).length), N = SG.length, W = 360, X = i => 24 + i * 311.5 / (N - 1), Y = sub === 'f' ? i => 92 - 64 * Math.sin(i * Math.PI / 2 - .5) * (.55 + .45 * i / (N - 1)) : i => 168 - 142 * Math.pow(i / (N - 1), 1.45), done = SG.map(s => { const a = of(s.id); return cnt(a) / a.length; });
     let full = 0; while (full < N && done[full] === 1) full++; const pos = Math.min(N - 1, full + (full < N ? done[full] : 0));
     const path = (a, b) => { let d = ''; for (let k = 0; k <= 120; k++) { const i = a + (b - a) * k / 120; d += (k ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(i).toFixed(1); } return d; };
     return `<svg class="curve" viewBox="0 0 ${W} 200" role="img" aria-label="Путь по ступеням"><path d="${path(0, N - 1)}" class="way"/><path d="${path(0, Math.max(.001, pos))}" class="gone"/>${SG.map((s, i) => `<circle cx="${X(i)}" cy="${Y(i)}" r="${done[i] === 1 ? 6 : 4.5}" class="${done[i] === 1 ? 'on' : 'off'}"/><text x="${X(i)}" y="194" text-anchor="middle">${s.g === 'С нуля' ? '0' : s.g.replace(' класс', '')}</text>`).join('')}<circle cx="${X(pos)}" cy="${Y(pos)}" r="9" class="me"/></svg>`;
   }
-  const NUMG = g => /класс|нуля/.test(g);
+  const NUMG = g => /класс|нуля|ВУЗ/.test(g);
   function subject(q) {
     const TT = inSub(q.id), SG = STAGES.filter(s => (s.sub || 'm') === q.id && of(s.id).length), n = next(q.id), dn = cnt(TT), fresh = !P.tested(q.id) && !TT.some(t => P.s.t[t.id]), cur = P.s.cur, open = n ? n.st : SG[SG.length - 1].id;
     app.innerHTML = `<header class="hero"><div class="in"><p class="up"><a href="#">← Все направления</a></p><h1>${q.t2}</h1>${SG.every(s => NUMG(s.g)) ? curve(q.id) : `<svg class="pic" viewBox="0 0 96 82" aria-hidden="true">${PIC[q.id]}</svg>`}
@@ -82,11 +82,11 @@
   const HINT = { ph: 'Число или выражение: 120/60 посчитаю сам', num: 'Число или дробь: 5; −3; 3/4; 0,75; 1 2/3', set: 'Все ответы через точку с запятой. Если их нет, нажми «нет»', pair: 'Числа по порядку через точку с запятой', int: 'Промежуток: (2;5], через ∪, если кусков несколько', expr: 'Выражение, например 2x^2−3x+1' };
   function keys(p, t) {
     if (p.ph) { const w = p.q + p.s + [].concat(p.h || []).join(' '), tr = /\\(sin|cos|tg|arc)|°|угл|угол/.test(w); return [['7', '8', '9', '/', '⌫'], ['4', '5', '6', '·', '−'], ['1', '2', '3', '(', ')'], ['0', ',', M.kind(p) === 'num' ? '+' : ';', '√', '·10^'], ...(tr ? [['sin', 'cos', 'tg', 'arcsin', '^']] : [['^', 'π']])]; }
-    const k = M.kind(p), st = +t.st[1], ex = [];
+    const k = M.kind(p), st = +t.st.slice(1), ex = [];
     if (k === 'int') return [['(', '[', ']', ')', '⌫'], ['7', '8', '9', '{', '}'], ['4', '5', '6', '−', '/'], ['1', '2', '3', '∞', '√'], ['0', ',', ';', '∪', 'нет']];
     const v = k === 'expr' ? [...new Set([...M.vars(M.parse(p.a.e)), 'x'])].filter((x, i, a) => a.length === 1 || M.vars(M.parse(p.a.e)).has(x)) : [];
     const rows = [['7', '8', '9', '/', '⌫'], ['4', '5', '6', '−', '+'], ['1', '2', '3', '(', ')'], ['0', ',', k === 'set' || k === 'pair' ? ';' : '·', '√', '^']];
-    if (k === 'set') ex.push('нет'); if (k === 'pair') ex.push(); v.forEach(x => ex.push(x)); if (st > 5 || /π|pi/.test(p.q)) ex.push('π'); if (st === 8) ex.push('e', 'ln'); if (st < 8) ex.push('пробел');
+    if (k === 'set') ex.push('нет'); if (k === 'pair') ex.push(); v.forEach(x => ex.push(x)); if (st > 5 || /π|pi/.test(p.q)) ex.push('π'); if (st >= 8) ex.push('e', 'ln'); if (st < 8) ex.push('пробел');
     rows.push(ex.slice(0, 5)); return rows.filter(r => r.length);
   }
   // Голая формула без слов: добавляем, что с ней сделать
@@ -194,7 +194,7 @@
   const DIAG = { m: { e1: [['poryadok', 1], ['stolbik', 1], ['zadachi4', 2]], e2: [['drobplus', 1], ['drobmul', 1], ['desyat', 2], ['procent', 1]], e3: [['minusmul', 2], ['modul', 1], ['uravn', 1], ['proporcii', 0]], e4: [['stepen', 0], ['fsu', 0], ['mnozhiteli', 1], ['sistemy', 1], ['treug', 0]], e5: [['korni2', 2], ['kvur', 0], ['parabola', 0], ['pifagor', 1]], e6: [['intervaly', 0], ['nermodul', 0], ['arifprog', 0], ['krugtrig', 1], ['veroyat', 1]], e7: [['triguravn', 0], ['proizvprav', 0], ['issled', 0], ['stereo2', 0]], e8: [['pokaz', 0], ['logar', 0], ['integral', 0], ['piramida', 0]] },
     f: { f1: [['fvel', 1], ['fperevod', 0], ['fvyraz', 1]], f2: [['fskorost', 0], ['fplotn', 0], ['fdavl', 0], ['frab', 1]], f3: [['fteplo', 1], ['fom', 0], ['fparal', 0], ['ftokp', 1]], f4: [['fput', 0], ['fpad', 0], ['fnewt', 1], ['fimp', 0]], f5: [['fbros', 1], ['fizo', 0], ['fmend', 0], ['fterm', 0]], f6: [['fkul', 0], ['feds', 0], ['famp', 0], ['find', 1]], f7: [['fgarm', 0], ['ftrans', 0], ['femv', 0]], f8: [['ffoton', 0], ['fpolur', 0], ['fsvyaz', 0]] } };
   function test(sb) {
-    const DG = DIAG[sb.id], SG = STAGES.filter(q => (q.sub || 'm') === sb.id), was = P.tested(sb.id); P.sub = sb.id;
+    const DG = DIAG[sb.id], SG = STAGES.filter(q => DG[q.id]), was = P.tested(sb.id); P.sub = sb.id;
     app.innerHTML = `<main class="in"><h1>Найти, с чего начать</h1>${tabs('proverka', DIAG)}<p>Задачи идут от простых к трудным, по несколько на каждую ступень. Как только на ступени не сойдутся две, проверка остановится. Подсказок здесь нет, а «Не знаю» это честный и полезный ответ.</p>${was ? `<p>Прошлая проверка: ${was.ok} из ${was.n}. Новая заменит её, освоенные темы останутся.</p>` : ''}<button class="btn big" id="go">Начать проверку</button></main>`;
     $('#go').onclick = () => {
       const seed = Date.now(), r = M.rng(seed); let s = 0, j = 0; const log = [];

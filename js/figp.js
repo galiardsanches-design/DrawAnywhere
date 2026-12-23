@@ -111,5 +111,17 @@
     (o.p || []).forEach(p => { s += `<circle cx="${r(X(p[0]))}" cy="${r(Y(p[1]))}" r="4.5" class="pt"/>` + T(X(p[0]) + (p[3] === undefined ? 8 : p[3]), Y(p[1]) + (p[4] === undefined ? -8 : p[4]), p[2], (p[3] || 0) < 0 ? 'end' : 'start'); });
     return svg(W, H, s, o.cap);
   };
+  // Рисунки из текста (переносятся на узком экране): для ИИ, защиты и фреймов
+  const I = s => G.md ? G.md.inline(String(s)) : esc(s), cap = o => o.cap ? `<figcaption>${esc(o.cap)}</figcaption>` : '';
+  // Цепочка: s: ['шаг', {t:'шаг', k:'bad'|'ok'|'me'}], ret:'подпись возврата к началу'
+  D.flow = o => `<figure class="fl"><ol>${o.s.map(x => { const q = typeof x === 'string' ? { t: x } : x; return `<li class="${q.k || ''}">${I(q.t)}</li>`; }).join('')}</ol>${o.ret ? `<p class="ret">↻ ${I(o.ret)}</p>` : ''}${cap(o)}</figure>`;
+  // Разговор: a, b — кто говорит слева и справа, m: [['a'|'b'|'n', 'реплика']], n — пояснение посередине
+  D.chat = o => `<figure class="ch">${o.m.map(([w, t]) => w === 'n' ? `<p class="cn">${I(t)}</p>` : `<div class="c${w}"><small>${esc(o[w])}</small><p>${I(t)}</p></div>`).join('')}${cap(o)}</figure>`;
+  // Плохо и хорошо рядом: bad, ok — текст или {c:'код'}; tb, to — заголовки
+  D.vs = o => { const c = x => x && x.c ? `<pre>${esc(x.c)}</pre>` : `<p>${I(x)}</p>`; return `<figure class="vs"><div class="bad"><b>${esc(o.tb || 'Плохо')}</b>${c(o.bad)}</div><div class="good"><b>${esc(o.to || 'Хорошо')}</b>${c(o.ok)}</div>${cap(o)}</figure>`; };
+  // Лента событий: r: [['когда', 'что случилось']]
+  D.time = o => `<figure class="tl"><ol>${o.r.map(([d, t]) => `<li><b>${esc(d)}</b><span>${I(t)}</span></li>`).join('')}</ol>${cap(o)}</figure>`;
+  // Кто с чем связан: c — центр, n: [['название', 'пояснение']]
+  D.hub = o => `<figure class="hb"><p class="hc">${I(o.c)}</p><ul>${o.n.map(([a, b]) => `<li><b>${esc(a)}</b>${b ? `<span>${I(b)}</span>` : ''}</li>`).join('')}</ul>${cap(o)}</figure>`;
   G.fig.bind();
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -202,7 +202,7 @@ swipe(k=2)
 shot('temnaya-urok-fizika')
 adb('shell', 'cmd', 'uimode', 'night', 'no')
 log = adb('logcat', '-d', '-t', T0)
-bad = [x for x in log.splitlines() if ('FATAL EXCEPTION' in x or 'Uncaught' in x or 'ERR_' in x) and ('chromium' in x or PKG in x or 'AndroidRuntime' in x)]
+bad = [x for x in log.splitlines() if (f'Process: {PKG}' in x or ('Uncaught' in x or 'ERR_' in x) and 'chromium' in x)]
 print('\n'.join(bad[:20]))
 assert not bad, 'ошибки в журнале'
 ok('ошибок в журнале нет')

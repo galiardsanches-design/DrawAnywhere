@@ -46,12 +46,17 @@ for (const t of list) {
     if (t.ex.length < 5) err(t, 'разборы', 'меньше пяти'); if (!t.tog.length) err(t, 'вместе', 'нет задачи «решаем вместе»'); if (t.gen.length < 3) err(t, 'генераторы', 'меньше трёх'); if (t.tasks.length < 6) err(t, 'задачи', 'меньше шести'); if ((t.oops || []).length < 2) err(t, 'ошибки', 'меньше двух');
     t.ex.forEach((e, i) => { (e.d || []).forEach(x => text(t, 'ex' + i + '.d', x)); if (e.v === undefined) err(t, 'ex' + i, 'нет проверки v'); if (e.s.length < 2) err(t, 'ex' + i, 'мало шагов'); });
   }
+  if ('azr'.includes(t.sub)) {
+    if (t.ex.length < 3) err(t, 'разборы', 'меньше трёх'); if (t.tasks.length < 8 || t.tasks.length > 10) err(t, 'вопросы', 'нужно 8–10, есть ' + t.tasks.length); if (!t.tog.length) err(t, 'вместе', 'нет'); if ((t.oops || []).length < 2) err(t, 'ошибки', 'меньше двух'); if (!/@@/.test(t.say)) err(t, 'рисунок', 'нет в say');
+    if (!t.teach) err(t, 'жизнь', 'нет teach'); if (t.src && !t.src.every(x => x.length === 2 && /^https:\/\/[^\s?#]+$/.test(x[1]))) err(t, 'src', 'адрес без параметров'); if (!t.src && t.sub !== 'r') err(t, 'src', 'нет источников');
+    const lens = t.tasks.map(p => { const n = (p.opts || []).map(o => o.length); return n[0] > 1.35 * Math.max(...n.slice(1)); }).filter(Boolean).length; if (lens > 3) err(t, 'вопросы', 'верный ответ слишком часто самый длинный: ' + lens);
+  }
   if (PH || t.teach) { if (!t.cmp || !t.life || t.life.length < 3 || !t.teach || !t.teach.say || !t.teach.do || !Array.isArray(t.teach.ask) || t.teach.ask.length !== 2) err(t, 'жизнь', 'нужны cmp, life (3+), teach {say, ask:[вопрос, ответ], do}'); else { text(t, 'cmp', t.cmp); t.life.forEach((x, i) => text(t, 'life' + i, x)); [t.teach.say, ...t.teach.ask, t.teach.do].forEach((x, i) => text(t, 'teach' + i, x)); } }
   t.tog.forEach((g, i) => { text(t, 'tog' + i, g.q); text(t, 'tog' + i, g.end); if (g.st.length < 3) err(t, 'tog' + i, 'мало шагов'); g.st.forEach((p, j) => { cnt.step++; problem(t, `tog${i}.${j}`, p); }); });
   t.ex.forEach((e, i) => { text(t, 'ex' + i, e.q); e.s.forEach((x, j) => text(t, `ex${i}.${j}`, x)); text(t, `ex${i}.a`, e.a); if (e.v !== undefined && e.v !== true) err(t, 'ex' + i, 'пример не подтверждён'); });
   cnt.ex += t.ex.length; t.tasks.forEach((p, i) => { cnt.tasks++; problem(t, 's' + i, p); const f = String(p.q + p.s).match(/@@(\d+)@@/); if (f) try { fig.render(+f[1]); } catch (e) { err(t, 's' + i, 'рисунок ' + e.message); } });
   t.gen.forEach((g, i) => { cnt.gen++; const qs = new Set(); for (let k = 1; k <= N; k++) { let p; try { p = g(M.rng(k * 7919)); } catch (e) { err(t, 'g' + i, 'падает: ' + e.message); break; } qs.add(p.q + (p.opts || '')); cnt.rand++; const n = errs.length; problem(t, `g${i}#${k}`, p, 1); if (errs.length > n + 0 && errs.length - n > 0 && k > 5) { if (errs.filter(z => z.startsWith(`${t.id} · g${i}`)).length > 4) break; } } if (qs.size < 6) err(t, 'g' + i, 'мало вариантов: ' + qs.size); });
-  if (t.tasks.length + t.gen.length * 2 < 8) err(t, 'объём', 'мало задач');
+  if ('fm'.includes(t.sub) && t.tasks.length + t.gen.length * 2 < 8) err(t, 'объём', 'мало задач');
 }
 if (process.argv.includes('--skip')) console.log('Цепочки, которые скрипт не смог вычислить:\n' + skips.join('\n'));
 console.log(`Тем: ${list.length}. Разборов: ${cnt.ex}, шагов «вместе»: ${cnt.step}. Готовых задач: ${cnt.tasks}, генераторов: ${cnt.gen}, проверено случайных задач: ${cnt.rand}. Числовых равенств: ${cnt.eq}, тождеств с буквами: ${cnt.id}, формул: ${cnt.tex}, вопросов на понимание без расчёта: ${cnt.concept}.`);

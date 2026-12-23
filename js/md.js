@@ -20,12 +20,12 @@
     return safe(String(s)).split(/\n\s*\n/).map(b => {
       b = b.trim(); if (!b) return '';
       const f = b.match(/^@@(\d+)@@$/); if (f) return G.fig.render(+f[1]);
-      let h = '', p = [], l = [];
-      const fp = () => { if (p.length) h += `<p>${inline(p.join('\n'))}</p>`; p = []; }, fl = () => { if (l.length) h += `<ul>${l.map(x => `<li>${inline(x)}</li>`).join('')}</ul>`; l = []; };
+      let h = '', p = [], l = [], num = 0;
+      const fp = () => { if (p.length) h += `<p>${inline(p.join('\n'))}</p>`; p = []; }, fl = () => { if (l.length) h += `<${num ? 'ol' : 'ul'}>${l.map(x => `<li>${inline(x)}</li>`).join('')}</${num ? 'ol' : 'ul'}>`; l = []; };
       let disp = 0;
       b.split('\n').forEach(line => {
         const n = (line.match(/\$\$/g) || []).length;
-        if (!disp && /^- /.test(line)) { fp(); l.push(line.slice(2)); return; }
+        const li = !disp && line.match(/^(- |\d+[.)] )(?=.*\S)/); if (li) { fp(); const o = li[1] !== '- '; if (l.length && o !== !!num) fl(); num = o; l.push(line.slice(li[1].length)); return; }
         if (!disp && !n) { if (l.length) fl(); p.push(line); return; }
         if (l.length) fl();
         if (!disp && n) { if (/^\$\$/.test(line)) fp(); p.push(line); if (n % 2) disp = 1; else if (/\$\$$/.test(line)) { h += p.join('\n').startsWith('$$') ? `<div class="scroll">${inline(p.join('\n'))}</div>` : `<p>${inline(p.join('\n'))}</p>`; p = []; } return; }
