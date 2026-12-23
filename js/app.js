@@ -2,7 +2,7 @@
 {
   const $ = s => document.querySelector(s), app = $('#app'), H = md.inline, B = md.block, esc = md.esc;
   const APK = location.hostname === 'appassets.androidplatform.net';
-  const touch = matchMedia('(pointer:coarse)').matches, pl = M.plural;
+  const touch = APK || matchMedia('(pointer:coarse)').matches, pl = M.plural;
   const stage = id => STAGES.find(s => s.id === id), of = id => TOPICS.filter(t => t.st === id), good = id => ['done', 'known'].includes(P.status(id));
   const go = h => { if (location.hash === '#' + h || (!h && !location.hash)) route(); else location.hash = h; };
   const MARK = { new: ['', 'не начата'], go: ['half', 'начата'], done: ['full', 'освоена'], known: ['ring', 'знаешь по проверке'] };

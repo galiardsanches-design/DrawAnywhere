@@ -94,8 +94,8 @@ for _ in range(10):  # до задачи с клавиатурой
     tap('^Дальше$')
 for k in '357':
     tap(f'^{k}$')
-assert '357' in ' '.join(q[0] for q in nodes() if 'EditText' in q[2]), 'клавиатура не ввела число'
 shot('vvod')
+assert any(q[0].startswith('357') for q in nodes()), 'клавиатура не ввела число: ' + str(nodes())
 tap('^Проверить$')
 find('Пока не так|Верно')
 shot('otvet')

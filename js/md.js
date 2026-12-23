@@ -30,5 +30,6 @@
       fp(); fl(); return h;
     }).join('');
   }
-  G.md = { inline: s => inline(safe(String(s))), block, tex, esc };
+  const nb = s => String(s).replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=(?:₸|см|мм|км|кг|дм|м|г|л|ч|мин|с)(?![а-яё]))/g, '$1\u00a0');
+  G.md = { inline: s => inline(safe(nb(s))), block: s => block(nb(s)), tex, esc };
 })(typeof window !== 'undefined' ? window : globalThis);
