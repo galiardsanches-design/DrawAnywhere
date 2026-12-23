@@ -11,5 +11,5 @@ function open(store) {
     answer(p) { if (p.opts) { w.document.querySelector('.opt[data-i="0"]').click(); return; } $('#inp').value = str(G('M'), p); $('form').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true })); },
     wrong(p) { if (p.opts) { w.document.querySelector('.opt[data-i="1"]').click(); return; } $('#inp').value = '987654'; $('form').dispatchEvent(new w.Event('submit', { cancelable: true, bubbles: true })); } };
 }
-const clean = (x, t) => assert.doesNotMatch(x.$('#app').textContent.replace(/"[^"]*"/g, ''), /@@|undefined|NaN|\$|\]\]|\[\[/, t);
+const clean = (x, t) => { const c = x.$('#app').cloneNode(true); c.querySelectorAll('code, pre').forEach(e => e.remove()); assert.doesNotMatch(c.textContent.replace(/"[^"]*"/g, ''), /[azr]/.test(x.w.document.body.dataset.s) ? /@@|undefined|NaN|\]\]|\[\[/ : /@@|undefined|NaN|\$|\]\]|\[\[/, t); };
 module.exports = { open, clean, tick };

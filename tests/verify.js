@@ -9,8 +9,8 @@ let PH = 0; const numeq = (a, b, e) => PH && !e ? Math.abs(a - b) <= 2e-3 * Math
 const fixTex = s => s.replace(/(\d),(\d)/g, '$1{,}$2');
 function text(t, w, s) {
   if (!s) return; s = String(s); const parts = s.split('$'); if (s.replace(/\$\$/g, '').split('$').length % 2 === 0) return err(t, w, 'непарный $: ' + s.slice(0, 80));
-  if (PH && /₀|₁|₂|₃|⁻|⁴/.test(s.replace(/@@\d+@@/g, ''))) err(t, w, 'индексы только через $..$: ' + s.slice(0, 80)); if (/undefined|NaN|Infinity|\[object/.test(s)) err(t, w, 'мусор в тексте: ' + s.slice(0, 120));
-  if (PH) for (const f of s.matchAll(/@@(\d+)@@/g)) try { const h = fig.render(+f[1]); if (/NaN|undefined|Infinity/.test(h)) err(t, w, 'рисунок с NaN'); } catch (e) { err(t, w, 'рисунок: ' + e.message); }
+  if (PH && /₀|₁|₂|₃|⁻|⁴/.test(s.replace(/@@\d+@@/g, ''))) err(t, w, 'индексы только через $..$: ' + s.slice(0, 80)); if (/undefined|NaN|Infinity|\[object/.test(s.replace(/\[\[[^\]]*\]\]/g, ''))) err(t, w, 'мусор в тексте: ' + s.slice(0, 120));
+  if (PH) for (const f of s.matchAll(/@@(\d+)@@/g)) try { const h = fig.render(+f[1]); if (/NaN|undefined|Infinity/.test(h.replace(/<(pre|code)[^]*?<\/\1>/g, ''))) err(t, w, 'рисунок с NaN'); } catch (e) { err(t, w, 'рисунок: ' + e.message); }
   const re = /\$\$([^$]+)\$\$|\$([^$]+)\$/g; let m;
   while ((m = re.exec(s))) {
     const x = m[1] || m[2]; cnt.tex++; if (/\t/.test(x) || !m[1] && /\n/.test(x)) err(t, w, 'табуляция или перенос внутри формулы: ' + JSON.stringify(x).slice(0, 80));
@@ -41,7 +41,7 @@ for (const t of list) {
   if (!STAGES.some(s => s.id === t.st)) err(t, 'st', 'нет раздела'); t.need.forEach(n => { if (!BY[n]) { if (!process.env.LOAD) err(t, 'need', 'нет темы ' + n); } else if (BY[n].n > t.n) err(t, 'need', n + ' стоит позже'); });
   if (!t.goal || !t.say || !t.rule || !t.ex || !t.ex.length) err(t, 'поля', 'нет объяснения, правила или примера');
   text(t, 'say', t.say); text(t, 'rule', t.rule); (t.oops || []).forEach((o, i) => text(t, 'oops' + i, o));
-  for (const m of t.say.matchAll(/@@(\d+)@@/g)) try { const h = fig.render(+m[1]); if (/NaN|undefined|Infinity/.test(h)) err(t, 'рисунок', 'NaN'); } catch (e) { err(t, 'рисунок', e.message); }
+  for (const m of t.say.matchAll(/@@(\d+)@@/g)) try { const h = fig.render(+m[1]); if (/NaN|undefined|Infinity/.test(h.replace(/<(pre|code)[^]*?<\/\1>/g, ''))) err(t, 'рисунок', 'NaN'); } catch (e) { err(t, 'рисунок', e.message); }
   if (PH) {
     if (t.ex.length < 5) err(t, 'разборы', 'меньше пяти'); if (!t.tog.length) err(t, 'вместе', 'нет задачи «решаем вместе»'); if (t.gen.length < 3) err(t, 'генераторы', 'меньше трёх'); if (t.tasks.length < 6) err(t, 'задачи', 'меньше шести'); if ((t.oops || []).length < 2) err(t, 'ошибки', 'меньше двух');
     t.ex.forEach((e, i) => { (e.d || []).forEach(x => text(t, 'ex' + i + '.d', x)); if (e.v === undefined) err(t, 'ex' + i, 'нет проверки v'); if (e.s.length < 2) err(t, 'ex' + i, 'мало шагов'); });

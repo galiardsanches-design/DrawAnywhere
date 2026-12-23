@@ -201,6 +201,32 @@ tap('Продолжить урок|Начать урок')
 swipe(k=2)
 shot('temnaya-urok-fizika')
 adb('shell', 'cmd', 'uimode', 'night', 'no')
+
+# 5. Направления с текстами: по теме из каждого, с рисунками
+for name, stage, topic, n in [('Как работать с агентами', 'Агенты и инструменты', 'Один агент или несколько', 7), ('Громкие взломы', 'Дыры в программах', 'SQL-инъекция', 7), ('Как отвечать на давление', 'Приёмы давления', 'Подколка', 5)]:
+    adb('shell', 'am', 'force-stop', PKG)
+    start()
+    find('От единиц измерения', 60)
+    if not [q for q in nodes() if re.search(name, q[0]) and q[1][3] < 2050]:
+        swipe(k=1)
+    tap(name)
+    time.sleep(1)
+    shot('napravlenie')
+    for _ in range(6):
+        if [q for q in nodes() if re.search(stage, q[0]) and q[1][3] < 2050]:
+            break
+        swipe(k=1)
+    tap(stage)
+    for _ in range(6):
+        if [q for q in nodes() if re.search(topic, q[0]) and q[1][3] < 2050]:
+            break
+        swipe(k=1)
+    tap(topic)
+    time.sleep(1)
+    for i in range(n):
+        shot('tema')
+        swipe(k=1)
+    ok('открывается тема: ' + topic)
 log = adb('logcat', '-d', '-t', T0)
 bad = [x for x in log.splitlines() if (f'Process: {PKG}' in x or ('Uncaught' in x or 'ERR_' in x) and 'chromium' in x)]
 print('\n'.join(bad[:20]))
