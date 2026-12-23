@@ -1,0 +1,38 @@
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 78 ms
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1002
+WaitTime: 1023
+Complete
+
+ОК: запускается
+ОК: клавиатура и проверка ответа работают
+ОК: кнопка «Назад» возвращает к уроку
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 859
+WaitTime: 882
+Complete
+
+ОК: прогресс сохранился после закрытия
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 910
+WaitTime: 919
+Complete
+
+ОК: прогресс переносится кодом
+
+ОК: ошибок в журнале нет
+['Current WebView Update Service state', '  Multiprocess enabled: true', '  Current WebView package (name, version): (com.android.webview, 113.0.5672.136)', '  Minimum targetSdkVersion: 33', '  Minimum WebView version code: 567263606', '  Number of relros started: 1']
