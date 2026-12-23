@@ -1,6 +1,7 @@
 // Экраны приложения: путь, урок, задачи, повторение, формулы, проверка
 {
   const $ = s => document.querySelector(s), app = $('#app'), H = md.inline, B = md.block, esc = md.esc;
+  const APK = location.hostname === 'appassets.androidplatform.net';
   const touch = matchMedia('(pointer:coarse)').matches, pl = M.plural;
   const stage = id => STAGES.find(s => s.id === id), of = id => TOPICS.filter(t => t.st === id), good = id => ['done', 'known'].includes(P.status(id));
   const go = h => { if (location.hash === '#' + h || (!h && !location.hash)) route(); else location.hash = h; };
@@ -29,10 +30,10 @@
       </div></header>
       <main class="in"><p class="sum"><b>${dn}</b> из ${TOPICS.length} тем освоено</p>
       ${STAGES.map(s => { const a = of(s.id), k = a.filter(t => good(t.id)).length; return `<details class="st" id="st-${s.id}"${s.id === open ? ' open' : ''}><summary><span class="sg">${s.g}</span><span class="sn"><b>${s.t}</b><small>${s.d}</small></span><span class="sc">${k}/${a.length}</span></summary><ol>${a.map(t => `<li><a href="#tema-${t.id}">${mark(t.id)}<span>${esc(t.t)}</span><small>${t.s === 'Арифметика' || t.s === 'Алгебра' ? '' : t.s}</small></a></li>`).join('')}</ol></details>`; }).join('')}
-      <details class="set"><summary>Перенести или сбросить прогресс</summary><p>Прогресс хранится в этом браузере${window.claude ? ' и в твоём личном хранилище страницы' : ''}. Чтобы перенести его в другое место, скопируй код и вставь там.</p>
+      <details class="set"><summary>Перенести или сбросить прогресс</summary><p>${APK ? 'Прогресс хранится на этом телефоне, внутри приложения. Если удалить приложение, он пропадёт.' : `Прогресс хранится в этом браузере${window.claude ? ' и в твоём личном хранилище страницы' : ''}.`} Чтобы перенести его в другое место, скопируй код и вставь там.</p>
         <div class="row"><button class="btn soft" id="exp">Скопировать код</button></div><label for="code">Код прогресса</label><textarea id="code" rows="3" spellcheck="false"></textarea><div class="row"><button class="btn soft" id="imp">Загрузить из кода</button><button class="btn soft" id="rst">Сбросить всё</button></div><p id="msg" role="status"></p></details></main>`;
     const msg = $('#msg');
-    $('#exp').onclick = () => { $('#code').value = P.out(); const q = navigator.clipboard && navigator.clipboard.writeText($('#code').value); (q || Promise.reject()).then(() => { msg.textContent = 'Код скопирован.'; }).catch(() => { $('#code').select(); msg.textContent = 'Код в поле ниже, скопируй его вручную.'; }); };
+    $('#exp').onclick = () => { $('#code').value = P.out(); const q = navigator.clipboard && navigator.clipboard.writeText($('#code').value); (q || Promise.reject()).then(() => { msg.textContent = 'Код скопирован.'; }).catch(() => { $('#code').select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } msg.textContent = ok ? 'Код скопирован.' : 'Код в поле выше, скопируй его вручную.'; }); };
     $('#imp').onclick = () => { try { P.in($('#code').value); home(); $('#msg').textContent = 'Прогресс загружен.'; } catch (e) { msg.textContent = 'Код не подошёл. Проверь, что он скопирован целиком.'; } };
     $('#rst').onclick = e => { if (e.target.dataset.sure) { P.reset(); home(); scrollTo(0, 0); } else { e.target.dataset.sure = 1; e.target.textContent = 'Точно сбросить?'; msg.textContent = 'Все отметки о темах пропадут. Нажми ещё раз, если уверен.'; } };
   }
