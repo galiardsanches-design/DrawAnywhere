@@ -1,0 +1,62 @@
+Performing Streamed Install
+Success
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1406
+WaitTime: 1420
+Complete
+
+Serving...
+Performing Incremental Install
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+Performing Streamed Install
+All files should be loaded. Notifying the device.
+adb: failed to install build/test.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+
+
+ПРОПУСК: обновление поверх проверяется только с настоящей подписью
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 316 ms
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1127
+WaitTime: 1135
+Complete
+
+ОК: запускается
+ОК: клавиатура, счёт выражения и проверка ответа работают
+ОК: кнопка «Назад» возвращает к уроку
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1169
+WaitTime: 1198
+Complete
+
+ОК: прогресс сохранился после закрытия
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1164
+WaitTime: 1168
+Complete
+
+ОК: прогресс переносится кодом
+12-23 20:09:11.058  2937  2954 E AndroidRuntime: FATAL EXCEPTION: UiAutomation
+12-23 20:09:11.058  2937  2954 E AndroidRuntime: 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+Traceback (most recent call last):
+  File "/home/runner/work/DrawAnywhere/DrawAnywhere/android/device_test.py", line 207, in <module>
+    assert not bad, 'ошибки в журнале'
+           ^^^^^^^
+AssertionError: ошибки в журнале
