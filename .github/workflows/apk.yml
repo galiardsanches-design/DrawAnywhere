@@ -56,13 +56,15 @@ jobs:
           $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > /tmp/emu.log 2>&1 &
           date; timeout 240 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat /tmp/emu.log; exit 1; }
           adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
-          date; sleep 15
+          adb logcat -G 16M
+          adb logcat -v time > /tmp/logcat.txt 2>&1 &
+          date; sleep 40
           mkdir -p shots; adb devices; timeout 900 python3 -u android/device_test.py build/test.apk shots 2>&1 | tee shots/log.txt
 
       # Неподписанный APK и снимки экрана уходят во временную ветку, её потом удаляют
       - name: Сохранить результат
         if: always()
         run: |
-          mkdir -p /tmp/o && { cp -r shots build/*.apk /tmp/o/ || true; tail -30 /tmp/emu.log > /tmp/o/emu.txt || true; }
+          mkdir -p /tmp/o && { cp -r shots build/*.apk /tmp/o/ || true; tail -30 /tmp/emu.log > /tmp/o/emu.txt || true; grep -aE 'matematika|chromium|AndroidRuntime|WebView|webview|Killing|FATAL|am_kill|DEBUG' /tmp/logcat.txt | tail -1500 > /tmp/o/logcat.txt || true; }
           cd /tmp/o && git init -q -b "apk-build-${{ github.run_number }}" && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Сборка ${{ github.run_number }}"
           git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD

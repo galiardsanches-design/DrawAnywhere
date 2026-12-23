@@ -44,7 +44,6 @@ def find(pat, wait=25):
                 return q
         if time.time() > end:
             shot('ne-nashel')
-            print(adb('logcat', '-d', '-t', '150'))
             sys.exit(f'НЕТ НА ЭКРАНЕ: {pat}\nвидно: {[z[0] for z in a][:60]}')
         time.sleep(1)
 
@@ -74,7 +73,7 @@ adb('shell', 'cmd', 'uimode', 'night', 'no')
 r = adb('install', '-r', APK)
 print(r)
 assert 'Success' in r, 'не установилось'
-adb('logcat', '-c')
+T0 = time.strftime('%m-%d %H:%M:%S.000')
 start()
 find('Математика с 1 по 11 класс', 90)
 time.sleep(2)
@@ -146,7 +145,7 @@ shot('temnaya-urok')
 tap('Решать задачи|Продолжить задачи')
 shot('temnaya-zadacha')
 adb('shell', 'cmd', 'uimode', 'night', 'no')
-log = adb('logcat', '-d')
+log = adb('logcat', '-d', '-t', T0)
 bad = [x for x in log.splitlines() if ('FATAL EXCEPTION' in x or 'Uncaught' in x or 'ERR_' in x) and ('chromium' in x or PKG in x or 'AndroidRuntime' in x)]
 print('\n'.join(bad[:20]))
 assert not bad, 'ошибки в журнале'
