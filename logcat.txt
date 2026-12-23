@@ -1,0 +1,906 @@
+12-23 21:27:04.970 I/dyndbg  (    0): Ignore empty _ddebug table in a CONFIG_DYNAMIC_DEBUG_CORE build
+12-23 21:27:17.982 D/AndroidRuntime(  326): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-23 21:27:18.001 I/AndroidRuntime(  326): Using default boot image
+12-23 21:27:18.001 I/AndroidRuntime(  326): Leaving lock profiling enabled
+12-23 21:27:18.329 D/nativeloader(  326): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:27:20.198 D/nativeloader(  326): InitDefaultPublicLibraries for_preload=0: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libclang_rt.hwasan-aarch64-android.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:27:21.368 I/SystemConfig(  509): Reading permissions from /system/etc/permissions/android.software.webview.xml
+12-23 21:27:22.441 I/PackageManager(  509): /product/app/webview changed; collecting certs
+12-23 21:27:23.352 D/SystemServerTiming(  509): StartWebViewUpdateService
+12-23 21:27:23.352 I/SystemServiceManager(  509): Starting com.android.server.webkit.WebViewUpdateService
+12-23 21:27:23.352 V/SystemServerTiming(  509): StartWebViewUpdateService took to complete: 1ms
+12-23 21:27:23.491 D/SystemServerTiming(  509): OnBootPhase_200_com.android.server.webkit.WebViewUpdateService
+12-23 21:27:23.491 V/SystemServerTiming(  509): OnBootPhase_200_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 21:27:23.888 I/ArtService(  509): Dexopt result: [packageName = com.android.webview] DexContainerFileDexoptResult{dexContainerFile=/product/app/webview/webview.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=SKIPPED, dex2oatWallTimeMillis=0, dex2oatCpuTimeMillis=0, sizeBytes=0, sizeBeforeBytes=0}
+12-23 21:27:23.929 I/ArtService(  509): Dexopt result: [packageName = org.chromium.webview_shell] DexContainerFileDexoptResult{dexContainerFile=/product/app/Browser2/Browser2.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=SKIPPED, dex2oatWallTimeMillis=0, dex2oatCpuTimeMillis=0, sizeBytes=0, sizeBeforeBytes=0}
+12-23 21:27:29.475 D/SystemServerTiming(  509): OnBootPhase_480_com.android.server.webkit.WebViewUpdateService
+12-23 21:27:29.475 V/SystemServerTiming(  509): OnBootPhase_480_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 21:27:29.533 D/SystemServerTiming(  509): OnBootPhase_500_com.android.server.webkit.WebViewUpdateService
+12-23 21:27:29.533 V/SystemServerTiming(  509): OnBootPhase_500_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 21:27:29.815 D/SystemServerTiming(  509): OnBootPhase_520_com.android.server.webkit.WebViewUpdateService
+12-23 21:27:29.815 V/SystemServerTiming(  509): OnBootPhase_520_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 21:27:29.900 D/SystemServerTimingAsync(  509): InitThreadPoolExec:Update app-ops uidState in case package com.android.webview changed
+12-23 21:27:29.900 D/SystemServerInitThreadPool(  509): Started executing Update app-ops uidState in case package com.android.webview changed
+12-23 21:27:29.900 D/SystemServerInitThreadPool(  509): Finished executing Update app-ops uidState in case package com.android.webview changed
+12-23 21:27:29.900 V/SystemServerTimingAsync(  509): InitThreadPoolExec:Update app-ops uidState in case package com.android.webview changed took to complete: 0ms
+12-23 21:27:29.900 D/SystemServerTimingAsync(  509): InitThreadPoolExec:Update app-ops uidState in case package org.chromium.webview_shell changed
+12-23 21:27:29.900 D/SystemServerInitThreadPool(  509): Started executing Update app-ops uidState in case package org.chromium.webview_shell changed
+12-23 21:27:29.900 D/SystemServerInitThreadPool(  509): Finished executing Update app-ops uidState in case package org.chromium.webview_shell changed
+12-23 21:27:29.900 V/SystemServerTimingAsync(  509): InitThreadPoolExec:Update app-ops uidState in case package org.chromium.webview_shell changed took to complete: 0ms
+12-23 21:27:29.952 D/SystemServerTiming(  509): OnBootPhase_550_com.android.server.webkit.WebViewUpdateService
+12-23 21:27:29.952 V/SystemServerTiming(  509): OnBootPhase_550_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 21:27:31.017 D/SystemServerTimingAsync(  509): InitThreadPoolExec:WebViewFactoryPreparation
+12-23 21:27:31.020 D/SystemServerInitThreadPool(  509): Started executing WebViewFactoryPreparation
+12-23 21:27:31.020 I/SystemServer(  509): WebViewFactoryPreparation
+12-23 21:27:31.020 D/SystemServerTimingAsync(  509): WebViewFactoryPreparation
+12-23 21:27:31.022 E/AppOps  (  509): 	at android.webkit.WebViewLibraryLoader.createRelroFile(WebViewLibraryLoader.java:126)
+12-23 21:27:31.022 E/AppOps  (  509): 	at android.webkit.WebViewLibraryLoader.createRelros(WebViewLibraryLoader.java:170)
+12-23 21:27:31.022 E/AppOps  (  509): 	at android.webkit.WebViewLibraryLoader.prepareNativeLibraries(WebViewLibraryLoader.java:152)
+12-23 21:27:31.022 E/AppOps  (  509): 	at android.webkit.WebViewFactory.onWebViewProviderChanged(WebViewFactory.java:555)
+12-23 21:27:31.022 E/AppOps  (  509): 	at com.android.server.webkit.SystemImpl.onWebViewProviderChanged(SystemImpl.java:174)
+12-23 21:27:31.022 E/AppOps  (  509): 	at com.android.server.webkit.WebViewUpdateServiceImpl.onWebViewProviderChanged(WebViewUpdateServiceImpl.java:351)
+12-23 21:27:31.022 E/AppOps  (  509): 	at com.android.server.webkit.WebViewUpdateServiceImpl.prepareWebViewInSystemServer(WebViewUpdateServiceImpl.java:182)
+12-23 21:27:31.022 E/AppOps  (  509): 	at com.android.server.webkit.WebViewUpdateService.prepareWebViewInSystemServer(WebViewUpdateService.java:129)
+12-23 21:27:31.060 V/SystemServerTimingAsync(  509): WebViewFactoryPreparation took to complete: 40ms
+12-23 21:27:31.060 D/SystemServerInitThreadPool(  509): Finished executing WebViewFactoryPreparation
+12-23 21:27:31.060 V/SystemServerTimingAsync(  509): InitThreadPoolExec:WebViewFactoryPreparation took to complete: 40ms
+12-23 21:27:31.061 I/ActivityManager(  509): Start proc 913:WebViewLoader-x86_64/1037 [android.webkit.WebViewLibraryLoader$RelroFileCreator] for 
+12-23 21:27:31.092 I/WebViewLoader-x(  913): Using CollectorTypeCC GC.
+12-23 21:27:31.093 W/WebViewLoader-x(  913): Unexpected CPU variant for x86: x86_64.
+12-23 21:27:31.093 W/WebViewLoader-x(  913): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 21:27:31.094 E/WebViewLoader-x(  913): Not starting debugger since process cannot load the jdwp agent.
+12-23 21:27:31.114 D/SystemServerTiming(  509): OnBootPhase_600_com.android.server.webkit.WebViewUpdateService
+12-23 21:27:31.114 V/SystemServerTiming(  509): OnBootPhase_600_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 21:27:31.134 V/WebViewLibraryLoader(  913): RelroFileCreator (64bit = true), package: com.android.webview library: libwebviewchromium.so
+12-23 21:27:31.166 D/nativeloader(  913): Configuring product-clns-6 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/product/lib64:/system/product/lib64
+12-23 21:27:31.263 D/Zygote  (  326): mbuffer starts with 14, nice name is webview_zygote, mEnd = 394, mNext = 165, mLinesLeft = 6, mFd = 6
+12-23 21:27:31.319 I/webview_zygote(  944): Using CollectorTypeCC GC.
+12-23 21:27:31.321 I/WebViewZygoteInit(  944): Starting WebViewZygoteInit
+12-23 21:27:31.328 I/WebViewLoader-x(  913): System.exit called, status: 0
+12-23 21:27:31.328 I/AndroidRuntime(  913): VM exiting with result code 0, cleanup skipped.
+12-23 21:27:31.343 I/WebViewZygoteInit(  944): Beginning application preload for com.android.webview
+12-23 21:27:31.345 D/nativeloader(  944): Configuring product-clns-6 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/product/lib64:/system/product/lib64
+12-23 21:27:31.378 I/ActivityManager(  509): Process WebViewLoader-x86_64 (pid 913) has died: psvc PER 
+12-23 21:27:31.382 D/SystemServerTimingAsync(  509): ssm.onStartUser-0_com.android.server.webkit.WebViewUpdateService
+12-23 21:27:31.382 V/SystemServerTimingAsync(  509): ssm.onStartUser-0_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 21:27:31.422 I/WebViewZygoteInit(  944): Application preload done
+12-23 21:27:31.640 I/RoleControllerServiceImpl(  810): Adding package as default/fallback role holder, package: org.chromium.webview_shell, role: android.app.role.BROWSER
+12-23 21:27:31.668 V/StorageManagerService(  509): Package com.android.webview does not have legacy storage
+12-23 21:27:31.669 V/StorageManagerService(  509): Package org.chromium.webview_shell does not have legacy storage
+12-23 21:27:35.676 D/ActivityManagerTiming(  509): OnBootPhase_1000_com.android.server.webkit.WebViewUpdateService
+12-23 21:27:35.676 V/ActivityManagerTiming(  509): OnBootPhase_1000_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 21:27:36.188 D/SystemServerTimingAsync(  509): ssm.onUnlockingUser-0_com.android.server.webkit.WebViewUpdateService
+12-23 21:27:36.188 V/SystemServerTimingAsync(  509): ssm.onUnlockingUser-0_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 21:27:37.209 I/UserRestrictionsPolicyHandler( 1612): Build type DEBUG = true
+12-23 21:27:38.577 I/Launcher.IconCache( 1057): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity}
+12-23 21:27:38.825 D/SystemServerTimingAsync(  509): ssm.onUnlockedUser-0_com.android.server.webkit.WebViewUpdateService
+12-23 21:27:38.825 V/SystemServerTimingAsync(  509): ssm.onUnlockedUser-0_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 21:27:39.925 I/Launcher.IconCache( 1057): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity}
+12-23 21:27:42.046 I/Launcher.IconCache( 1057): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity}
+12-23 21:27:42.333 I/Launcher.IconCache( 1057): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{org.chromium.webview_shell/org.chromium.webview_shell.WebViewBrowserActivity}
+12-23 21:27:42.505 I/ActivityManager(  509): Killing 2079:com.android.intentresolver/u0a61 (adj 0): change com.android.intentresolver
+12-23 21:27:42.808 I/ActivityManager(  509): Killing 2132:com.android.nfc/1027 (adj 905): change com.android.nfc
+12-23 21:27:43.843 D/SystemServerTimingAsync(  509): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.webkit.WebViewUpdateService
+12-23 21:27:43.843 V/SystemServerTimingAsync(  509): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.webkit.WebViewUpdateService took to complete: 0ms
+12-23 21:28:18.232 W/ziparchive( 2354): Unable to open '/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/base.dm': No such file or directory
+12-23 21:28:18.232 W/ziparchive( 2354): Unable to open '/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/base.dm': No such file or directory
+12-23 21:28:18.240 I/artd    ( 2354): Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/base.apk --oat-fd=8 --oat-location=/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.0,app-version-code:1,art-version:342090000
+12-23 21:28:18.240 I/artd    ( 2354): Opened FDs: 7:/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/base.apk 8:/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/oat/x86_64/base.odex.dPfTKp.tmp 9:/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/oat/x86_64/base.vdex.J7k7Hj.tmp 10:/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/oat/x86_64/base.odex.swap.gFT12v.tmp 
+12-23 21:28:18.287 W/dex2oat64( 2357): /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/base.apk --oat-fd=8 --oat-location=/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.0,app-version-code:1,art-version:342090000
+12-23 21:28:18.287 I/dex2oat64( 2357): /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:1.0,app-version-code:1,art-version:342090000
+12-23 21:28:18.347 I/ArtService(  509): Dexopt result: [packageName = app.matematika] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=114, dex2oatCpuTimeMillis=70, sizeBytes=23084, sizeBeforeBytes=0}
+12-23 21:28:18.349 V/BackupManagerService(  509): [UserID:0] restoreAtInstall pkg=app.matematika token=1 restoreSet=0
+12-23 21:28:18.428 D/CarrierSvcBindHelper( 1008): onPackageAdded: app.matematika
+12-23 21:28:18.434 V/SplashScreenExceptionList(  509): SplashScreen checking exception for package app.matematika (target sdk:34) -> false
+12-23 21:28:18.437 V/WindowManagerShell(  799): Transition requested: android.os.BinderProxy@c38ed28 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=74325 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@16f5a41} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{92f6be6 app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:28:18.439 I/ActivityTaskManager(  509): START u0 {flg=0x10000000 cmp=app.matematika/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-23 21:28:18.448 I/SafetyLabelChangedBroadcastReceiver(  810): received broadcast packageName: app.matematika, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-23 21:28:18.459 I/SdkSandboxManager(  509): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10141, mPackageName='app.matematika, mAppProcessToken='null'}
+12-23 21:28:18.471 I/ActivityManager(  509): Start proc 2371:app.matematika/u0a141 for next-top-activity {app.matematika/app.matematika.MainActivity}
+12-23 21:28:18.477 D/CoreBackPreview(  509): Window{2aaec43 u0 Splash Screen app.matematika}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@70a988f, mPriority=0, mIsAnimationCallback=false}
+12-23 21:28:18.497 I/app.matematika( 2371): Using CollectorTypeCC GC.
+12-23 21:28:18.499 W/app.matematika( 2371): Unexpected CPU variant for x86: x86_64.
+12-23 21:28:18.499 W/app.matematika( 2371): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 21:28:18.501 E/app.matematika( 2371): Not starting debugger since process cannot load the jdwp agent.
+12-23 21:28:18.501 D/ImsResolver( 1008): maybeAddedImsService, packageName: app.matematika
+12-23 21:28:18.734 V/WindowManager(  509): Sent Transition #8 createdAt=12-23 21:28:18.422 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=74325 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{82da377 Task{b2dbfbf #8 type=standard A=10141:app.matematika}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{8470be4 app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:28:18.735 V/WindowManager(  509):     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{82da377 Task{b2dbfbf #8 type=standard A=10141:app.matematika}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xc861f4c sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{237b84d Task{bb8fef2 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd633a5f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 21:28:18.842 D/nativeloader( 2371): Configuring clns-6 for other apk /data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.matematika
+12-23 21:28:18.857 D/CarrierSvcBindHelper( 1008): onPackageModified: app.matematika
+12-23 21:28:18.931 V/GraphicsEnvironment( 2371): ANGLE GameManagerService for app.matematika: false
+12-23 21:28:18.932 V/GraphicsEnvironment( 2371): app.matematika is not listed in per-application setting
+12-23 21:28:18.961 D/ImsResolver( 1008): maybeAddedImsService, packageName: app.matematika
+12-23 21:28:19.043 I/WebViewFactory( 2371): Loading com.android.webview version 113.0.5672.136 (code 567263606)
+12-23 21:28:19.052 D/nativeloader( 2371): Configuring product-clns-7 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/product/lib64:/system/product/lib64
+12-23 21:28:19.122 I/cr_VariationsUtils( 2371): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed_new"
+12-23 21:28:19.123 I/cr_VariationsUtils( 2371): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed"
+12-23 21:28:19.143 I/ActivityManager(  509): Start proc 2399:com.android.webview:webview_service/u0a103 for service {com.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-23 21:28:19.172 I/webview_service( 2399): Using CollectorTypeCC GC.
+12-23 21:28:19.174 W/webview_service( 2399): Unexpected CPU variant for x86: x86_64.
+12-23 21:28:19.174 W/webview_service( 2399): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 21:28:19.176 E/webview_service( 2399): Not starting debugger since process cannot load the jdwp agent.
+12-23 21:28:19.182 I/ActivityManager(  509): Start proc 2415:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.matematika/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 21:28:19.220 W/chromium( 2371): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-23 21:28:19.228 D/nativeloader( 2399): Configuring product-clns-6 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.webview:/product/lib64:/system/product/lib64
+12-23 21:28:19.234 V/GraphicsEnvironment( 2399): ANGLE GameManagerService for com.android.webview: false
+12-23 21:28:19.234 V/GraphicsEnvironment( 2399): com.android.webview is not listed in per-application setting
+12-23 21:28:19.237 I/cr_WebViewApkApp( 2415): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 21:28:19.239 I/cr_WebViewApkApp( 2399): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:webview_service
+12-23 21:28:19.273 I/ActivityManager(  509): Start proc 2451:com.android.webview:webview_apk/u0a103 for service {com.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-23 21:28:19.292 I/iew:webview_apk( 2451): Using CollectorTypeCC GC.
+12-23 21:28:19.293 W/iew:webview_apk( 2451): Unexpected CPU variant for x86: x86_64.
+12-23 21:28:19.293 W/iew:webview_apk( 2451): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 21:28:19.295 E/iew:webview_apk( 2451): Not starting debugger since process cannot load the jdwp agent.
+12-23 21:28:19.314 D/nativeloader( 2451): Configuring product-clns-6 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.webview:/product/lib64:/system/product/lib64
+12-23 21:28:19.318 V/GraphicsEnvironment( 2451): ANGLE GameManagerService for com.android.webview: false
+12-23 21:28:19.318 V/GraphicsEnvironment( 2451): com.android.webview is not listed in per-application setting
+12-23 21:28:19.321 I/cr_WebViewApkApp( 2451): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:webview_apk
+12-23 21:28:19.424 D/CoreBackPreview(  509): Window{fed544a u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@1e7852, mPriority=0, mIsAnimationCallback=false}
+12-23 21:28:19.581 W/chromium( 2371): [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-23 21:28:19.719 I/ActivityTaskManager(  509): Displayed app.matematika/.MainActivity for user 0: +1s303ms
+12-23 21:28:19.727 D/CoreBackPreview(  509): Window{2aaec43 u0 Splash Screen app.matematika EXITING}: Setting back callback null
+12-23 21:28:19.727 W/InputManager-JNI(  509): Input channel object '2aaec43 Splash Screen app.matematika (client)' was disposed without first being removed with the input manager!
+12-23 21:28:19.775 I/ImeTracker(  509): app.matematika:8e66e4a9: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 21:28:19.775 I/ImeTracker(  509): app.matematika:8e66e4a9: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:28:20.032 D/AndroidRuntime( 2503): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:28:20.039 I/AndroidRuntime( 2503): Using default boot image
+12-23 21:28:20.039 I/AndroidRuntime( 2503): Leaving lock profiling enabled
+12-23 21:28:20.125 D/nativeloader( 2503): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:28:20.189 D/AndroidRuntime( 2503): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:28:21.525 D/AndroidRuntime( 2503): Shutting down VM
+12-23 21:28:23.478 D/AndroidRuntime( 2525): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:28:23.483 I/AndroidRuntime( 2525): Using default boot image
+12-23 21:28:23.483 I/AndroidRuntime( 2525): Leaving lock profiling enabled
+12-23 21:28:23.552 D/nativeloader( 2525): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:28:23.592 D/AndroidRuntime( 2525): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:28:24.641 D/AndroidRuntime( 2525): Shutting down VM
+12-23 21:28:29.548 D/ActivityManager(  509): freezing 2451 com.android.webview:webview_apk
+12-23 21:28:45.500 D/AndroidRuntime( 2670): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:28:45.505 I/AndroidRuntime( 2670): Using default boot image
+12-23 21:28:45.505 I/AndroidRuntime( 2670): Leaving lock profiling enabled
+12-23 21:28:45.575 D/nativeloader( 2670): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:28:45.608 D/AndroidRuntime( 2670): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:28:46.673 D/AndroidRuntime( 2670): Shutting down VM
+12-23 21:28:52.732 D/AndroidRuntime( 2714): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:28:52.736 I/AndroidRuntime( 2714): Using default boot image
+12-23 21:28:52.736 I/AndroidRuntime( 2714): Leaving lock profiling enabled
+12-23 21:28:52.806 D/nativeloader( 2714): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:28:52.841 D/AndroidRuntime( 2714): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:28:53.889 D/AndroidRuntime( 2714): Shutting down VM
+12-23 21:28:54.839 D/AndroidRuntime( 2734): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:28:54.844 I/AndroidRuntime( 2734): Using default boot image
+12-23 21:28:54.844 I/AndroidRuntime( 2734): Leaving lock profiling enabled
+12-23 21:28:54.912 D/nativeloader( 2734): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:28:54.944 D/AndroidRuntime( 2734): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:28:56.008 D/AndroidRuntime( 2734): Shutting down VM
+12-23 21:28:56.903 I/ImeTracker( 2371): app.matematika:37342753: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-23 21:28:56.904 D/InputMethodManager( 2371): showSoftInput() view=android.webkit.WebView{a94495 VFEDHVC.. .F...... 0,0-1080,2072 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 21:28:57.029 D/CoreBackPreview(  509): Window{fed544a u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@573a1d0, mPriority=0, mIsAnimationCallback=false}
+12-23 21:28:58.064 I/ImeTracker( 2371): app.matematika:37342753: onShown
+12-23 21:29:07.512 I/ImeTracker(  509): app.matematika:a3e005e: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SOFT_INPUT_BY_BACK_KEY
+12-23 21:29:07.514 D/CoreBackPreview(  509): Window{fed544a u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f864de7, mPriority=0, mIsAnimationCallback=false}
+12-23 21:29:07.671 I/ImeTracker( 2371): app.matematika:a193eae7: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-23 21:29:07.672 I/ImeTracker(  509): app.matematika:a193eae7: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:29:07.673 I/ImeTracker( 2371): app.matematika:a3e005e: onHidden
+12-23 21:29:08.754 E/FrameTracker( 2371): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@app.matematika>
+12-23 21:29:08.786 D/AndroidRuntime( 2782): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:08.792 I/AndroidRuntime( 2782): Using default boot image
+12-23 21:29:08.792 I/AndroidRuntime( 2782): Leaving lock profiling enabled
+12-23 21:29:08.861 D/nativeloader( 2782): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:08.896 D/AndroidRuntime( 2782): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:29:09.955 D/AndroidRuntime( 2782): Shutting down VM
+12-23 21:29:10.865 I/ImeTracker( 2371): app.matematika:f7ae1398: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-23 21:29:10.865 I/ImeTracker(  509): app.matematika:f7ae1398: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:29:13.074 I/ActivityManager(  509): Force stopping app.matematika appid=10141 user=0: from pid 2808
+12-23 21:29:13.077 I/ActivityManager(  509): Killing 2371:app.matematika/u0a141 (adj 0): stop app.matematika due to from pid 2808
+12-23 21:29:13.082 I/ActivityManager(  509): Killing 2415:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a141i0 (adj 0): isolated not needed
+12-23 21:29:13.089 W/ActivityTaskManager(  509): Force removing ActivityRecord{e912e92 u0 app.matematika/.MainActivity t8 f}}: app died, no saved state
+12-23 21:29:13.089 V/WindowManagerShell(  799): Transition requested: android.os.BinderProxy@5a3323a TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=0 lastActiveTime=74650 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@2a63eeb} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:29:13.091 I/ImeTracker(  509): app.matematika:c5186fed: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-23 21:29:13.092 I/ImeTracker(  509): app.matematika:c5186fed: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:29:13.100 I/WindowManager(  509): WIN DEATH: Window{fed544a u0 app.matematika/app.matematika.MainActivity}
+12-23 21:29:13.100 W/InputManager-JNI(  509): Input channel object 'fed544a app.matematika/app.matematika.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 21:29:13.118 V/ActivityManager(  509): Got obituary of 2371:app.matematika
+12-23 21:29:13.132 W/WindowManager(  509): Failed to deliver inset control state change to w=Window{fed544a u0 app.matematika/app.matematika.MainActivity EXITING}
+12-23 21:29:13.171 D/CarrierSvcBindHelper( 1008): onHandleForceStop: [app.matematika]
+12-23 21:29:13.279 V/WindowManager(  509): Sent Transition #9 createdAt=12-23 21:29:13.089 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=0 lastActiveTime=74650 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{82da377 Task{b2dbfbf #8 type=standard A=10141:app.matematika}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:29:13.279 V/WindowManager(  509):     info={id=9 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{82da377 Task{b2dbfbf #8 type=standard A=10141:app.matematika}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0xc861f4c sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{237b84d Task{bb8fef2 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd633a5f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{7e19ff3 token=android.os.Binder@6ead262})/@0xc852d7f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 21:29:13.322 W/WindowManager(  509): Exception thrown during dispatchAppVisibility Window{fed544a u0 app.matematika/app.matematika.MainActivity EXITING}
+12-23 21:29:13.508 I/ActivityManager(  509): Force stopping app.matematika appid=10141 user=-1: installPackageLI
+12-23 21:29:13.514 I/PackageManager(  509): Update package app.matematika code path from /data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg== to /data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==; Retain data and using new
+12-23 21:29:13.623 W/ziparchive( 2827): Unable to open '/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.dm': No such file or directory
+12-23 21:29:13.624 W/ziparchive( 2827): Unable to open '/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.dm': No such file or directory
+12-23 21:29:13.630 I/artd    ( 2827): Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.apk --oat-fd=8 --oat-location=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:3.0,app-version-code:3,art-version:342090000
+12-23 21:29:13.630 I/artd    ( 2827): Opened FDs: 7:/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.apk 8:/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/oat/x86_64/base.odex.98o2Cj.tmp 9:/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/oat/x86_64/base.vdex.otrcL4.tmp 10:/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/oat/x86_64/base.odex.swap.YXhR0j.tmp 
+12-23 21:29:13.673 W/dex2oat64( 2830): /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.apk --oat-fd=8 --oat-location=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:3.0,app-version-code:3,art-version:342090000
+12-23 21:29:13.674 I/dex2oat64( 2830): /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:3.0,app-version-code:3,art-version:342090000
+12-23 21:29:13.729 I/ArtService(  509): Dexopt result: [packageName = app.matematika] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=107, dex2oatCpuTimeMillis=70, sizeBytes=23516, sizeBeforeBytes=0}
+12-23 21:29:13.733 I/ActivityManager(  509): Force stopping app.matematika appid=10141 user=0: pkg removed
+12-23 21:29:13.771 I/SdkSandboxManager(  509): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10141, mPackageName='app.matematika, mAppProcessToken='null'}
+12-23 21:29:13.784 W/PackageConfigPersister(  509): App-specific configuration not found for packageName: app.matematika and userId: 0
+12-23 21:29:13.794 I/SafetyLabelChangedBroadcastReceiver(  810): received broadcast packageName: app.matematika, current user: UserHandle{0}, packageChangeEvent: UPDATE, intent user: UserHandle{0}
+12-23 21:29:13.802 I/SdkSandboxManager(  509): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10141, mPackageName='app.matematika, mAppProcessToken='null'}
+12-23 21:29:13.819 D/CarrierSvcBindHelper( 1008): onPackageUpdateFinished: app.matematika
+12-23 21:29:13.822 D/CarrierSvcBindHelper( 1008): onPackageModified: app.matematika
+12-23 21:29:13.824 I/Telecom (  509): CarModeTracker: Package app.matematika is not tracked.: SSH.oR@AIU🔒
+12-23 21:29:13.837 V/SplashScreenExceptionList(  509): SplashScreen checking exception for package app.matematika (target sdk:34) -> false
+12-23 21:29:13.842 I/ActivityTaskManager(  509): START u0 {flg=0x10000000 cmp=app.matematika/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-23 21:29:13.850 V/WindowManagerShell(  799): Transition requested: android.os.BinderProxy@d04cabc TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=129730 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@a37ca45} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{fc0559a app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:29:13.861 D/ImsResolver( 1008): maybeAddedImsService, packageName: app.matematika
+12-23 21:29:13.868 W/AlarmManager(  509): Package app.matematika, uid 10141 lost permission to set exact alarms!
+12-23 21:29:13.940 D/CoreBackPreview(  509): Window{feea10c u0 Splash Screen app.matematika}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4beac72, mPriority=0, mIsAnimationCallback=false}
+12-23 21:29:13.990 I/ActivityManager(  509): Start proc 2848:app.matematika/u0a141 for next-top-activity {app.matematika/app.matematika.MainActivity}
+12-23 21:29:14.072 V/WindowManager(  509): Sent Transition #10 createdAt=12-23 21:29:13.821 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=129730 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{426cb2b Task{54ad361 #9 type=standard A=10141:app.matematika}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{4adcb88 app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:29:14.072 V/WindowManager(  509):     info={id=10 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{426cb2b Task{54ad361 #9 type=standard A=10141:app.matematika}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x427956c sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{237b84d Task{bb8fef2 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd633a5f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 21:29:14.085 I/app.matematika( 2848): Using CollectorTypeCC GC.
+12-23 21:29:14.086 W/app.matematika( 2848): Unexpected CPU variant for x86: x86_64.
+12-23 21:29:14.086 W/app.matematika( 2848): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 21:29:14.091 E/app.matematika( 2848): Not starting debugger since process cannot load the jdwp agent.
+12-23 21:29:14.208 I/app.matematika( 2848): Failed to add image file: Failed to find OatDexFile for DexFile /data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/base.apk (canonical path /data/app/~~eKyBRYZbruGdi85A1nD3oA==/app.matematika-dbBmR-rQOZOxsYpBtmcuvg==/base.apk) in OatFile /data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/oat/x86_64/base.odex
+12-23 21:29:14.216 D/nativeloader( 2848): Configuring clns-6 for other apk /data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.matematika
+12-23 21:29:14.234 V/GraphicsEnvironment( 2848): ANGLE GameManagerService for app.matematika: false
+12-23 21:29:14.234 V/GraphicsEnvironment( 2848): app.matematika is not listed in per-application setting
+12-23 21:29:14.391 I/WebViewFactory( 2848): Loading com.android.webview version 113.0.5672.136 (code 567263606)
+12-23 21:29:14.395 D/nativeloader( 2848): Configuring product-clns-7 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/product/lib64:/system/product/lib64
+12-23 21:29:14.429 I/cr_VariationsUtils( 2848): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed_new"
+12-23 21:29:14.429 I/cr_VariationsUtils( 2848): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed"
+12-23 21:29:14.480 I/ActivityManager(  509): Start proc 2873:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {app.matematika/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 21:29:14.481 W/chromium( 2848): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-23 21:29:14.497 I/cr_WebViewApkApp( 2873): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 21:29:14.615 D/CoreBackPreview(  509): Window{b6713a2 u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@55be6c6, mPriority=0, mIsAnimationCallback=false}
+12-23 21:29:14.791 W/chromium( 2848): [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-23 21:29:14.921 I/ActivityTaskManager(  509): Displayed app.matematika/.MainActivity for user 0: +1s115ms
+12-23 21:29:14.942 W/InputManager-JNI(  509): Input channel object 'feea10c Splash Screen app.matematika (client)' was disposed without first being removed with the input manager!
+12-23 21:29:14.959 D/CoreBackPreview(  509): Window{feea10c u0 Splash Screen app.matematika EXITING}: Setting back callback null
+12-23 21:29:15.062 I/ImeTracker(  509): app.matematika:c5014144: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 21:29:15.065 I/ImeTracker(  509): app.matematika:c5014144: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:29:15.249 D/AndroidRuntime( 2927): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:15.254 I/AndroidRuntime( 2927): Using default boot image
+12-23 21:29:15.254 I/AndroidRuntime( 2927): Leaving lock profiling enabled
+12-23 21:29:15.323 D/nativeloader( 2927): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:15.363 D/AndroidRuntime( 2927): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:29:17.155 D/AndroidRuntime( 2927): Shutting down VM
+12-23 21:29:19.135 D/AndroidRuntime( 2951): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:19.140 I/AndroidRuntime( 2951): Using default boot image
+12-23 21:29:19.140 I/AndroidRuntime( 2951): Leaving lock profiling enabled
+12-23 21:29:19.208 D/nativeloader( 2951): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:19.239 D/AndroidRuntime( 2951): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:29:20.281 D/AndroidRuntime( 2951): Shutting down VM
+12-23 21:29:23.538 D/AndroidRuntime( 2975): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:23.542 I/AndroidRuntime( 2975): Using default boot image
+12-23 21:29:23.542 I/AndroidRuntime( 2975): Leaving lock profiling enabled
+12-23 21:29:23.613 D/nativeloader( 2975): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:23.648 D/AndroidRuntime( 2975): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:29:24.684 D/AndroidRuntime( 2975): Shutting down VM
+12-23 21:29:25.615 D/AndroidRuntime( 2994): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:25.619 I/AndroidRuntime( 2994): Using default boot image
+12-23 21:29:25.619 I/AndroidRuntime( 2994): Leaving lock profiling enabled
+12-23 21:29:25.689 D/nativeloader( 2994): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:25.723 D/AndroidRuntime( 2994): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:29:26.746 D/AndroidRuntime( 2994): Shutting down VM
+12-23 21:29:28.912 D/AndroidRuntime( 3018): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:28.916 I/AndroidRuntime( 3018): Using default boot image
+12-23 21:29:28.916 I/AndroidRuntime( 3018): Leaving lock profiling enabled
+12-23 21:29:28.985 D/nativeloader( 3018): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:29.019 D/AndroidRuntime( 3018): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:29:30.070 D/AndroidRuntime( 3018): Shutting down VM
+12-23 21:29:31.342 D/AndroidRuntime( 3041): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:31.347 I/AndroidRuntime( 3041): Using default boot image
+12-23 21:29:31.347 I/AndroidRuntime( 3041): Leaving lock profiling enabled
+12-23 21:29:31.415 D/nativeloader( 3041): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:31.447 D/AndroidRuntime( 3041): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:29:32.524 D/AndroidRuntime( 3041): Shutting down VM
+12-23 21:29:34.687 D/AndroidRuntime( 3066): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:34.692 I/AndroidRuntime( 3066): Using default boot image
+12-23 21:29:34.692 I/AndroidRuntime( 3066): Leaving lock profiling enabled
+12-23 21:29:34.763 D/nativeloader( 3066): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:34.797 D/AndroidRuntime( 3066): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:29:35.953 D/AndroidRuntime( 3066): Shutting down VM
+12-23 21:29:48.895 D/AndroidRuntime( 3161): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:48.900 I/AndroidRuntime( 3161): Using default boot image
+12-23 21:29:48.900 I/AndroidRuntime( 3161): Leaving lock profiling enabled
+12-23 21:29:48.971 D/nativeloader( 3161): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:49.007 D/AndroidRuntime( 3161): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:29:50.135 D/AndroidRuntime( 3161): Shutting down VM
+12-23 21:29:53.613 D/AndroidRuntime( 3189): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:53.618 I/AndroidRuntime( 3189): Using default boot image
+12-23 21:29:53.618 I/AndroidRuntime( 3189): Leaving lock profiling enabled
+12-23 21:29:53.689 D/nativeloader( 3189): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:53.722 D/AndroidRuntime( 3189): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:29:54.766 D/AndroidRuntime( 3189): Shutting down VM
+12-23 21:29:55.718 D/AndroidRuntime( 3208): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:55.723 I/AndroidRuntime( 3208): Using default boot image
+12-23 21:29:55.723 I/AndroidRuntime( 3208): Leaving lock profiling enabled
+12-23 21:29:55.792 D/nativeloader( 3208): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:55.826 D/AndroidRuntime( 3208): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:29:56.866 D/AndroidRuntime( 3208): Shutting down VM
+12-23 21:29:59.029 D/AndroidRuntime( 3233): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:29:59.034 I/AndroidRuntime( 3233): Using default boot image
+12-23 21:29:59.034 I/AndroidRuntime( 3233): Leaving lock profiling enabled
+12-23 21:29:59.104 D/nativeloader( 3233): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:29:59.140 D/AndroidRuntime( 3233): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:30:00.179 D/AndroidRuntime( 3233): Shutting down VM
+12-23 21:30:02.337 D/AndroidRuntime( 3257): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:30:02.341 I/AndroidRuntime( 3257): Using default boot image
+12-23 21:30:02.341 I/AndroidRuntime( 3257): Leaving lock profiling enabled
+12-23 21:30:02.410 D/nativeloader( 3257): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:30:02.444 D/AndroidRuntime( 3257): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:30:03.484 D/AndroidRuntime( 3257): Shutting down VM
+12-23 21:30:05.643 D/AndroidRuntime( 3282): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:30:05.648 I/AndroidRuntime( 3282): Using default boot image
+12-23 21:30:05.648 I/AndroidRuntime( 3282): Leaving lock profiling enabled
+12-23 21:30:05.720 D/nativeloader( 3282): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:30:05.758 D/AndroidRuntime( 3282): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:30:06.788 D/AndroidRuntime( 3282): Shutting down VM
+12-23 21:30:10.269 D/AndroidRuntime( 3310): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:30:10.273 I/AndroidRuntime( 3310): Using default boot image
+12-23 21:30:10.273 I/AndroidRuntime( 3310): Leaving lock profiling enabled
+12-23 21:30:10.341 D/nativeloader( 3310): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:30:10.374 D/AndroidRuntime( 3310): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:30:11.414 D/AndroidRuntime( 3310): Shutting down VM
+12-23 21:30:12.362 D/AndroidRuntime( 3329): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:30:12.368 I/AndroidRuntime( 3329): Using default boot image
+12-23 21:30:12.368 I/AndroidRuntime( 3329): Leaving lock profiling enabled
+12-23 21:30:12.437 D/nativeloader( 3329): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:30:12.474 D/AndroidRuntime( 3329): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:30:13.517 D/AndroidRuntime( 3329): Shutting down VM
+12-23 21:30:14.450 D/AndroidRuntime( 3348): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:30:14.455 I/AndroidRuntime( 3348): Using default boot image
+12-23 21:30:14.455 I/AndroidRuntime( 3348): Leaving lock profiling enabled
+12-23 21:30:14.525 D/nativeloader( 3348): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:30:14.563 D/AndroidRuntime( 3348): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:30:15.601 D/AndroidRuntime( 3348): Shutting down VM
+12-23 21:30:16.484 I/ImeTracker( 2848): app.matematika:2ec12683: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-23 21:30:16.485 I/ImeTracker(  509): app.matematika:2ec12683: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:30:17.780 D/AndroidRuntime( 3372): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:30:17.785 I/AndroidRuntime( 3372): Using default boot image
+12-23 21:30:17.786 I/AndroidRuntime( 3372): Leaving lock profiling enabled
+12-23 21:30:17.856 D/nativeloader( 3372): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:30:17.898 D/AndroidRuntime( 3372): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:30:18.944 D/AndroidRuntime( 3372): Shutting down VM
+12-23 21:30:21.389 D/AndroidRuntime( 3400): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:30:21.395 I/AndroidRuntime( 3400): Using default boot image
+12-23 21:30:21.395 I/AndroidRuntime( 3400): Leaving lock profiling enabled
+12-23 21:30:21.466 D/nativeloader( 3400): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:30:21.509 D/AndroidRuntime( 3400): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:30:22.668 D/AndroidRuntime( 3400): Shutting down VM
+12-23 21:30:23.544 I/ActivityManager(  509): Force stopping app.matematika appid=10141 user=0: from pid 3422
+12-23 21:30:23.546 I/ActivityManager(  509): Killing 2848:app.matematika/u0a141 (adj 0): stop app.matematika due to from pid 3422
+12-23 21:30:23.548 I/AndroidRuntime( 2873): VM exiting with result code 0, cleanup skipped.
+12-23 21:30:23.551 I/ActivityManager(  509): Killing 2873:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a141i1 (adj 0): isolated not needed
+12-23 21:30:23.551 W/ActivityTaskManager(  509): Force removing ActivityRecord{b01f657 u0 app.matematika/.MainActivity t9 f}}: app died, no saved state
+12-23 21:30:23.552 V/WindowManagerShell(  799): Transition requested: android.os.BinderProxy@2342a5 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=0 lastActiveTime=129985 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@defd67a} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:30:23.568 I/ImeTracker(  509): app.matematika:5e51341: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-23 21:30:23.569 I/ImeTracker(  509): app.matematika:5e51341: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:30:23.574 I/WindowManager(  509): WIN DEATH: Window{b6713a2 u0 app.matematika/app.matematika.MainActivity}
+12-23 21:30:23.574 W/InputManager-JNI(  509): Input channel object 'b6713a2 app.matematika/app.matematika.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 21:30:23.576 W/WindowManager(  509): Failed to deliver inset control state change to w=Window{b6713a2 u0 app.matematika/app.matematika.MainActivity EXITING}
+12-23 21:30:23.648 V/ActivityManager(  509): Got obituary of 2848:app.matematika
+12-23 21:30:23.681 D/CarrierSvcBindHelper( 1008): onHandleForceStop: [app.matematika]
+12-23 21:30:23.694 V/WindowManager(  509): Sent Transition #11 createdAt=12-23 21:30:23.552 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=0 lastActiveTime=129985 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{426cb2b Task{54ad361 #9 type=standard A=10141:app.matematika}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:30:23.694 V/WindowManager(  509):     info={id=11 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{426cb2b Task{54ad361 #9 type=standard A=10141:app.matematika}}} m=CLOSE f=NONE leash=Surface(name=Task=9)/@0x427956c sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{237b84d Task{bb8fef2 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd633a5f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{7e19ff3 token=android.os.Binder@6ead262})/@0xc852d7f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 21:30:23.762 V/SplashScreenExceptionList(  509): SplashScreen checking exception for package app.matematika (target sdk:34) -> false
+12-23 21:30:23.764 I/ActivityTaskManager(  509): Add Task{54ad361 #9 type=standard A=10141:app.matematika} to hidden list because adding Task{f324dd9 #10 type=standard A=10141:app.matematika}
+12-23 21:30:23.764 I/ActivityTaskManager(  509): START u0 {flg=0x10000000 cmp=app.matematika/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-23 21:30:23.785 I/ActivityManager(  509): Start proc 3435:app.matematika/u0a141 for next-top-activity {app.matematika/app.matematika.MainActivity}
+12-23 21:30:23.791 W/WindowManager(  509): Exception thrown during dispatchAppVisibility Window{b6713a2 u0 app.matematika/app.matematika.MainActivity EXITING}
+12-23 21:30:23.816 V/WindowManagerShell(  799): Transition requested: android.os.BinderProxy@7c0781b TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=199652 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@16d8db8} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{1239791 app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:30:23.833 I/app.matematika( 3435): Using CollectorTypeCC GC.
+12-23 21:30:23.835 W/app.matematika( 3435): Unexpected CPU variant for x86: x86_64.
+12-23 21:30:23.835 W/app.matematika( 3435): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 21:30:23.837 E/app.matematika( 3435): Not starting debugger since process cannot load the jdwp agent.
+12-23 21:30:23.911 D/CoreBackPreview(  509): Window{b215b4d u0 Splash Screen app.matematika}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9b55f49, mPriority=0, mIsAnimationCallback=false}
+12-23 21:30:23.930 D/nativeloader( 3435): Configuring clns-6 for other apk /data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.matematika
+12-23 21:30:23.935 V/GraphicsEnvironment( 3435): ANGLE GameManagerService for app.matematika: false
+12-23 21:30:23.935 V/GraphicsEnvironment( 3435): app.matematika is not listed in per-application setting
+12-23 21:30:23.998 I/WebViewFactory( 3435): Loading com.android.webview version 113.0.5672.136 (code 567263606)
+12-23 21:30:24.017 D/nativeloader( 3435): Configuring product-clns-7 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/product/lib64:/system/product/lib64
+12-23 21:30:24.092 I/cr_VariationsUtils( 3435): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed_new"
+12-23 21:30:24.093 I/cr_VariationsUtils( 3435): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed"
+12-23 21:30:24.153 W/chromium( 3435): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-23 21:30:24.196 V/WindowManager(  509): Sent Transition #12 createdAt=12-23 21:30:23.731 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=199652 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{248670c Task{f324dd9 #10 type=standard A=10141:app.matematika}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{781b855 app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:30:24.197 V/WindowManager(  509):     info={id=12 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{248670c Task{f324dd9 #10 type=standard A=10141:app.matematika}}} m=OPEN f=NONE leash=Surface(name=Task=10)/@0x89aee5e sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{237b84d Task{bb8fef2 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd633a5f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 21:30:24.218 I/ActivityManager(  509): Start proc 3480:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {app.matematika/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 21:30:24.251 I/cr_WebViewApkApp( 3480): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 21:30:24.511 D/CoreBackPreview(  509): Window{3c0f3be u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ce9c258, mPriority=0, mIsAnimationCallback=false}
+12-23 21:30:24.696 W/chromium( 3435): [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-23 21:30:24.868 I/ActivityTaskManager(  509): Displayed app.matematika/.MainActivity for user 0: +1s107ms
+12-23 21:30:24.879 W/InputManager-JNI(  509): Input channel object 'b215b4d Splash Screen app.matematika (client)' was disposed without first being removed with the input manager!
+12-23 21:30:24.896 D/CoreBackPreview(  509): Window{b215b4d u0 Splash Screen app.matematika EXITING}: Setting back callback null
+12-23 21:30:24.917 I/ImeTracker(  509): app.matematika:a2032b31: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 21:30:24.917 I/ImeTracker(  509): app.matematika:a2032b31: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:30:25.137 D/AndroidRuntime( 3512): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:30:25.146 I/AndroidRuntime( 3512): Using default boot image
+12-23 21:30:25.146 I/AndroidRuntime( 3512): Leaving lock profiling enabled
+12-23 21:30:25.220 D/nativeloader( 3512): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:30:25.263 D/AndroidRuntime( 3512): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:30:26.972 D/AndroidRuntime( 3512): Shutting down VM
+12-23 21:30:33.905 D/AndroidRuntime( 3541): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:30:33.910 I/AndroidRuntime( 3541): Using default boot image
+12-23 21:30:33.910 I/AndroidRuntime( 3541): Leaving lock profiling enabled
+12-23 21:30:33.980 D/nativeloader( 3541): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:30:34.015 D/AndroidRuntime( 3541): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:30:35.074 D/AndroidRuntime( 3541): Shutting down VM
+12-23 21:30:56.233 D/AndroidRuntime( 3689): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:30:56.237 I/AndroidRuntime( 3689): Using default boot image
+12-23 21:30:56.237 I/AndroidRuntime( 3689): Leaving lock profiling enabled
+12-23 21:30:56.308 D/nativeloader( 3689): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:30:56.341 D/AndroidRuntime( 3689): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:30:57.386 D/AndroidRuntime( 3689): Shutting down VM
+12-23 21:31:03.314 D/AndroidRuntime( 3733): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:03.319 I/AndroidRuntime( 3733): Using default boot image
+12-23 21:31:03.319 I/AndroidRuntime( 3733): Leaving lock profiling enabled
+12-23 21:31:03.387 D/nativeloader( 3733): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:03.419 D/AndroidRuntime( 3733): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:04.469 D/AndroidRuntime( 3733): Shutting down VM
+12-23 21:31:05.402 D/AndroidRuntime( 3752): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:05.407 I/AndroidRuntime( 3752): Using default boot image
+12-23 21:31:05.407 I/AndroidRuntime( 3752): Leaving lock profiling enabled
+12-23 21:31:05.476 D/nativeloader( 3752): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:05.509 D/AndroidRuntime( 3752): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:06.550 D/AndroidRuntime( 3752): Shutting down VM
+12-23 21:31:07.432 I/ImeTracker( 3435): app.matematika:ed70af30: onRequestShow at ORIGIN_CLIENT_SHOW_SOFT_INPUT reason SHOW_SOFT_INPUT
+12-23 21:31:07.432 D/InputMethodManager( 3435): showSoftInput() view=android.webkit.WebView{3a7314 VFEDHVC.. .F...... 0,0-1080,2072 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+12-23 21:31:07.443 D/CoreBackPreview(  509): Window{3c0f3be u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@31e8275, mPriority=0, mIsAnimationCallback=false}
+12-23 21:31:07.652 I/ImeTracker( 3435): app.matematika:ed70af30: onShown
+12-23 21:31:16.303 I/ImeTracker(  509): app.matematika:e6ae3fec: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_SOFT_INPUT_BY_BACK_KEY
+12-23 21:31:16.307 D/CoreBackPreview(  509): Window{3c0f3be u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@fe13df3, mPriority=0, mIsAnimationCallback=false}
+12-23 21:31:16.380 I/ImeTracker( 3435): app.matematika:61f6c142: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT_BY_INSETS_API
+12-23 21:31:16.422 I/ImeTracker(  509): app.matematika:61f6c142: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:31:16.423 I/ImeTracker( 3435): app.matematika:e6ae3fec: onHidden
+12-23 21:31:17.585 D/AndroidRuntime( 3793): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:17.617 I/AndroidRuntime( 3793): Using default boot image
+12-23 21:31:17.617 I/AndroidRuntime( 3793): Leaving lock profiling enabled
+12-23 21:31:17.710 D/nativeloader( 3793): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:17.744 D/AndroidRuntime( 3793): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:18.169 E/FrameTracker( 3435): force finish cuj, time out: J<IME_INSETS_ANIMATION::0@0@app.matematika>
+12-23 21:31:18.785 D/AndroidRuntime( 3793): Shutting down VM
+12-23 21:31:19.682 I/ImeTracker( 3435): app.matematika:5cfee41c: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-23 21:31:19.683 I/ImeTracker(  509): app.matematika:5cfee41c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:31:22.270 D/AndroidRuntime( 3821): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:22.275 I/AndroidRuntime( 3821): Using default boot image
+12-23 21:31:22.275 I/AndroidRuntime( 3821): Leaving lock profiling enabled
+12-23 21:31:22.345 D/nativeloader( 3821): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:22.379 D/AndroidRuntime( 3821): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:23.426 D/AndroidRuntime( 3821): Shutting down VM
+12-23 21:31:24.319 I/ActivityManager(  509): Force stopping app.matematika appid=10141 user=0: from pid 3843
+12-23 21:31:24.320 I/ActivityManager(  509): Killing 3435:app.matematika/u0a141 (adj 0): stop app.matematika due to from pid 3843
+12-23 21:31:24.327 I/ActivityManager(  509): Killing 3480:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a141i2 (adj 0): isolated not needed
+12-23 21:31:24.331 I/ImeTracker(  509): app.matematika:225cd56a: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-23 21:31:24.331 I/WindowManager(  509): WIN DEATH: Window{3c0f3be u0 app.matematika/app.matematika.MainActivity}
+12-23 21:31:24.332 W/InputManager-JNI(  509): Input channel object '3c0f3be app.matematika/app.matematika.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 21:31:24.332 I/ImeTracker(  509): app.matematika:225cd56a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:31:24.335 W/ActivityTaskManager(  509): Force removing ActivityRecord{8979020 u0 app.matematika/.MainActivity t10 f}}: app died, no saved state
+12-23 21:31:24.336 V/WindowManagerShell(  799): Transition requested: android.os.BinderProxy@198bdec TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=0 lastActiveTime=199806 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@86ef5b5} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:31:24.365 V/ActivityManager(  509): Got obituary of 3435:app.matematika
+12-23 21:31:24.367 D/CarrierSvcBindHelper( 1008): onHandleForceStop: [app.matematika]
+12-23 21:31:24.427 V/WindowManager(  509): Sent Transition #13 createdAt=12-23 21:31:24.335 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=10 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=0 lastActiveTime=199806 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{248670c Task{f324dd9 #10 type=standard A=10141:app.matematika}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:31:24.439 V/SplashScreenExceptionList(  509): SplashScreen checking exception for package app.matematika (target sdk:34) -> false
+12-23 21:31:24.448 I/ActivityTaskManager(  509): START u0 {flg=0x10000000 cmp=app.matematika/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-23 21:31:24.473 V/WindowManagerShell(  799): Transition requested: android.os.BinderProxy@abc69 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=260336 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@c3066ee} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{a0c878f app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:31:24.503 I/ActivityManager(  509): Start proc 3854:app.matematika/u0a141 for next-top-activity {app.matematika/app.matematika.MainActivity}
+12-23 21:31:24.617 I/app.matematika( 3854): Using CollectorTypeCC GC.
+12-23 21:31:24.629 W/app.matematika( 3854): Unexpected CPU variant for x86: x86_64.
+12-23 21:31:24.629 W/app.matematika( 3854): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 21:31:24.655 E/app.matematika( 3854): Not starting debugger since process cannot load the jdwp agent.
+12-23 21:31:24.686 D/CoreBackPreview(  509): Window{b1fe40 u0 Splash Screen app.matematika}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4d8be6c, mPriority=0, mIsAnimationCallback=false}
+12-23 21:31:24.893 V/WindowManager(  509): Sent Transition #14 createdAt=12-23 21:31:24.425 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=260336 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{dc95558 Task{2251b41 #11 type=standard A=10141:app.matematika}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{ca56b1 app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:31:24.893 V/WindowManager(  509):     info={id=14 t=OPEN f=0x0 trk=1 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{dc95558 Task{2251b41 #11 type=standard A=10141:app.matematika}}} m=OPEN f=NONE leash=Surface(name=Task=11)/@0xba728ca sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{237b84d Task{bb8fef2 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd633a5f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 21:31:24.909 D/nativeloader( 3854): Configuring clns-6 for other apk /data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.matematika
+12-23 21:31:24.922 V/GraphicsEnvironment( 3854): ANGLE GameManagerService for app.matematika: false
+12-23 21:31:24.922 V/GraphicsEnvironment( 3854): app.matematika is not listed in per-application setting
+12-23 21:31:24.994 I/WebViewFactory( 3854): Loading com.android.webview version 113.0.5672.136 (code 567263606)
+12-23 21:31:25.001 D/nativeloader( 3854): Configuring product-clns-7 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/product/lib64:/system/product/lib64
+12-23 21:31:25.148 I/cr_VariationsUtils( 3854): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed_new"
+12-23 21:31:25.148 I/cr_VariationsUtils( 3854): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed"
+12-23 21:31:25.187 W/chromium( 3854): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-23 21:31:25.257 I/ActivityManager(  509): Start proc 3890:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {app.matematika/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 21:31:25.310 I/cr_WebViewApkApp( 3890): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 21:31:25.445 D/CoreBackPreview(  509): Window{c5e435c u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c5da1f4, mPriority=0, mIsAnimationCallback=false}
+12-23 21:31:25.571 W/chromium( 3854): [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-23 21:31:25.728 I/ActivityTaskManager(  509): Displayed app.matematika/.MainActivity for user 0: +1s284ms
+12-23 21:31:25.741 W/InputManager-JNI(  509): Input channel object 'b1fe40 Splash Screen app.matematika (client)' was disposed without first being removed with the input manager!
+12-23 21:31:25.742 D/CoreBackPreview(  509): Window{b1fe40 u0 Splash Screen app.matematika EXITING}: Setting back callback null
+12-23 21:31:25.767 I/ImeTracker(  509): app.matematika:5c1992e8: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 21:31:25.767 I/ImeTracker(  509): app.matematika:5c1992e8: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:31:25.986 D/AndroidRuntime( 3932): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:25.991 I/AndroidRuntime( 3932): Using default boot image
+12-23 21:31:25.991 I/AndroidRuntime( 3932): Leaving lock profiling enabled
+12-23 21:31:26.064 D/nativeloader( 3932): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:26.116 D/AndroidRuntime( 3932): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:27.856 D/AndroidRuntime( 3932): Shutting down VM
+12-23 21:31:29.793 D/AndroidRuntime( 3961): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:29.798 I/AndroidRuntime( 3961): Using default boot image
+12-23 21:31:29.798 I/AndroidRuntime( 3961): Leaving lock profiling enabled
+12-23 21:31:29.866 D/nativeloader( 3961): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:29.900 D/AndroidRuntime( 3961): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:30.957 D/AndroidRuntime( 3961): Shutting down VM
+12-23 21:31:33.888 D/AndroidRuntime( 3980): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:33.894 I/AndroidRuntime( 3980): Using default boot image
+12-23 21:31:33.894 I/AndroidRuntime( 3980): Leaving lock profiling enabled
+12-23 21:31:33.971 D/nativeloader( 3980): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:34.005 D/AndroidRuntime( 3980): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:35.037 D/AndroidRuntime( 3980): Shutting down VM
+12-23 21:31:36.288 D/AndroidRuntime( 4002): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:36.294 I/AndroidRuntime( 4002): Using default boot image
+12-23 21:31:36.294 I/AndroidRuntime( 4002): Leaving lock profiling enabled
+12-23 21:31:36.365 D/nativeloader( 4002): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:36.400 D/AndroidRuntime( 4002): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:37.450 D/AndroidRuntime( 4002): Shutting down VM
+12-23 21:31:39.686 D/AndroidRuntime( 4026): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:39.692 I/AndroidRuntime( 4026): Using default boot image
+12-23 21:31:39.692 I/AndroidRuntime( 4026): Leaving lock profiling enabled
+12-23 21:31:39.792 D/nativeloader( 4026): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:39.836 D/AndroidRuntime( 4026): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:43.358 D/AndroidRuntime( 4026): Shutting down VM
+12-23 21:31:44.688 D/AndroidRuntime( 4050): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:44.692 I/AndroidRuntime( 4050): Using default boot image
+12-23 21:31:44.692 I/AndroidRuntime( 4050): Leaving lock profiling enabled
+12-23 21:31:44.761 D/nativeloader( 4050): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:44.793 D/AndroidRuntime( 4050): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:46.783 D/AndroidRuntime( 4050): Shutting down VM
+12-23 21:31:49.337 D/AndroidRuntime( 4079): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:49.341 I/AndroidRuntime( 4079): Using default boot image
+12-23 21:31:49.341 I/AndroidRuntime( 4079): Leaving lock profiling enabled
+12-23 21:31:49.409 D/nativeloader( 4079): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:49.444 D/AndroidRuntime( 4079): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:51.379 D/AndroidRuntime( 4079): Shutting down VM
+12-23 21:31:53.623 D/AndroidRuntime( 4104): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:53.628 I/AndroidRuntime( 4104): Using default boot image
+12-23 21:31:53.628 I/AndroidRuntime( 4104): Leaving lock profiling enabled
+12-23 21:31:53.696 D/nativeloader( 4104): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:53.728 D/AndroidRuntime( 4104): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:54.776 D/AndroidRuntime( 4104): Shutting down VM
+12-23 21:31:56.950 D/AndroidRuntime( 4128): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:31:56.955 I/AndroidRuntime( 4128): Using default boot image
+12-23 21:31:56.955 I/AndroidRuntime( 4128): Leaving lock profiling enabled
+12-23 21:31:57.023 D/nativeloader( 4128): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:31:57.055 D/AndroidRuntime( 4128): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:31:58.107 D/AndroidRuntime( 4128): Shutting down VM
+12-23 21:31:59.326 W/cr_AwContents( 3854): WebView.destroy() called while WebView is still attached to window.
+12-23 21:31:59.339 D/CoreBackPreview(  509): Window{c5e435c u0 app.matematika/app.matematika.MainActivity}: Setting back callback null
+12-23 21:31:59.340 W/InputManager-JNI(  509): Input channel object 'c5e435c app.matematika/app.matematika.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 21:31:59.392 D/CoreBackPreview(  509): Window{6cd9015 u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@160d3f6, mPriority=0, mIsAnimationCallback=false}
+12-23 21:31:59.448 W/chromium( 3854): [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-23 21:31:59.506 I/WindowManager(  509): finishDrawing of relaunch: Window{6cd9015 u0 app.matematika/app.matematika.MainActivity} 187ms
+12-23 21:31:59.824 I/ImeTracker(  509): app.matematika:f9657e52: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 21:31:59.825 I/ImeTracker(  509): app.matematika:f9657e52: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:32:03.723 D/AndroidRuntime( 4175): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:03.728 I/AndroidRuntime( 4175): Using default boot image
+12-23 21:32:03.728 I/AndroidRuntime( 4175): Leaving lock profiling enabled
+12-23 21:32:03.800 D/nativeloader( 4175): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:03.837 D/AndroidRuntime( 4175): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:04.900 D/AndroidRuntime( 4175): Shutting down VM
+12-23 21:32:10.649 D/AndroidRuntime( 4218): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:10.654 I/AndroidRuntime( 4218): Using default boot image
+12-23 21:32:10.654 I/AndroidRuntime( 4218): Leaving lock profiling enabled
+12-23 21:32:10.723 D/nativeloader( 4218): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:10.756 D/AndroidRuntime( 4218): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:11.831 D/AndroidRuntime( 4218): Shutting down VM
+12-23 21:32:15.320 D/AndroidRuntime( 4246): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:15.325 I/AndroidRuntime( 4246): Using default boot image
+12-23 21:32:15.325 I/AndroidRuntime( 4246): Leaving lock profiling enabled
+12-23 21:32:15.397 D/nativeloader( 4246): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:15.438 D/AndroidRuntime( 4246): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:16.515 D/AndroidRuntime( 4246): Shutting down VM
+12-23 21:32:21.484 W/cr_AwContents( 3854): WebView.destroy() called while WebView is still attached to window.
+12-23 21:32:21.512 D/CoreBackPreview(  509): Window{6cd9015 u0 app.matematika/app.matematika.MainActivity}: Setting back callback null
+12-23 21:32:21.584 W/InputManager-JNI(  509): Input channel object '6cd9015 app.matematika/app.matematika.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 21:32:21.585 I/ActivityManager(  509): Force stopping app.matematika appid=10141 user=0: from pid 4292
+12-23 21:32:21.599 I/ActivityManager(  509): Killing 3854:app.matematika/u0a141 (adj 0): stop app.matematika due to from pid 4292
+12-23 21:32:21.610 I/ActivityManager(  509): Killing 3890:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a141i3 (adj 0): isolated not needed
+12-23 21:32:21.625 W/ActivityTaskManager(  509): Force removing ActivityRecord{5191228 u0 app.matematika/.MainActivity t11 f}}: app died, no saved state
+12-23 21:32:21.661 V/ActivityManager(  509): Got obituary of 3854:app.matematika
+12-23 21:32:21.665 I/ImeTracker(  509): app.matematika:f5361: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-23 21:32:21.665 I/ImeTracker(  509): app.matematika:f5361: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:32:21.675 D/CarrierSvcBindHelper( 1008): onHandleForceStop: [app.matematika]
+12-23 21:32:21.766 V/SplashScreenExceptionList(  509): SplashScreen checking exception for package app.matematika (target sdk:34) -> false
+12-23 21:32:21.796 I/ActivityTaskManager(  509): START u0 {flg=0x10000000 cmp=app.matematika/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-23 21:32:21.827 D/CoreBackPreview(  509): Window{e42e36a u0 Splash Screen app.matematika}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@72d20f8, mPriority=0, mIsAnimationCallback=false}
+12-23 21:32:21.894 I/ActivityManager(  509): Start proc 4311:app.matematika/u0a141 for next-top-activity {app.matematika/app.matematika.MainActivity}
+12-23 21:32:21.937 I/app.matematika( 4311): Using CollectorTypeCC GC.
+12-23 21:32:21.938 W/app.matematika( 4311): Unexpected CPU variant for x86: x86_64.
+12-23 21:32:21.938 W/app.matematika( 4311): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 21:32:21.940 E/app.matematika( 4311): Not starting debugger since process cannot load the jdwp agent.
+12-23 21:32:22.032 D/nativeloader( 4311): Configuring clns-6 for other apk /data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.matematika
+12-23 21:32:22.040 V/WindowManager(  509):     info={id=16 t=CHANGE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5875c2 Task{326a099 #12 type=standard A=10141:app.matematika}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=12)/@0x98f54a4 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{null m=TO_FRONT f=IS_WALLPAPER p=WCT{RemoteToken{41416f8 Display{#0 state=ON size=1080x2340 ROTATION_0}}} leash=Surface(name=WallpaperWindowToken{7e19ff3 token=android.os.Binder@6ead262})/@0xc852d7f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{41416f8 Display{#0 state=ON size=1080x2340 ROTATION_0}}} m=CHANGE f=IS_DISPLAY leash=Surface(name=WindowedMagnification:0:31)/@0x5a7a1cf sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 21:32:22.070 V/GraphicsEnvironment( 4311): ANGLE GameManagerService for app.matematika: false
+12-23 21:32:22.070 V/GraphicsEnvironment( 4311): app.matematika is not listed in per-application setting
+12-23 21:32:22.173 I/WebViewFactory( 4311): Loading com.android.webview version 113.0.5672.136 (code 567263606)
+12-23 21:32:22.180 D/nativeloader( 4311): Configuring product-clns-7 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/product/lib64:/system/product/lib64
+12-23 21:32:22.264 I/cr_VariationsUtils( 4311): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed_new"
+12-23 21:32:22.264 I/cr_VariationsUtils( 4311): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed"
+12-23 21:32:22.306 I/ActivityManager(  509): Start proc 4334:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {app.matematika/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 21:32:22.328 I/cr_WebViewApkApp( 4334): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 21:32:22.331 W/chromium( 4311): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-23 21:32:22.418 D/CoreBackPreview(  509): Window{564cce8 u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9e25100, mPriority=0, mIsAnimationCallback=false}
+12-23 21:32:22.568 W/chromium( 4311): [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-23 21:32:22.686 I/ActivityTaskManager(  509): Displayed app.matematika/.MainActivity for user 0: +947ms
+12-23 21:32:22.723 D/CoreBackPreview(  509): Window{e42e36a u0 Splash Screen app.matematika EXITING}: Setting back callback null
+12-23 21:32:22.724 W/InputManager-JNI(  509): Input channel object 'e42e36a Splash Screen app.matematika (client)' was disposed without first being removed with the input manager!
+12-23 21:32:22.757 I/ImeTracker(  509): app.matematika:8afeab48: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 21:32:22.757 I/ImeTracker(  509): app.matematika:8afeab48: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:32:23.068 D/AndroidRuntime( 4386): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:23.077 I/AndroidRuntime( 4386): Using default boot image
+12-23 21:32:23.077 I/AndroidRuntime( 4386): Leaving lock profiling enabled
+12-23 21:32:23.150 D/nativeloader( 4386): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:23.204 D/AndroidRuntime( 4386): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:24.777 D/AndroidRuntime( 4386): Shutting down VM
+12-23 21:32:24.778 E/AndroidRuntime( 4386): FATAL EXCEPTION: UiAutomation
+12-23 21:32:24.778 E/AndroidRuntime( 4386): PID: 4386
+12-23 21:32:24.778 E/AndroidRuntime( 4386): java.lang.RuntimeException: Bad file descriptor
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.accessibilityservice.IAccessibilityServiceConnection$Stub$Proxy.findAccessibilityNodeInfoByAccessibilityId(IAccessibilityServiceConnection.java:1161)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.view.accessibility.AccessibilityInteractionClient.findAccessibilityNodeInfoByAccessibilityId(AccessibilityInteractionClient.java:665)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.view.accessibility.AccessibilityNodeInfo.refresh(AccessibilityNodeInfo.java:1120)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.view.accessibility.AccessibilityCache$AccessibilityNodeRefresher.refreshNode(AccessibilityCache.java:888)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.view.accessibility.AccessibilityCache.onAccessibilityEvent(AccessibilityCache.java:294)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.view.accessibility.AccessibilityInteractionClient.onAccessibilityEvent(AccessibilityInteractionClient.java:1158)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.lambda$onAccessibilityEvent$2(AccessibilityService.java:2925)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.$r8$lambda$09cnCCQeC7txVafv5NeCrjYkmcY(Unknown Source:0)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper$$ExternalSyntheticLambda8.run(Unknown Source:6)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.Handler.handleCallback(Handler.java:958)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.Looper.loop(Looper.java:294)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): Error reporting crash
+12-23 21:32:24.778 E/AndroidRuntime( 4386): java.lang.RuntimeException: Bad file descriptor
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.BinderProxy.transactNative(Native Method)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.util.Singleton.get(Singleton.java:43)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+12-23 21:32:24.778 E/AndroidRuntime( 4386): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+12-23 21:32:26.020 D/AndroidRuntime( 4414): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:26.024 I/AndroidRuntime( 4414): Using default boot image
+12-23 21:32:26.024 I/AndroidRuntime( 4414): Leaving lock profiling enabled
+12-23 21:32:26.092 D/nativeloader( 4414): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:26.129 D/AndroidRuntime( 4414): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:27.173 D/AndroidRuntime( 4414): Shutting down VM
+12-23 21:32:28.118 D/AndroidRuntime( 4433): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:28.123 I/AndroidRuntime( 4433): Using default boot image
+12-23 21:32:28.123 I/AndroidRuntime( 4433): Leaving lock profiling enabled
+12-23 21:32:28.192 D/nativeloader( 4433): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:28.228 D/AndroidRuntime( 4433): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:29.264 D/AndroidRuntime( 4433): Shutting down VM
+12-23 21:32:30.199 D/AndroidRuntime( 4452): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:30.204 I/AndroidRuntime( 4452): Using default boot image
+12-23 21:32:30.204 I/AndroidRuntime( 4452): Leaving lock profiling enabled
+12-23 21:32:30.272 D/nativeloader( 4452): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:30.304 D/AndroidRuntime( 4452): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:31.343 D/AndroidRuntime( 4452): Shutting down VM
+12-23 21:32:34.820 D/AndroidRuntime( 4480): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:34.825 I/AndroidRuntime( 4480): Using default boot image
+12-23 21:32:34.825 I/AndroidRuntime( 4480): Leaving lock profiling enabled
+12-23 21:32:34.897 D/nativeloader( 4480): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:34.933 D/AndroidRuntime( 4480): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:35.995 D/AndroidRuntime( 4480): Shutting down VM
+12-23 21:32:38.009 D/AndroidRuntime( 4504): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:38.014 I/AndroidRuntime( 4504): Using default boot image
+12-23 21:32:38.015 I/AndroidRuntime( 4504): Leaving lock profiling enabled
+12-23 21:32:38.085 D/nativeloader( 4504): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:38.120 D/AndroidRuntime( 4504): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:39.159 D/AndroidRuntime( 4504): Shutting down VM
+12-23 21:32:40.110 D/AndroidRuntime( 4523): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:40.114 I/AndroidRuntime( 4523): Using default boot image
+12-23 21:32:40.114 I/AndroidRuntime( 4523): Leaving lock profiling enabled
+12-23 21:32:40.184 D/nativeloader( 4523): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:40.220 D/AndroidRuntime( 4523): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:41.250 D/AndroidRuntime( 4523): Shutting down VM
+12-23 21:32:43.415 D/AndroidRuntime( 4548): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:43.421 I/AndroidRuntime( 4548): Using default boot image
+12-23 21:32:43.421 I/AndroidRuntime( 4548): Leaving lock profiling enabled
+12-23 21:32:43.492 D/nativeloader( 4548): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:43.525 D/AndroidRuntime( 4548): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:44.578 D/AndroidRuntime( 4548): Shutting down VM
+12-23 21:32:46.383 D/AndroidRuntime( 4574): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:46.388 I/AndroidRuntime( 4574): Using default boot image
+12-23 21:32:46.388 I/AndroidRuntime( 4574): Leaving lock profiling enabled
+12-23 21:32:46.462 D/nativeloader( 4574): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:46.498 D/AndroidRuntime( 4574): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:47.551 D/AndroidRuntime( 4574): Shutting down VM
+12-23 21:32:48.482 D/AndroidRuntime( 4593): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:32:48.487 I/AndroidRuntime( 4593): Using default boot image
+12-23 21:32:48.487 I/AndroidRuntime( 4593): Leaving lock profiling enabled
+12-23 21:32:48.558 D/nativeloader( 4593): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:32:48.591 D/AndroidRuntime( 4593): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:32:49.663 D/AndroidRuntime( 4593): Shutting down VM
+12-23 21:33:04.444 I/ActivityManager(  509): Force stopping app.matematika appid=10141 user=0: from pid 4691
+12-23 21:33:04.449 I/ActivityManager(  509): Killing 4311:app.matematika/u0a141 (adj 0): stop app.matematika due to from pid 4691
+12-23 21:33:04.452 I/ActivityManager(  509): Killing 4334:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a141i4 (adj 0): isolated not needed
+12-23 21:33:04.455 W/ActivityTaskManager(  509): Force removing ActivityRecord{ff4c7e3 u0 app.matematika/.MainActivity t12 f}}: app died, no saved state
+12-23 21:33:04.457 V/WindowManagerShell(  799): Transition requested: android.os.BinderProxy@b527d74 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=0 lastActiveTime=317850 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@10f29d} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:33:04.473 I/ImeTracker(  509): app.matematika:65b9804d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-23 21:33:04.474 I/ImeTracker(  509): app.matematika:65b9804d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:33:04.474 I/WindowManager(  509): WIN DEATH: Window{564cce8 u0 app.matematika/app.matematika.MainActivity}
+12-23 21:33:04.474 W/InputManager-JNI(  509): Input channel object '564cce8 app.matematika/app.matematika.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 21:33:04.498 D/CarrierSvcBindHelper( 1008): onHandleForceStop: [app.matematika]
+12-23 21:33:04.499 V/ActivityManager(  509): Got obituary of 4311:app.matematika
+12-23 21:33:04.515 W/WindowManager(  509): Failed to deliver inset control state change to w=Window{564cce8 u0 app.matematika/app.matematika.MainActivity EXITING}
+12-23 21:33:04.625 V/WindowManager(  509): Sent Transition #17 createdAt=12-23 21:33:04.455 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=0 lastActiveTime=317850 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{5875c2 Task{326a099 #12 type=standard A=10141:app.matematika}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:33:04.625 V/WindowManager(  509):     info={id=17 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5875c2 Task{326a099 #12 type=standard A=10141:app.matematika}}} m=CLOSE f=NONE leash=Surface(name=Task=12)/@0x98f54a4 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{237b84d Task{bb8fef2 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd633a5f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{7e19ff3 token=android.os.Binder@6ead262})/@0xc852d7f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 21:33:04.669 W/WindowManager(  509): Exception thrown during dispatchAppVisibility Window{564cce8 u0 app.matematika/app.matematika.MainActivity EXITING}
+12-23 21:33:04.735 V/SplashScreenExceptionList(  509): SplashScreen checking exception for package app.matematika (target sdk:34) -> false
+12-23 21:33:04.812 V/WindowManagerShell(  799): Transition requested: android.os.BinderProxy@476f3e8 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=360699 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@266ba01} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{2fb0a6 app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:33:04.812 I/ActivityTaskManager(  509): START u0 {flg=0x10000000 cmp=app.matematika/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-23 21:33:04.826 D/CoreBackPreview(  509): Window{3a594eb u0 Splash Screen app.matematika}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b320606, mPriority=0, mIsAnimationCallback=false}
+12-23 21:33:04.860 I/ActivityManager(  509): Start proc 4702:app.matematika/u0a141 for next-top-activity {app.matematika/app.matematika.MainActivity}
+12-23 21:33:04.956 I/app.matematika( 4702): Using CollectorTypeCC GC.
+12-23 21:33:04.961 W/app.matematika( 4702): Unexpected CPU variant for x86: x86_64.
+12-23 21:33:04.961 W/app.matematika( 4702): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 21:33:04.963 E/app.matematika( 4702): Not starting debugger since process cannot load the jdwp agent.
+12-23 21:33:05.086 V/WindowManager(  509): Sent Transition #18 createdAt=12-23 21:33:04.727 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=360699 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{60db663 Task{308ac5c #13 type=standard A=10141:app.matematika}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{4fb0260 app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:33:05.087 V/WindowManager(  509):     info={id=18 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{60db663 Task{308ac5c #13 type=standard A=10141:app.matematika}}} m=OPEN f=NONE leash=Surface(name=Task=13)/@0xebcd21d sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{237b84d Task{bb8fef2 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd633a5f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 21:33:05.168 D/nativeloader( 4702): Configuring clns-6 for other apk /data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.matematika
+12-23 21:33:05.190 V/GraphicsEnvironment( 4702): ANGLE GameManagerService for app.matematika: false
+12-23 21:33:05.190 V/GraphicsEnvironment( 4702): app.matematika is not listed in per-application setting
+12-23 21:33:05.215 I/WebViewFactory( 4702): Loading com.android.webview version 113.0.5672.136 (code 567263606)
+12-23 21:33:05.219 D/nativeloader( 4702): Configuring product-clns-7 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/product/lib64:/system/product/lib64
+12-23 21:33:05.304 I/cr_VariationsUtils( 4702): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed_new"
+12-23 21:33:05.305 I/cr_VariationsUtils( 4702): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed"
+12-23 21:33:05.357 I/ActivityManager(  509): Start proc 4727:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for  {app.matematika/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 21:33:05.395 I/cr_WebViewApkApp( 4727): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 21:33:05.431 W/chromium( 4702): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-23 21:33:05.550 D/CoreBackPreview(  509): Window{b26fe4d u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d84d48b, mPriority=0, mIsAnimationCallback=false}
+12-23 21:33:05.671 W/chromium( 4702): [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-23 21:33:05.808 I/ActivityTaskManager(  509): Displayed app.matematika/.MainActivity for user 0: +1s73ms
+12-23 21:33:05.834 I/ImeTracker(  509): app.matematika:d90975d5: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 21:33:05.835 I/ImeTracker(  509): app.matematika:d90975d5: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:33:05.837 D/CoreBackPreview(  509): Window{3a594eb u0 Splash Screen app.matematika EXITING}: Setting back callback null
+12-23 21:33:05.839 W/InputManager-JNI(  509): Input channel object '3a594eb Splash Screen app.matematika (client)' was disposed without first being removed with the input manager!
+12-23 21:33:06.117 D/AndroidRuntime( 4777): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:06.123 I/AndroidRuntime( 4777): Using default boot image
+12-23 21:33:06.123 I/AndroidRuntime( 4777): Leaving lock profiling enabled
+12-23 21:33:06.198 D/nativeloader( 4777): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:06.241 D/AndroidRuntime( 4777): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:08.209 D/AndroidRuntime( 4777): Shutting down VM
+12-23 21:33:09.147 D/AndroidRuntime( 4806): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:09.152 I/AndroidRuntime( 4806): Using default boot image
+12-23 21:33:09.152 I/AndroidRuntime( 4806): Leaving lock profiling enabled
+12-23 21:33:09.222 D/nativeloader( 4806): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:09.263 D/AndroidRuntime( 4806): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:10.290 D/AndroidRuntime( 4806): Shutting down VM
+12-23 21:33:12.399 D/AndroidRuntime( 4830): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:12.404 I/AndroidRuntime( 4830): Using default boot image
+12-23 21:33:12.404 I/AndroidRuntime( 4830): Leaving lock profiling enabled
+12-23 21:33:12.474 D/nativeloader( 4830): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:12.512 D/AndroidRuntime( 4830): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:13.553 D/AndroidRuntime( 4830): Shutting down VM
+12-23 21:33:17.050 D/AndroidRuntime( 4858): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:17.056 I/AndroidRuntime( 4858): Using default boot image
+12-23 21:33:17.056 I/AndroidRuntime( 4858): Leaving lock profiling enabled
+12-23 21:33:17.130 D/nativeloader( 4858): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:17.166 D/AndroidRuntime( 4858): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:18.231 D/AndroidRuntime( 4858): Shutting down VM
+12-23 21:33:20.256 D/AndroidRuntime( 4882): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:20.261 I/AndroidRuntime( 4882): Using default boot image
+12-23 21:33:20.261 I/AndroidRuntime( 4882): Leaving lock profiling enabled
+12-23 21:33:20.331 D/nativeloader( 4882): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:20.364 D/AndroidRuntime( 4882): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:21.408 D/AndroidRuntime( 4882): Shutting down VM
+12-23 21:33:22.372 D/AndroidRuntime( 4902): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:22.377 I/AndroidRuntime( 4902): Using default boot image
+12-23 21:33:22.377 I/AndroidRuntime( 4902): Leaving lock profiling enabled
+12-23 21:33:22.448 D/nativeloader( 4902): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:22.490 D/AndroidRuntime( 4902): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:23.526 D/AndroidRuntime( 4902): Shutting down VM
+12-23 21:33:25.714 D/AndroidRuntime( 4926): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:25.719 I/AndroidRuntime( 4926): Using default boot image
+12-23 21:33:25.719 I/AndroidRuntime( 4926): Leaving lock profiling enabled
+12-23 21:33:25.789 D/nativeloader( 4926): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:25.826 D/AndroidRuntime( 4926): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:26.898 D/AndroidRuntime( 4926): Shutting down VM
+12-23 21:33:27.828 D/AndroidRuntime( 4946): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:27.832 I/AndroidRuntime( 4946): Using default boot image
+12-23 21:33:27.832 I/AndroidRuntime( 4946): Leaving lock profiling enabled
+12-23 21:33:27.902 D/nativeloader( 4946): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:27.937 D/AndroidRuntime( 4946): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:28.993 D/AndroidRuntime( 4946): Shutting down VM
+12-23 21:33:33.371 I/app.matematika( 4702): Background concurrent copying GC freed 55305(2753KB) AllocSpace objects, 5(100KB) LOS objects, 49% free, 2694KB/5388KB, paused 43us,10us total 181.186ms
+12-23 21:33:41.055 I/ActivityManager(  509): Force stopping app.matematika appid=10141 user=0: from pid 5044
+12-23 21:33:41.058 I/ActivityManager(  509): Killing 4702:app.matematika/u0a141 (adj 0): stop app.matematika due to from pid 5044
+12-23 21:33:41.059 I/ActivityManager(  509): Killing 4727:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a141i5 (adj 0): isolated not needed
+12-23 21:33:41.059 W/ActivityTaskManager(  509): Force removing ActivityRecord{b981acf u0 app.matematika/.MainActivity t13 f}}: app died, no saved state
+12-23 21:33:41.061 V/WindowManagerShell(  799): Transition requested: android.os.BinderProxy@d35bef4 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=0 lastActiveTime=361026 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@4c8d61d} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:33:41.070 I/ImeTracker(  509): app.matematika:e8842908: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+12-23 21:33:41.072 I/ImeTracker(  509): app.matematika:e8842908: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:33:41.092 I/WindowManager(  509): WIN DEATH: Window{b26fe4d u0 app.matematika/app.matematika.MainActivity}
+12-23 21:33:41.092 W/InputManager-JNI(  509): Input channel object 'b26fe4d app.matematika/app.matematika.MainActivity (client)' was disposed without first being removed with the input manager!
+12-23 21:33:41.113 W/WindowManager(  509): Failed to deliver inset control state change to w=Window{b26fe4d u0 app.matematika/app.matematika.MainActivity EXITING}
+12-23 21:33:41.139 V/ActivityManager(  509): Got obituary of 4702:app.matematika
+12-23 21:33:41.162 D/CarrierSvcBindHelper( 1008): onHandleForceStop: [app.matematika]
+12-23 21:33:41.206 V/WindowManager(  509): Sent Transition #19 createdAt=12-23 21:33:41.059 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=13 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=0 lastActiveTime=361026 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{60db663 Task{308ac5c #13 type=standard A=10141:app.matematika}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:33:41.206 V/WindowManager(  509):     info={id=19 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{60db663 Task{308ac5c #13 type=standard A=10141:app.matematika}}} m=CLOSE f=NONE leash=Surface(name=Task=13)/@0xebcd21d sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{237b84d Task{bb8fef2 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd633a5f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{7e19ff3 token=android.os.Binder@6ead262})/@0xc852d7f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 21:33:41.268 W/WindowManager(  509): Exception thrown during dispatchAppVisibility Window{b26fe4d u0 app.matematika/app.matematika.MainActivity EXITING}
+12-23 21:33:41.413 V/SplashScreenExceptionList(  509): SplashScreen checking exception for package app.matematika (target sdk:34) -> false
+12-23 21:33:41.417 I/ActivityTaskManager(  509): START u0 {flg=0x10000000 cmp=app.matematika/.MainActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-23 21:33:41.464 I/ActivityManager(  509): Start proc 5055:app.matematika/u0a141 for next-top-activity {app.matematika/app.matematika.MainActivity}
+12-23 21:33:41.467 V/WindowManagerShell(  799): Transition requested: android.os.BinderProxy@7b6c8a8 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=14 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=397306 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@3e6cfc1} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{cd97366 app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:33:41.487 D/CoreBackPreview(  509): Window{bbd2bbc u0 Splash Screen app.matematika}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@aae23cb, mPriority=0, mIsAnimationCallback=false}
+12-23 21:33:41.692 I/app.matematika( 5055): Using CollectorTypeCC GC.
+12-23 21:33:41.699 W/app.matematika( 5055): Unexpected CPU variant for x86: x86_64.
+12-23 21:33:41.699 W/app.matematika( 5055): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-23 21:33:41.728 E/app.matematika( 5055): Not starting debugger since process cannot load the jdwp agent.
+12-23 21:33:41.751 V/WindowManager(  509): Sent Transition #20 createdAt=12-23 21:33:41.345 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=14 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=app.matematika/.MainActivity } baseActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} topActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} origActivity=null realActivity=ComponentInfo{app.matematika/app.matematika.MainActivity} numActivities=1 lastActiveTime=397306 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{71de9fd Task{ab33690 #14 type=standard A=10141:app.matematika}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 136 - 0, 0) topActivityInfo=ActivityInfo{bb5e6f2 app.matematika.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-23 21:33:41.751 V/WindowManager(  509):     info={id=20 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{71de9fd Task{ab33690 #14 type=standard A=10141:app.matematika}}} m=OPEN f=NONE leash=Surface(name=Task=14)/@0x346e2c1 sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0},{WCT{RemoteToken{237b84d Task{bb8fef2 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xd633a5f sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) d=0}]}
+12-23 21:33:42.022 D/nativeloader( 5055): Configuring clns-6 for other apk /data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~28y7F4OK7ys01c_Qloo_IA==/app.matematika-Tg6IsKjvdpqRKpjeQ8utHA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/app.matematika
+12-23 21:33:42.036 V/GraphicsEnvironment( 5055): ANGLE GameManagerService for app.matematika: false
+12-23 21:33:42.036 V/GraphicsEnvironment( 5055): app.matematika is not listed in per-application setting
+12-23 21:33:42.076 I/WebViewFactory( 5055): Loading com.android.webview version 113.0.5672.136 (code 567263606)
+12-23 21:33:42.108 D/nativeloader( 5055): Configuring product-clns-7 for unbundled product apk /product/app/webview/webview.apk. target_sdk_version=34, uses_libraries=, library_path=/product/app/webview/lib/x86_64:/product/app/webview/webview.apk!/lib/x86_64:/product/lib64:/system/product/lib64, permitted_path=/data:/mnt/expand:/product/lib64:/system/product/lib64
+12-23 21:33:42.151 I/cr_VariationsUtils( 5055): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed_new"
+12-23 21:33:42.151 I/cr_VariationsUtils( 5055): Failed reading seed file "/data/user/0/app.matematika/app_webview/variations_seed"
+12-23 21:33:42.186 W/chromium( 5055): [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-23 21:33:42.190 I/ActivityManager(  509): Start proc 5084:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for  {app.matematika/org.chromium.content.app.SandboxedProcessService0:0}
+12-23 21:33:42.208 I/cr_WebViewApkApp( 5084): Launched version=113.0.5672.136 minSdkVersion=1 isBundle=false processName=com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-23 21:33:42.329 D/CoreBackPreview(  509): Window{b24c3f1 u0 app.matematika/app.matematika.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d9498f3, mPriority=0, mIsAnimationCallback=false}
+12-23 21:33:42.454 W/chromium( 5055): [WARNING:display_webview.cc(32)] WebView overlays are enabled!
+12-23 21:33:42.592 I/ActivityTaskManager(  509): Displayed app.matematika/.MainActivity for user 0: +1s246ms
+12-23 21:33:42.632 I/ImeTracker(  509): app.matematika:ddfc1742: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-23 21:33:42.632 I/ImeTracker(  509): app.matematika:ddfc1742: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-23 21:33:42.639 W/InputManager-JNI(  509): Input channel object 'bbd2bbc Splash Screen app.matematika (client)' was disposed without first being removed with the input manager!
+12-23 21:33:42.642 D/CoreBackPreview(  509): Window{bbd2bbc u0 Splash Screen app.matematika EXITING}: Setting back callback null
+12-23 21:33:42.897 D/AndroidRuntime( 5132): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:42.902 I/AndroidRuntime( 5132): Using default boot image
+12-23 21:33:42.902 I/AndroidRuntime( 5132): Leaving lock profiling enabled
+12-23 21:33:42.976 D/nativeloader( 5132): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:43.009 D/AndroidRuntime( 5132): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:44.769 D/AndroidRuntime( 5132): Shutting down VM
+12-23 21:33:46.746 D/AndroidRuntime( 5159): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:46.751 I/AndroidRuntime( 5159): Using default boot image
+12-23 21:33:46.751 I/AndroidRuntime( 5159): Leaving lock profiling enabled
+12-23 21:33:46.819 D/nativeloader( 5159): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:46.853 D/AndroidRuntime( 5159): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:47.917 D/AndroidRuntime( 5159): Shutting down VM
+12-23 21:33:48.852 D/AndroidRuntime( 5179): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:48.859 I/AndroidRuntime( 5179): Using default boot image
+12-23 21:33:48.859 I/AndroidRuntime( 5179): Leaving lock profiling enabled
+12-23 21:33:48.929 D/nativeloader( 5179): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:48.968 D/AndroidRuntime( 5179): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:50.021 D/AndroidRuntime( 5179): Shutting down VM
+12-23 21:33:52.034 D/AndroidRuntime( 5202): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:52.050 I/AndroidRuntime( 5202): Using default boot image
+12-23 21:33:52.050 I/AndroidRuntime( 5202): Leaving lock profiling enabled
+12-23 21:33:52.233 D/nativeloader( 5202): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:52.266 D/AndroidRuntime( 5202): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:53.303 D/AndroidRuntime( 5202): Shutting down VM
+12-23 21:33:56.787 D/AndroidRuntime( 5230): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:56.791 I/AndroidRuntime( 5230): Using default boot image
+12-23 21:33:56.791 I/AndroidRuntime( 5230): Leaving lock profiling enabled
+12-23 21:33:56.861 D/nativeloader( 5230): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:33:56.896 D/AndroidRuntime( 5230): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:33:57.956 D/AndroidRuntime( 5230): Shutting down VM
+12-23 21:33:59.935 D/AndroidRuntime( 5256): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:33:59.944 I/AndroidRuntime( 5256): Using default boot image
+12-23 21:33:59.944 I/AndroidRuntime( 5256): Leaving lock profiling enabled
+12-23 21:34:00.157 D/nativeloader( 5256): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:34:00.196 D/AndroidRuntime( 5256): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:34:01.236 D/AndroidRuntime( 5256): Shutting down VM
+12-23 21:34:02.169 D/AndroidRuntime( 5275): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:34:02.174 I/AndroidRuntime( 5275): Using default boot image
+12-23 21:34:02.174 I/AndroidRuntime( 5275): Leaving lock profiling enabled
+12-23 21:34:02.243 D/nativeloader( 5275): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:34:02.276 D/AndroidRuntime( 5275): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:34:03.321 D/AndroidRuntime( 5275): Shutting down VM
+12-23 21:34:05.486 D/AndroidRuntime( 5299): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:34:05.491 I/AndroidRuntime( 5299): Using default boot image
+12-23 21:34:05.491 I/AndroidRuntime( 5299): Leaving lock profiling enabled
+12-23 21:34:05.563 D/nativeloader( 5299): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:34:05.599 D/AndroidRuntime( 5299): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:34:06.655 D/AndroidRuntime( 5299): Shutting down VM
+12-23 21:34:07.611 D/AndroidRuntime( 5318): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 21:34:07.615 I/AndroidRuntime( 5318): Using default boot image
+12-23 21:34:07.615 I/AndroidRuntime( 5318): Leaving lock profiling enabled
+12-23 21:34:07.684 D/nativeloader( 5318): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-23 21:34:07.718 D/AndroidRuntime( 5318): Calling main entry com.android.commands.uiautomator.Launcher
+12-23 21:34:08.766 D/AndroidRuntime( 5318): Shutting down VM
