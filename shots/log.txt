@@ -1,0 +1,39 @@
+Serving...
+Performing Incremental Install
+Failure [INSTALL_PARSE_FAILED_NOT_APK: Failed to parse /data/app/vmdl1093380285.tmp/test.apk: Failed to load asset path /data/app/vmdl1093380285.tmp/test.apk]
+Performing Streamed Install
+Success
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1095
+WaitTime: 1116
+Complete
+
+ОК: запускается
+ОК: клавиатура и проверка ответа работают
+ОК: кнопка «Назад» возвращает к уроку
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1044
+WaitTime: 1047
+Complete
+
+ОК: прогресс сохранился после закрытия
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 893
+WaitTime: 912
+Complete
+
+ОК: прогресс переносится кодом
+
+ОК: ошибок в журнале нет
+['Current WebView Update Service state', '  Multiprocess enabled: true', '  Current WebView package (name, version): (com.android.webview, 113.0.5672.136)', '  Minimum targetSdkVersion: 33', '  Minimum WebView version code: 567263606', '  Number of relros started: 1']
