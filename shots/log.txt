@@ -1,0 +1,67 @@
+Performing Streamed Install
+Success
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1059
+WaitTime: 1079
+Complete
+
+Serving...
+Performing Incremental Install
+Failure [INSTALL_PARSE_FAILED_NOT_APK: Failed to parse /data/app/vmdl140419322.tmp/test.apk: Failed to load asset path /data/app/vmdl140419322.tmp/test.apk]
+Performing Streamed Install
+Success
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 979
+WaitTime: 985
+Complete
+
+ОК: запускается
+ОК: обновление поверх старой версии, прогресс на месте
+ОК: клавиатура, счёт выражения и проверка ответа работают
+ОК: кнопка «Назад» возвращает к уроку
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 884
+WaitTime: 894
+Complete
+
+ОК: прогресс сохранился после закрытия
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1097
+WaitTime: 1136
+Complete
+
+ОК: прогресс переносится кодом
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 733
+WaitTime: 744
+Complete
+
+ОК: открывается тема: Один агент или несколько
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 926
+WaitTime: 935
+Complete
+
+НЕТ НА ЭКРАНЕ: ^SQL-инъекция( ?\(.*\))?$
+видно: ['Физика-математика', 'не начата не начата Чужой скрипт на странице (XSS)', 'не начата', 'не начата', 'Чужой скрипт на странице (XSS)', 'не начата не начата Сломанный контроль доступа', 'не начата', 'не начата', 'Сломанный контроль доступа', 'не начата не начата Утёкшие ключи', 'не начата', 'не начата', 'Утёкшие ключи', 'не начата не начата Правила Firebase', 'не начата', 'не начата', 'Правила Firebase', 'не начата не начата Заражённые пакеты', 'не начата', 'не начата', 'Заражённые пакеты', 'не начата не начата Загрузка файлов и запросы от имени сервера', 'не начата', 'не начата', 'Загрузка файлов и запросы от имени сервера', 'не начата не начата DDoS и перегрузка', 'не начата', 'не начата', 'DDoS и перегрузка', 'не начата не начата Хеши и шифрование', 'не начата', 'не начата', 'Хеши и шифрование', 'не начата не начата Атаки на ИИ и дыры вайб-кодинга', 'не начата', 'не начата', 'Атаки на ИИ и дыры вайб-кодинга', 'Громкие случаи Как взламывали гигантов и что бы это остановило. 0/18', 'Защити своё Чек-лист проекта, копии, журналы и план на плохой день. 0/5', 'Разделы', 'Учёба', 'Учёба', 'Повторение', 'Повторение', 'Справочник', 'Справочник', 'Проверка', 'Проверка']
