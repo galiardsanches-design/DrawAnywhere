@@ -1,0 +1,39 @@
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 896 ms
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 3201
+WaitTime: 3221
+Complete
+
+ОК: запускается
+ОК: клавиатура и проверка ответа работают
+ОК: кнопка «Назад» возвращает к уроку
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1353
+WaitTime: 1371
+Complete
+
+ОК: прогресс сохранился после закрытия
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 558
+WaitTime: 565
+Complete
+
+Traceback (most recent call last):
+  File "/home/runner/work/DrawAnywhere/DrawAnywhere/android/device_test.py", line 134, in <module>
+    assert re.search(r'3\s*из 95', t), 'код прогресса не загрузился: ' + t[:400]
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: код прогресса не загрузился: 
