@@ -1,0 +1,20 @@
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 978 ms
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 2037
+WaitTime: 2052
+Complete
+
+ОК: запускается
+Traceback (most recent call last):
+  File "/home/runner/work/DrawAnywhere/DrawAnywhere/android/device_test.py", line 97, in <module>
+    assert '357' in ' '.join(q[0] for q in nodes() if 'EditText' in q[2]), 'клавиатура не ввела число'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: клавиатура не ввела число
