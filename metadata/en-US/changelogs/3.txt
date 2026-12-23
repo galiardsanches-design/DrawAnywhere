@@ -1,3 +1,0 @@
-Clean up icon resources.
-Implement adaptive launcher icon.
-Add Quick Settings Tile toggle button. (Thanks @Noah12398 !)

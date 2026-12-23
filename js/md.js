@@ -1,0 +1,34 @@
+// Текст тем → HTML: абзацы, списки, **жирный**, $формулы$, @@рисунки@@
+(function (G) {
+  'use strict';
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // |-5|: без скобок KaTeX считает минус вычитанием и ставит лишние пробелы
+  const bars = x => { let n = 0; return x.replace(/(\\left|\\right|\\)?\|(-)?/g, (m, p, mi) => { if (p) return m; n++; return n % 2 && mi ? '|{-}' : m; }); };
+  const tex = (x, d) => { try { return G.katex.renderToString(bars(x).replace(/(\d),(\d)/g, '$1{,}$2'), { displayMode: !!d, throwOnError: false, strict: false, macros: { ...G.MACROS } }); } catch (e) { return esc(x); } };
+  function inline(s) {
+    let o = '', i = 0; const re = /\$\$([^$]+)\$\$|\$([^$]+)\$|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*/g; let m;
+    while ((m = re.exec(s))) { o += esc(s.slice(i, m.index)); i = re.lastIndex; o += m[1] ? `<span class="disp">${tex(m[1], 1)}</span>` : m[2] ? tex(m[2]) : m[4] ? `<em>${inline(m[4])}</em>` : `<strong>${inline(m[3])}</strong>`; }
+    return o + esc(s.slice(i));
+  }
+  // **жирный с $формулой$ внутри** разбираем заранее
+  const safe = s => s.replace(/\*\*((?:[^*$]|\$[^$]+\$)+)\*\*/g, (_, x) => x.split(/(\$[^$]+\$)/).map(p => p[0] === '$' ? p : p.trim() ? `**${p}**` : p).join(''));
+  function block(s) {
+    return safe(String(s)).split(/\n\s*\n/).map(b => {
+      b = b.trim(); if (!b) return '';
+      const f = b.match(/^@@(\d+)@@$/); if (f) return G.fig.render(+f[1]);
+      let h = '', p = [], l = [];
+      const fp = () => { if (p.length) h += `<p>${inline(p.join('\n'))}</p>`; p = []; }, fl = () => { if (l.length) h += `<ul>${l.map(x => `<li>${inline(x)}</li>`).join('')}</ul>`; l = []; };
+      let disp = 0;
+      b.split('\n').forEach(line => {
+        const n = (line.match(/\$\$/g) || []).length;
+        if (!disp && /^- /.test(line)) { fp(); l.push(line.slice(2)); return; }
+        if (!disp && !n) { if (l.length) fl(); p.push(line); return; }
+        if (l.length) fl();
+        if (!disp && n) { if (/^\$\$/.test(line)) fp(); p.push(line); if (n % 2) disp = 1; else if (/\$\$$/.test(line)) { h += p.join('\n').startsWith('$$') ? `<div class="scroll">${inline(p.join('\n'))}</div>` : `<p>${inline(p.join('\n'))}</p>`; p = []; } return; }
+        p.push(line); if (n % 2) { disp = 0; h += `<div class="scroll">${inline(p.join('\n'))}</div>`; p = []; }
+      });
+      fp(); fl(); return h;
+    }).join('');
+  }
+  G.md = { inline: s => inline(safe(String(s))), block, tex, esc };
+})(typeof window !== 'undefined' ? window : globalThis);

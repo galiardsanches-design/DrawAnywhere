@@ -1,1 +1,0 @@
-Floating canvas for drawing, annotating, and highlighting over other apps.

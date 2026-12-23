@@ -1,0 +1,7 @@
+{
+  "name": "matematika-1-11",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "test": "node tests/verify.js && node --test tests/ui.test.js" },
+  "devDependencies": { "jsdom": "^26.0.0" }
+}
