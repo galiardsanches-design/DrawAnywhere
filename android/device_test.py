@@ -220,10 +220,12 @@ for name, stage, topic, n in [('Как работать с агентами', '�
     tap(stage)
     time.sleep(1)
     exact = f'^{topic}( ?\\(.*\\))?$'
-    for _ in range(9):
-        if [q for q in nodes() if re.search(exact, q[0]) and q[1][3] < 2050]:
+    for k in range(24):                                   # короткими шагами вниз, потом вверх: длинный жест иногда проскакивает тему
+        if [q for q in nodes() if re.search(exact, q[0]) and 200 < q[1][1] and q[1][3] < 2050]:
             break
-        swipe(k=1)
+        a, b = ('1300', '800') if k < 12 else ('800', '1300')
+        adb('shell', 'input', 'swipe', '500', a, '500', b, '500')
+        time.sleep(.7)
     tap(exact)
     find('К списку тем')
     time.sleep(1)
