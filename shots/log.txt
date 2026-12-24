@@ -1,0 +1,97 @@
+Performing Streamed Install
+Success
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 991
+WaitTime: 997
+Complete
+
+Serving...
+Performing Incremental Install
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+Performing Streamed Install
+All files should be loaded. Notifying the device.
+adb: failed to install build/test.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+
+
+ПРОПУСК: обновление поверх проверяется только с настоящей подписью
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 247 ms
+All files should be loaded. Notifying the device.
+
+ОК: запускается
+ОК: клавиатура, счёт выражения и проверка ответа работают
+ОК: кнопка «Назад» возвращает к уроку
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1758
+WaitTime: 1760
+Complete
+
+ОК: прогресс сохранился после закрытия
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1868
+WaitTime: 1907
+Complete
+
+ОК: прогресс переносится кодом
+ОК: английский язык включается, прогресс тот же
+ОК: ярлыки открывают свои экраны
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1593
+WaitTime: 1607
+Complete
+
+ОК: открывается тема: Мультивселенная: какие бывают
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1849
+WaitTime: 1852
+Complete
+
+ОК: открывается тема: Кванты и ядро
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1795
+WaitTime: 1799
+Complete
+
+ОК: открывается тема: Процессор
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1885
+WaitTime: 1893
+Complete
+
+ОК: открывается тема: Учебная тревога
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1823
+WaitTime: 1828
+Complete
+
+ОК: открывается тема: Гамма-излучение
+
+ОК: ошибок в журнале нет
+['Current WebView Update Service state', '  Multiprocess enabled: true', '  Current WebView package (name, version): (com.android.webview, 113.0.5672.136)', '  Minimum targetSdkVersion: 33', '  Minimum WebView version code: 567263606', '  Number of relros started: 1']
