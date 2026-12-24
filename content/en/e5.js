@@ -33,7 +33,7 @@ $$\frac{2}{x}+\frac{3}{x+1}=\frac{2(x+1)+3x}{x(x+1)}=\frac{5x+2}{x(x+1)}$$
     tasks: [
       { q: 'Which values of $x$ are forbidden in the fraction $\\frac{x+4}{x^2-25}$?', a: [-5, 5], h: 'When is the denominator zero?', s: '$x^2=25$: 5 and $-5$.', v: V.root(x => x * x - 25) },
       { q: 'Simplify: $\\frac{3a-3b}{b-a}$', a: -3, h: '$b-a=-(a-b)$', s: '$\\frac{3(a-b)}{-(a-b)}=-3$.', v: (3 * 5 - 3 * 2) / (2 - 5) },
-      { q: 'Simplify: $\\left(\\frac1x+\\frac1y\\right)\\div\\frac{x+y}{xy}$', a: 1, h: 'Add the fractions in the brackets.', s: '$\\frac{x+y}{xy}\\div\\frac{x+y}{xy}=1$.', v: (1 / 3 + 1 / 7) / (10 / 21), l: 2 },
+      { q: 'Simplify: $\\left(\\frac1x+\\frac1y\\right)\\div\\frac{x+y}{xy}$', a: 1, h: 'Add the fractions in the parentheses.', s: '$\\frac{x+y}{xy}\\div\\frac{x+y}{xy}=1$.', v: (1 / 3 + 1 / 7) / (10 / 21), l: 2 },
       { q: 'Simplify: $\\frac{x^2-6x+9}{x^2-9}$', a: { e: '(x-3)/(x+3)', f: 'short' }, h: 'The top is a perfect square.', s: '$\\frac{(x-3)^2}{(x-3)(x+3)}=\\frac{x-3}{x+3}$.', v: V.same('(x^2-6*x+9)/(x^2-9)'), l: 2 },
       { q: 'You know that $x+\\frac1x=5$. Find $x^2+\\frac1{x^2}$.', a: 23, h: 'Square both sides.', s: '$x^2+2+\\frac1{x^2}=25$, so the answer is 23.', v: (() => { const x = (5 + Math.sqrt(21)) / 2; return x * x + 1 / x / x; })(), l: 3 }
     ] });
@@ -131,14 +131,14 @@ ${fig.plot({ f: [x => (x + 2.6) ** 2 - 2 + .0, x => (x) ** 2, x => (x - 2.8) ** 
     tasks: [
       { q: '$3x^2+7x=0$', a: [0, -7 / 3], h: 'Take out $x$.', s: '$x(3x+7)=0$: $0$ and $-\\frac73$.', v: V.root(x => 3 * x * x + 7 * x) },
       { q: '$x^2+2x+5=0$. If there are no roots, enter “none”.', a: [], h: 'Find $D$.', s: '$D=4-20=-16<0$.', v: V.root(x => x * x + 2 * x + 5) },
-      { q: '$(x-1)(x+3)=5$', a: [2, -4], h: 'You can’t set the brackets equal to 5. Expand and move everything to the left.', s: '$x^2+2x-8=0$, $D=36$, the roots are 2 and $-4$.', v: V.root(x => (x - 1) * (x + 3) - 5), l: 2 },
+      { q: '$(x-1)(x+3)=5$', a: [2, -4], h: 'You can’t set each factor equal to 5. Expand and move everything to the left.', s: '$x^2+2x-8=0$, $D=36$, the roots are 2 and $-4$.', v: V.root(x => (x - 1) * (x + 3) - 5), l: 2 },
       { q: '$x^2-6x+7=0$', a: [3 - Math.SQRT2, 3 + Math.SQRT2], at: '$3\\pm\\sqrt2$', in: '3+√2; 3-√2', h: '$D=36-28=8$. Enter roots with a square root like this: 1+√5; 1-√5', s: '$x=\\frac{6\\pm 2\\sqrt2}{2}=3\\pm\\sqrt2$.', v: V.root(x => x * x - 6 * x + 7), l: 2 },
       { q: 'For which $k$ does the equation $x^2+kx+9=0$ have exactly one root?', a: [-6, 6], h: '$D=0$', s: '$k^2-36=0$, $k=\\pm 6$.', v: V.root(k => k * k - 36), l: 3 }
     ] });
 
   T({ id: 'viet', st, s, g, t: 'Vieta’s formulas and factoring', need: ['kvur'], goal: 'Find roots in your head and check answers fast.',
     say: R`
-Expand the brackets in $(x-x_1)(x-x_2)$:
+Expand the parentheses in $(x-x_1)(x-x_2)$:
 $$x^2-(x_1+x_2)x+x_1x_2$$
 Compare that with $x^2+px+q$. You can see that the **sum of the roots** is $-p$ and their **product** is $q$. That’s the whole theorem, and the proof fit on one line.
 
@@ -292,7 +292,7 @@ You can’t just add up the deviations, because you’d get 0. So you square the
     tasks: [
       { q: 'The number 100 was added to the list 4, 6, 8, 10. Which changes more?', opts: ['the mean', 'the median', 'both the same'], h: 'Calculate both.', s: 'The mean went from 7 to 25.6, the median went from 7 to 8.', v: 128 / 5 - 7 > 8 - 7 },
       { q: 'A student’s grades: 5 six times, 4 ten times and 3 four times. Find the mean grade.', a: 4.1, h: 'Multiply each grade by its frequency.', s: '$\\frac{30+40+12}{20}=4.1$.', v: (5 * 6 + 4 * 10 + 3 * 4) / 20, l: 2 },
-      { q: 'Every number in a list was increased by 10. What happened to the variance?', opts: ['it didn’t change', 'it grew by 10', 'it grew 10 times', 'it grew by 100'], h: 'Did the deviations from the mean change?', s: 'The mean grew by 10 too, so the deviations stayed the same.', v: true, l: 2 },
+      { q: 'Every number in a list was increased by 10. What happened to the variance?', opts: ['it didn’t change', 'it grew by 10', 'it became 10 times larger', 'it grew by 100'], h: 'Did the deviations from the mean change?', s: 'The mean grew by 10 too, so the deviations stayed the same.', v: true, l: 2 },
       { q: 'The median of the list 3, 5, $x$, 11 (in increasing order) is 7. Find $x$.', a: 9, h: '$\\frac{5+x}2=7$', s: '$x=9$.', v: 7 * 2 - 5, l: 2 }
     ] });
 
@@ -324,7 +324,7 @@ ${fig.geo({ p: { A: [0, 0], D: [4.4, 0], C: [5.8, 2.4], B: [1.4, 2.4], O: [2.9, 
       r => { const a = r.i(4, 15), k = r.i(1, 8); return { q: `The perimeter of a parallelogram is ${2 * (2 * a + k)} cm, and one side is ${k} cm longer than the other. Find the shorter side.`, a, u: 'cm', h: 'Two adjacent sides add up to half the perimeter.', s: `$x+x+${k}=${2 * a + k}$, $x=${a}$.`, v: (2 * a + k - k) / 2, l: 2 }; }
     ],
     tasks: [
-      { q: 'The diagonals of a quadrilateral are equal and cut each other in half. What is it for sure?', opts: ['a rectangle', 'a rhombus', 'a square', 'a trapezoid'], h: 'Cut in half means a parallelogram. What do equal diagonals tell you?', s: 'A parallelogram with equal diagonals is a rectangle. It doesn’t have to be a square.' },
+      { q: 'The diagonals of a quadrilateral are equal and cut each other in half. What must it be?', opts: ['a rectangle', 'a rhombus', 'a square', 'a trapezoid'], h: 'Cut in half means a parallelogram. What do equal diagonals tell you?', s: 'A parallelogram with equal diagonals is a rectangle. It doesn’t have to be a square.' },
       { q: 'The sides of a triangle are 8, 10 and 14. Find the perimeter of the triangle formed by its midsegments.', a: 16, h: 'Each midsegment is half as long as a side.', s: '$32\\div 2=16$.', v: 4 + 5 + 7 },
       { q: 'A rhombus has a 60° angle and a side of 9. Find the shorter diagonal.', a: 9, h: 'It cuts off a triangle with two equal sides and a 60° angle.', s: 'A triangle like that is equilateral: 9.', v: Math.sqrt(81 + 81 - 2 * 81 * .5), l: 2 },
       { q: 'In a rectangle, the angle between the diagonals is 60° and the shorter side is 7. Find the diagonal.', a: 14, h: 'The halves of the diagonals are equal.', s: 'The triangle on the shorter side is equilateral, so half the diagonal is 7.', v: 7 / Math.sin(Math.PI / 6), l: 2 },
@@ -357,7 +357,7 @@ The shape left inside has sides of length $c$. Its angles are right angles: the 
       r => { const x = r.i(-5, 5), y = r.i(-5, 5), [a, b, c] = r.p([[3, 4, 5], [6, 8, 10], [5, 12, 13], [4, 3, 5], [8, 6, 10]]), p = r.p([1, -1]), q = r.p([1, -1]); return { q: `Find the distance between the points $(${x};${y})$ and $(${x + p * a};${y + q * b})$.`, a: c, h: 'How much do the $x$ values differ? And the $y$ values? Those are the legs.', s: R`$\sqrt{${a}^2+${b}^2}=${c}$.`, v: Math.hypot(a, b), l: 2 }; }
     ],
     tasks: [
-      { q: 'A TV measures 48 cm by 64 cm. How long is its diagonal?', a: 80, u: 'cm', h: 'It’s 3-4-5, scaled up 16 times.', s: '$\\sqrt{2304+4096}=80$.', v: Math.hypot(48, 64) },
+      { q: 'A TV measures 48 cm by 64 cm. How long is its diagonal?', a: 80, u: 'cm', h: 'It’s 3-4-5, scaled up by a factor of 16.', s: '$\\sqrt{2304+4096}=80$.', v: Math.hypot(48, 64) },
       { q: 'The diagonal of a square is $6\\sqrt2$. Find the side.', a: 6, h: '$d=a\\sqrt2$', s: '$a=6$.', v: 6 * Math.SQRT2 / Math.SQRT2 },
       { q: 'The foot of a 5 m ladder is 3 m from a wall. It was pulled out 1 m farther. How many meters did the top slide down?', a: 1, u: 'm', h: 'Find the height before and after.', s: 'It was $\\sqrt{25-9}=4$, and now it’s $\\sqrt{25-16}=3$. That’s 1 m lower.', v: 4 - 3, l: 2 },
       { q: 'The legs are 6 and 8. Find the height drawn to the hypotenuse.', a: 4.8, h: 'Calculate the area in two ways.', s: 'The hypotenuse is 10. $\\frac{6\\cdot 8}2=\\frac{10h}2$, $h=4.8$.', v: 48 / 10, l: 2 },

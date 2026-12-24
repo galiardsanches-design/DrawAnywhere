@@ -42,9 +42,9 @@ A **monomial** is a product of numbers and letters: $5x^2y$. A **polynomial** is
 
 **You can multiply** any terms. Numbers with numbers, letters with letters: $3x^2\cdot(-4x^3)=-12x^5$.
 
-**A polynomial times a polynomial.** Multiply every term in the first bracket by every term in the second. You can see why from the area of a rectangle with sides $x+3$ and $x+5$:
+**A polynomial times a polynomial.** Multiply every term in the first parentheses by every term in the second. You can see why from the area of a rectangle with sides $x+3$ and $x+5$:
 ${fig.area({ cols: [[4, 'x'], [2, '5']], rows: [[4, 'x'], [1.6, '3']], in: [['x²', '5x'], ['3x', '15']], cap: '(x + 5)(x + 3) = x² + 8x + 15' })}
-There are four pieces, and you can’t lose any of them. A quick check: the number of products equals the number of terms in the first bracket times the number of terms in the second.
+There are four pieces, and you can’t lose any of them. A quick check: the number of products equals the number of terms in the first parentheses times the number of terms in the second.
 
 **Check by substituting.** Take $x=2$: $(2+5)(2+3)=35$ and $4+16+15=35$. They match. The number 1 isn’t as good for checking: every power of 1 is 1, so you won’t notice a mistake in an exponent.`,
     rule: R`$(a+b)(c+d)=ac+ad+bc+bd$`,
@@ -56,16 +56,16 @@ There are four pieces, and you can’t lose any of them. A quick check: the numb
       r => { const a = r.nz(-6, 6), m = r.i(1, 4), b = r.nz(-6, 6), n = r.i(1, 4); return { q: R`$${a}x^{${m}}\cdot(${b}x^{${n}})$`.replace(/\^\{1\}/g, ''), a: { e: `(${a * b})*x^${m + n}` }, at: `$${a * b === 1 ? '' : a * b === -1 ? '-' : a * b}x^{${m + n}}$`, h: 'Multiply the numbers, add the exponents.', s: `$${pr(a)}\\cdot ${pr(b)}=${a * b}$, $x^{${m}+${n}}=x^{${m + n}}$.`, v: V.same(`(${a})*x^${m}*(${b})*x^${n}`) }; }
     ],
     tasks: [
-      { q: 'Simplify: $(3x^2-2x+1)-(x^2-5x+4)$', a: { e: '2*x^2+3*x-3', f: 'sum' }, h: 'Change all three signs in the second bracket.', s: '$3x^2-2x+1-x^2+5x-4=2x^2+3x-3$.', v: V.same('(3*x^2-2*x+1)-(x^2-5*x+4)') },
-      { q: 'Solve: $(x+2)(x-3)=x^2-8$', a: 2, h: 'Expand the brackets, and the squares will cancel.', s: '$x^2-x-6=x^2-8$, $-x=-2$, $x=2$.', v: one(x => (x + 2) * (x - 3) - x * x + 8), l: 2 },
+      { q: 'Simplify: $(3x^2-2x+1)-(x^2-5x+4)$', a: { e: '2*x^2+3*x-3', f: 'sum' }, h: 'Change all three signs in the second parentheses.', s: '$3x^2-2x+1-x^2+5x-4=2x^2+3x-3$.', v: V.same('(3*x^2-2*x+1)-(x^2-5*x+4)') },
+      { q: 'Solve: $(x+2)(x-3)=x^2-8$', a: 2, h: 'Expand the parentheses, and the squares will cancel.', s: '$x^2-x-6=x^2-8$, $-x=-2$, $x=2$.', v: one(x => (x + 2) * (x - 3) - x * x + 8), l: 2 },
       { q: 'A plot measuring $x$ by $x+10$ meters was extended by 5 m on every side, so both lengths grew by 10. How much did the area grow?', a: { e: '20*x+200', f: 'sum' }, h: '$(x+10)(x+20)-x(x+10)$', s: '$(x+10)(x+20)=x^2+30x+200$, and $x(x+10)=x^2+10x$. The difference is $20x+200$.', v: V.same('(x+10)*(x+20)-x*(x+10)'), l: 3 },
       { q: 'Simplify: $(x-1)(x^2+x+1)$', a: { e: 'x^3-1', f: 'sum' }, h: 'Six products, and almost all of them cancel.', s: '$x^3+x^2+x-x^2-x-1=x^3-1$.', v: V.same('(x-1)*(x*x+x+1)'), l: 2 },
-      { q: 'If $n$ is an integer, what kind of number is $(n+1)^2-n^2$ always?', opts: ['odd', 'even', 'divisible by 3', 'it can be anything'], h: 'Expand the brackets.', s: '$(n+1)(n+1)-n^2=2n+1$, and that’s always odd.', v: [1, 2, 3, 10, -4].every(n => Math.abs((n + 1) ** 2 - n * n) % 2 === 1), l: 3 }
+      { q: 'If $n$ is an integer, what kind of number is $(n+1)^2-n^2$ always?', opts: ['odd', 'even', 'divisible by 3', 'it can be anything'], h: 'Expand the parentheses.', s: '$(n+1)(n+1)-n^2=2n+1$, and that’s always odd.', v: [1, 2, 3, 10, -4].every(n => Math.abs((n + 1) ** 2 - n * n) % 2 === 1), l: 3 }
     ] });
 
   T({ id: 'fsu', st, s, g, t: 'Special products', need: ['mnogochlen'], goal: 'See the formulas in a picture and recognize them in both directions.',
     say: R`
-These formulas are here to save you time. You get them by expanding brackets in the usual way.
+These formulas are here to save you time. You get them by expanding parentheses in the usual way.
 
 **The square of a sum.** A square with side $a+b$ splits into four pieces:
 ${fig.area({ cols: [[4, 'a'], [2, 'b']], rows: [[4, 'a'], [2, 'b']], in: [['a²', 'ab'], ['ab', 'b²']], cap: '(a + b)² = a² + 2ab + b²' })}
@@ -135,7 +135,7 @@ and then use a formula: $(x+2)(x-3)(x+3)$.
 
   T({ id: 'lin', st, s, g, t: 'Functions. Linear functions', need: ['koord', 'uravn'], goal: 'Look at a formula and see where the line will go.',
     say: R`
-A **function** is a rule: you put in a number $x$ and get out exactly one number $y$. It’s like a gas pump: the number of liters sets the price. Writing $f(3)=7$ means “for $x=3$ we got 7”.
+A **function** is a rule: you put in a number $x$ and get out exactly one number $y$. It’s like a gas pump: the number of liters sets the price. Writing $f(3)=7$ means “for $x=3$ we got 7.”
 
 A **linear function** is $y=kx+b$. A real-life example: a taxi charges 500 to get in and 120 per kilometer, so $y=120x+500$.
 
@@ -144,7 +144,7 @@ A **linear function** is $y=kx+b$. A real-life example: a taxi charges 500 to ge
 ${fig.plot({ f: [x => 2 * x - 1, x => -0.5 * x + 3], x: [-4, 5], y: [-4, 6], p: [[0, -1, '−1', [8, 14]], [0, 3, '3', [-10, -6]]], lab: [[2.5, 5.6, 'y = 2x − 1', 'b1'], [1.9, 1.1, 'y = −½x + 3', 'b2']] })}
 $k>0$: the line goes up. $k<0$: it goes down. $k=0$: it’s horizontal. The larger $|k|$ is, the steeper the line.
 
-**To draw** a line, two points are enough. **To find the formula** from two points, use $k=\frac{y_2-y_1}{x_2-x_1}$. (The small digits are the numbers of the points, and the whole fraction is the rise divided by the step to the right.) Then substitute one of the points and find $b$.
+**To draw** a line, two points are enough. **To find the formula** from two points, use $k=\frac{y_2-y_1}{x_2-x_1}$. (The small digits tell you which point it is, and the whole fraction is the rise divided by the step to the right.) Then substitute one of the points and find $b$.
 
 **Parallel** lines have the same $k$. Two lines **intersect** where their $y$ is the same, so set the formulas equal.`,
     rule: R`$y=kx+b$: $k=\frac{y_2-y_1}{x_2-x_1}$ is the slope, $b$ is the height at $x=0$. Parallel if $k_1=k_2$, $b_1\ne b_2$. Perpendicular if $k_1k_2=-1$.`,
@@ -176,7 +176,7 @@ $$\begin{cases}2x+3y=16\\5x-3y=5\end{cases}\Rightarrow 7x=21,\ x=3,\ y=\tfrac{10
 If the coefficients don’t match, multiply an equation by a suitable number. For $3x+2y=12$ and $5x+y=13$, multiply the second by 2 and subtract.
 
 **How many solutions.** The lines cross: one. They’re parallel: none. They’re the same line: infinitely many.`,
-    rule: 'Express one letter and substitute, or match the coefficients and add. Once you have one letter, substitute it to find the other. Check in both equations.',
+    rule: 'Solve for one letter and substitute, or match the coefficients and add. Once you have one letter, substitute it to find the other. Check in both equations.',
     ex: [{ q: R`$\begin{cases}3x+2y=12\\5x+y=13\end{cases}$`, s: ['Multiply the second by 2: $10x+2y=26$.', 'Subtract the first: $7x=14$, $x=2$.', 'Substitute into the second: $10+y=13$, $y=3$.', 'Check in the first: $3\\cdot 2+2\\cdot 3=12$.'], a: '$(2;3)$' }],
     oops: ['Multiplying only the left side by the number.', 'Finding $x$ and forgetting to find $y$.', 'Not changing the sign of every term when subtracting equations.'],
     gen: [
@@ -225,7 +225,7 @@ That gives two equations: the masses add up, and so does the pure substance.
 ${fig.plot({ f: [x => x * x, x => Math.abs(x)], x: [-4, 4], y: [-1, 8], lab: [[1.4, 7, 'x²', 'b1'], [3, 2.3, '|x|', 'b2']] })}
 **Absolute value $y=|x|$** is symmetric too, but it’s made of two straight rays: $y=x$ on the right and $y=-x$ on the left. You get a V with its vertex at zero.
 
-**Shifts.** $y=(x-3)^2$ is the same parabola, but shifted 3 to the **right**. Why right, if there’s a minus? The vertex is where the bracket is zero, and that’s at $x=3$. $y=x^2+2$ is raised by 2. The same goes for absolute value: $y=|x+1|-4$ has its vertex at $(-1;-4)$.
+**Shifts.** $y=(x-3)^2$ is the same parabola, but shifted 3 to the **right**. Why right, if there’s a minus? The vertex is where the expression in parentheses is zero, and that’s at $x=3$. $y=x^2+2$ is raised by 2. The same goes for absolute value: $y=|x+1|-4$ has its vertex at $(-1;-4)$.
 
 **The cubic $y=x^3$:** cubing keeps the sign, so the graph is low on the left and high on the right.
 
@@ -236,13 +236,13 @@ ${fig.plot({ f: [x => 4 / x, x => x ** 3 / 4], x: [-5, 5], y: [-5, 5], lab: [[2.
     ex: [{ q: 'Where’s the vertex of $y=|x-2|-3$, and how many times does the graph cross the $x$-axis?', s: ['The absolute value is zero when $x=2$, and then $y=-3$. The vertex is $(2;-3)$.', 'The $x$-axis: $|x-2|=3$, $x=5$ and $x=-1$.'], a: 'vertex $(2;-3)$, twice' }],
     oops: ['Shifting $(x-3)^2$ to the left because of the minus.', 'Thinking that $(-2)^2=-4$ and drawing the left branch downward.'],
     gen: [
-      r => { const a = r.nz(-7, 7), b = r.nz(-9, 9), k = r.i(0, 1); return { q: k ? `Find the vertex of the graph $y=|x${sg(-a)}|${sg(b)}$.` : `Find the vertex of the parabola $y=(x${sg(-a)})^2${sg(b)}$.`, a: { p: [a, b] }, h: 'For what $x$ is the bracket or the absolute value zero?', s: `It’s zero when $x=${a}$, and then $y=${b}$.`, v: q => q.p[0] + -a === 0 && q.p[1] === b }; },
+      r => { const a = r.nz(-7, 7), b = r.nz(-9, 9), k = r.i(0, 1); return { q: k ? `Find the vertex of the graph $y=|x${sg(-a)}|${sg(b)}$.` : `Find the vertex of the parabola $y=(x${sg(-a)})^2${sg(b)}$.`, a: { p: [a, b] }, h: 'For what $x$ is the part in parentheses or the absolute value zero?', s: `It’s zero when $x=${a}$, and then $y=${b}$.`, v: q => q.p[0] + -a === 0 && q.p[1] === b }; },
       r => { const x = r.nz(-6, 6), y = r.nz(-6, 6); return { q: R`The hyperbola $y=\frac kx$ passes through $(${x};${y})$. Find $k$.`, a: x * y, h: '$k=x\\cdot y$', s: `$${pr(x)}\\cdot ${pr(y)}=${x * y}$.`, v: y / (1 / x) }; },
       r => { const [a, b] = r.two(-5, 5); return { q: `The line $y=${poly([a + b, -a * b])}$ and the parabola $y=x^2$ meet where $x^2=${poly([a + b, -a * b])}$. Find these values of $x$.`, a: [a, b], h: 'Move everything to the left and factor.', s: `$${poly([1, -a - b, a * b])}=0$, $${a ? `(x${sg(-a)})` : 'x'}${b ? `(x${sg(-b)})` : '\\cdot x'}=0$.`, v: V.root(x => x * x - (a + b) * x + a * b), l: 2 }; }
     ],
     tasks: [
       { q: 'What’s the value of $y$ on the parabola $y=x^2$ at $x=-1.5$?', a: 2.25, h: 'The square of a negative number is positive.', s: '$(-1.5)^2=2.25$.', v: 1.5 * 1.5 },
-      { q: 'The graph of $y=x^2$ was shifted 4 to the left and 1 down. What’s the formula?', opts: ['$y=(x+4)^2-1$', '$y=(x-4)^2-1$', '$y=(x+4)^2+1$', '$y=x^2+3$'], h: 'The vertex is now $(-4;-1)$.', s: 'The bracket is zero when $x=-4$: $(x+4)^2$, and then minus 1.', v: (-4 + 4) ** 2 - 1 === -1, l: 2 },
+      { q: 'The graph of $y=x^2$ was shifted 4 to the left and 1 down. What’s the formula?', opts: ['$y=(x+4)^2-1$', '$y=(x-4)^2-1$', '$y=(x+4)^2+1$', '$y=x^2+3$'], h: 'The vertex is now $(-4;-1)$.', s: 'The expression in parentheses is zero when $x=-4$: $(x+4)^2$, and then minus 1.', v: (-4 + 4) ** 2 - 1 === -1, l: 2 },
       { q: 'How many solutions does $|x-1|=2x-5$ have?', a: 1, h: 'Draw the V and the line, or solve two cases and check.', s: '$x-1=2x-5$: $x=4$, the right side is 3, so it works. $x-1=5-2x$: $x=2$, the right side is $-1$, so it doesn’t. One solution.', v: V.find(x => Math.abs(x - 1) - 2 * x + 5, -50, 50).length, l: 3 },
       { q: 'At 60 km/h, a trip takes 3 h. Which formula connects the time $t$ and the speed $v$?', opts: ['$t=\\frac{180}{v}$', '$t=\\frac{v}{20}$', '$t=180v$', '$t=63-v$'], h: 'The distance stays the same.', s: 'The distance is $180$, so $t=\\frac{180}v$. That’s a hyperbola.', v: 180 / 60 === 3 && 180 / 90 === 2 },
       { q: 'For which $x$ is $x^2<x$ true? Write it as an interval.', a: { i: '(0;1)' }, h: 'Where is the parabola below the line $y=x$?', s: 'Between the points where they meet, 0 and 1. For example, $0.5^2=0.25<0.5$.', v: V.ineq(x => x * x < x - 1e-9), l: 3 }
@@ -260,7 +260,7 @@ ${fig.geo({ p: { A: [-3, 0], B: [3, 0], C: [-3, 2], D: [3, 2], E: [-1.7, -1], F:
 - **alternate interior** angles (a Z shape) are equal;
 - **same-side interior** angles (a C shape) add up to 180°.
 
-It works in reverse too: if alternate interior angles are equal, the lines are parallel. That’s how you prove it.`,
+It works in reverse too: if alternate interior angles are equal, the lines are parallel. That’s how you prove that lines are parallel.`,
     rule: 'Linear pair: the sum is 180°. Vertical angles are equal. With parallel lines, alternate interior and corresponding angles are equal, and same-side interior angles add up to 180°.',
     ex: [{ q: 'One angle of a linear pair is 4 times as large as the other. Find both.', s: ['The smaller is $x$, the larger is $4x$.', '$x+4x=180$, $x=36$.'], a: '36° and 144°' }],
     oops: ['Treating alternate interior angles as equal when the lines aren’t parallel.'],
@@ -291,7 +291,7 @@ ${fig.geo({ p: { A: [0, 0], C: [4, 0], B: [2, 3.2], H: [2, 0] }, s: ['AB', 'BC',
 The larger angle is opposite the longer side.
 
 **In a right triangle**, the two acute angles add up to 90°. The side opposite the right angle is the **hypotenuse**, and the other two are the **legs**. The leg opposite a 30° angle is half the hypotenuse: put two of these triangles together and you get an equilateral one.`,
-    rule: 'The angles add up to 180°. An exterior angle = the sum of the two far interior angles. The leg opposite 30° = half the hypotenuse. A side is shorter than the sum of the other two.',
+    rule: 'The angles add up to 180°. An exterior angle = the sum of the two remote interior angles. The leg opposite 30° = half the hypotenuse. A side is shorter than the sum of the other two.',
     ex: [{ q: 'One angle of an isosceles triangle is 100°. Find the others.', s: ['The 100° angle can’t be at the base: two of those would make 200°.', 'So it’s at the top. That leaves $180-100=80$ for two equal angles.', '$80\\div 2=40$.'], a: '40° each' }],
     oops: ['Giving only one answer for an isosceles triangle with a 50° angle. The angle can be at the top (65°, 65°) or at the base (50°, 80°).'],
     gen: [
@@ -356,7 +356,7 @@ ${fig.geo({ p: { O: [0, 0], P: [4, 0], A: [1, 1.732], B: [1, -1.732] }, c: [['O'
 **Compass constructions** rely on the same idea. To find the midpoint of a segment, draw two equal circles from its ends, with a radius larger than half the segment. The points where they cross are equally far from both ends, and the line through them passes through the midpoint.`,
     rule: 'The radius to the point of contact is perpendicular to the tangent. Tangent segments from one point are equal. A perpendicular from the center cuts a chord in half.',
     ex: [{ q: 'Tangents $PA$ and $PB$ are drawn to a circle from point $P$, and angle $APB=60°$. Find angle $AOB$.', s: ['In quadrilateral $OAPB$, angles $A$ and $B$ are right angles.', 'The angles of a quadrilateral add up to 360° (it’s two triangles).', '$360-90-90-60=120$.'], a: '120°' }],
-    oops: ['Drawing the tangent at any old angle. It always makes a right angle with the radius, and that’s usually the key to the problem.'],
+    oops: ['Drawing the tangent at a random angle. It always makes a right angle with the radius, and that’s usually the key to the problem.'],
     gen: [
       r => { const a = r.i(10, 80); return { q: `$AB$ is a chord, $O$ is the center, and angle $AOB$ is ${2 * a}°. Find angle $OAB$.`, a: 90 - a, u: '°', h: 'Triangle $AOB$ is isosceles.', s: `$(180-${2 * a})\\div 2=${90 - a}$.`, v: (180 - 2 * a) / 2 }; },
       r => { const a = r.i(20, 140); return { q: `Tangents from point $P$ touch a circle at $A$ and $B$. Angle $APB=${a}°$. Find angle $AOB$.`, a: 180 - a, u: '°', h: 'Quadrilateral $OAPB$ has two right angles.', s: `$360-180-${a}=${180 - a}$.`, v: 360 - 90 - 90 - a, l: 2 }; },

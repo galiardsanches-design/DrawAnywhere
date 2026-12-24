@@ -122,7 +122,7 @@ ${fig.plot({ f: [], x: [0, 8], y: [0, 12], sq: false, dx: 1, dy: 2, xn: 'n', yn:
     tasks: [
       { q: 'Find the sum of all two-digit numbers.', a: 4905, h: 'From 10 to 99, so there are 90 of them.', s: '$\\frac{10+99}2\\cdot 90=4905$.', v: [...Array(90)].reduce((q, _, i) => q + i + 10, 0), l: 2 },
       { q: 'A student solved 5 problems on the first day and 2 more each day than the day before. How many will that be in 14 days?', a: 252, h: '$a_{14}=5+13\\cdot 2$', s: '$a_{14}=31$, $\\frac{5+31}2\\cdot 14=252$.', v: [...Array(14)].reduce((q, _, i) => q + 5 + 2 * i, 0) },
-      { q: 'What’s the number of the first negative term: 40, 37, 34, …?', a: 15, h: '$40-3(n-1)<0$', s: '$n-1>13.3$, $n=15$: $40-42=-2$.', v: (() => { let n = 1, x = 40; while (x >= 0) { x -= 3; n++; } return n; })(), l: 2 },
+      { q: 'In the sequence 40, 37, 34, …, which term is the first negative one? Enter its number $n$.', a: 15, h: '$40-3(n-1)<0$', s: '$n-1>13.3$, $n=15$: $40-42=-2$.', v: (() => { let n = 1, x = 40; while (x >= 0) { x -= 3; n++; } return n; })(), l: 2 },
       { q: 'A pile of 120 logs has 1 log on top, and each row below has 1 more. How many rows are there?', a: 15, h: '$\\frac{n(n+1)}2=120$', s: '$n^2+n-240=0$, $n=15$.', v: V.find(n => n * (n + 1) / 2 - 120, 1, 60)[0], l: 2 },
       { q: 'The numbers $x-1$, $2x$, $4x-3$ are three terms in a row of an arithmetic sequence. Find $x$.', a: 4, h: 'The middle one is half the sum of the outer two.', s: '$4x=5x-4$, $x=4$: 3, 8, 13.', v: one(x => 4 * x - (x - 1) - (4 * x - 3)), l: 3 }
     ] });
@@ -171,7 +171,7 @@ In the same way, $0.333\ldots=\frac{3}{10}+\frac3{100}+\ldots=\frac{0.3}{1-0.1}=
 $$C_n^k=\frac{n!}{k!(n-k)!}$$
 **The key question:** if you swap the ones you’ve chosen, do you get a **different** option? If yes, it’s arrangements. If no, it’s combinations.
 
-**The binomial theorem.** The coefficients in $(a+b)^n$ are combinations. To get $a^{n-k}b^k$, you have to choose which $k$ brackets to take $b$ from, and there are $C_n^k$ ways to do it. They’re also the numbers in Pascal’s triangle, where each number is the sum of the two above it:
+**The binomial theorem.** The coefficients in $(a+b)^n$ are combinations. To get $a^{n-k}b^k$, you have to choose which $k$ factors to take $b$ from, and there are $C_n^k$ ways to do it. They’re also the numbers in Pascal’s triangle, where each number is the sum of the two above it:
 ${fig.col('n=0          1\nn=1        1   1\nn=2      1   2   1\nn=3    1   3   3   1\nn=4  1   4   6   4   1')}
 $(a+b)^4=a^4+4a^3b+6a^2b^2+4ab^3+b^4$`,
     rule: R`$P_n=n!$, $A_n^k=\frac{n!}{(n-k)!}$, $C_n^k=\frac{n!}{k!(n-k)!}$, $C_n^k=C_n^{n-k}$`,
@@ -246,11 +246,11 @@ ${fig.circle({ a: [[0, '0'], [30, 'π/6'], [45, 'π/4'], [60, 'π/3'], [90, 'π/
     oops: ['Forgetting that sine is $y$. This helps: sine is height.', 'Leaving the calculator in degrees when the angle is in radians.'],
     gen: [
       r => { const [p, q] = r.p([[1, 6], [1, 4], [1, 3], [1, 2], [2, 3], [3, 4], [5, 6], [7, 6], [5, 4], [4, 3], [3, 2], [5, 3], [7, 4], [11, 6], [1, 5], [1, 9], [2, 5], [1, 12]]); return { q: R`Convert to degrees: $${fr(p, q).replace(/\\frac\{(\d+)\}/, (m, n) => `\\frac{${n === '1' ? '' : n}\\pi}`)}$`, a: 180 * p / q, u: '°', h: '$\\pi=180°$', s: `$180\\div ${q}\\cdot ${p}=${180 * p / q}$.`, v: p * PI / q * 180 / PI }; },
-      r => { const d = r.p([120, 135, 150, 210, 225, 240, 300, 315, 330, -30, -45, -60, 390, 405, 420]), w = r.i(0, 1); const f = w ? Math.cos : Math.sin, a = f(d * PI / 180); const base = Math.round(Math.asin(Math.abs(Math.sin(d * PI / 180))) * 180 / PI); return { q: `$\\${w ? 'cos' : 'sin'}(${d}°)$`.replace(/\((\d+°)\)/, ' $1'), a, h: `The point is symmetric to the one at ${base}°. ${w ? 'Is it on the right or on the left?' : 'Is it at the top or at the bottom?'}`, s: `The size is the same as $\\${w ? 'cos' : 'sin'} ${base}°$, and the sign is ${a < 0 ? 'minus' : 'plus'}: $${nice(a)}$.`, v: w ? Math.sin((90 - d) * PI / 180) : Math.cos((90 - d) * PI / 180), l: 2 }; }
+      r => { const d = r.p([120, 135, 150, 210, 225, 240, 300, 315, 330, -30, -45, -60, 390, 405, 420]), w = r.i(0, 1); const f = w ? Math.cos : Math.sin, a = f(d * PI / 180); const base = Math.round(Math.asin(Math.abs(Math.sin(d * PI / 180))) * 180 / PI); return { q: `$\\${w ? 'cos' : 'sin'}(${d}°)$`.replace(/\((\d+°)\)/, ' $1'), a, h: `Compare the point with the one at ${base}°. ${w ? 'Is it on the right or on the left?' : 'Is it at the top or at the bottom?'}`, s: `The size is the same as $\\${w ? 'cos' : 'sin'} ${base}°$, and the sign is ${a < 0 ? 'minus' : 'plus'}: $${nice(a)}$.`, v: w ? Math.sin((90 - d) * PI / 180) : Math.cos((90 - d) * PI / 180), l: 2 }; }
     ],
     tasks: [
       { q: '$\\sin 270°+\\cos 180°$', a: -2, h: 'They’re the lowest point and the leftmost point.', s: '$-1-1=-2$.', v: Math.sin(1.5 * PI) + Math.cos(PI) },
-      { q: 'What’s the sign of $\\sin 2\\cdot\\cos 2$ (the angle is in radians)?', opts: ['minus', 'plus', 'zero'], h: '2 radians is about 115°.', s: 'The second quadrant: sine is plus, cosine is minus.', v: Math.sin(2) * Math.cos(2) < 0, l: 2 },
+      { q: 'What’s the sign of $\\sin 2\\cdot\\cos 2$ (the angle is in radians)?', opts: ['negative', 'positive', 'zero'], h: '2 radians is about 115°.', s: 'It’s the second quadrant: sine is positive, cosine is negative.', v: Math.sin(2) * Math.cos(2) < 0, l: 2 },
       { q: 'Can $\\sin\\alpha=\\frac{\\sqrt5}2$?', opts: ['no', 'yes, in the second quadrant', 'yes, if the angle is over 360°'], h: '$\\sqrt5\\approx 2.24$', s: '$\\frac{2.24}2>1$, but the point never leaves the circle.', v: Math.sqrt(5) / 2 > 1 },
       { q: 'A wheel with a radius of 30 cm turned 4 radians. How many centimeters did it roll?', a: 120, u: 'cm', h: 'One radian is an arc as long as one radius.', s: '$30\\cdot 4=120$.', v: 30 * 4 },
       { q: 'Find $\\cos\\alpha$ if $\\sin\\alpha=\\frac35$ and $90°<\\alpha<180°$.', a: -.8, h: 'The identity gives you the size, and the quadrant gives you the sign.', s: '$\\sqrt{1-\\frac9{25}}=\\frac45$, and on the left it’s negative.', v: Math.cos(PI - Math.asin(.6)), l: 2 }
@@ -273,7 +273,7 @@ $$\cos2\alpha=2\cos^2\alpha-1=1-2\sin^2\alpha$$
 **Divide the first one by $\cos^2\alpha$:** $1+\tan^2\alpha=\frac1{\cos^2\alpha}$.
 
 **Reduction formulas without a table.** Say you need to simplify $\cos(\frac\pi2+\alpha)$.
-- If the brackets contain $\frac\pi2$ or $\frac{3\pi}2$, the name changes (sine to cosine and back). If they contain $\pi$ or $2\pi$, it doesn’t.
+- If the parentheses contain $\frac\pi2$ or $\frac{3\pi}2$, the name changes (sine to cosine and back). If they contain $\pi$ or $2\pi$, it doesn’t.
 - The sign: imagine that $\alpha$ is small and look at the sign of the **original** function. $\frac\pi2+\alpha$ is a little to the left of the top, and cosine is negative there.
 
 The answer is $-\sin\alpha$.
@@ -345,7 +345,7 @@ $\frac{BM}{BA}=\frac{BN}{BC}=\frac{MN}{AC}$. Careful: compare $BM$ with the whol
 
 **An angle bisector** divides the opposite side in the same ratio as the other two sides: $\frac{x}{y}=\frac{a}{b}$.`,
     rule: R`Sides $\times k$, area $\times k^2$, volume $\times k^3$. The height to the hypotenuse: $h^2=xy$. A leg: $a^2=x\cdot c$, where $x$ is the piece of the hypotenuse next to it. Bisector: $\frac xy=\frac ab$.`,
-    ex: [{ q: 'A trapezoid has bases of 6 and 10, and its diagonals meet at $O$. How many times larger is the area of the triangle on the longer base than the one on the shorter base?', s: ['The triangles on the bases are similar, because they have two pairs of equal (alternate) angles.', '$k=\\frac{10}6=\\frac53$.', 'The areas: $k^2=\\frac{25}9$.'], a: '$\\frac{25}9$ times' }],
+    ex: [{ q: 'A trapezoid has bases of 6 and 10, and its diagonals meet at $O$. The triangle on the longer base has how many times the area of the triangle on the shorter base?', s: ['The triangles on the bases are similar, because they have two pairs of equal (alternate) angles.', '$k=\\frac{10}6=\\frac53$.', 'The areas: $k^2=\\frac{25}9$.'], a: '$\\frac{25}9$ times' }],
     oops: ['Using the ratio of the pieces, $\\frac{BM}{MA}$, instead of $\\frac{BM}{BA}$.', 'Making the area $k$ times larger instead of $k^2$ times.'],
     gen: [
       r => { const k = r.i(2, 5), a = r.i(3, 9), b = r.i(3, 9), c = r.i(Math.abs(a - b) + 1, a + b - 1); return { q: `The sides of a triangle are ${a}, ${b}, ${c}. In a similar triangle, the side of ${a} corresponds to a side of ${a * k}. Find the perimeter of that triangle.`, a: k * (a + b + c), h: 'Find the scale factor.', s: `$k=${k}$, so the perimeter is $${a + b + c}\\cdot ${k}=${k * (a + b + c)}$.`, v: a * k + b * k + c * k }; },
