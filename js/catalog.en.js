@@ -1,5 +1,5 @@
 // Сделано командой node tools/catalog.js, руками не править
-if (window.LANG === 'en') { window.EN_PACKS = [0,1,2,3,4,5,6,7,8,11,18,25,28,29,30,31,61]; window.CAT_EN = {
+if (window.LANG === 'en') { window.EN_PACKS = [0,1,2,3,4,5,6,7,8,11,13,15,17,18,20,21,22,23,24,25,28,29,30,31,36,54,61]; window.CAT_EN = {
 "razryady":["Arithmetic","Numbers and place value","See why the same digit means different things in different places."],
 "plusminus":["Arithmetic","Addition and subtraction","Add and subtract in your head and on paper, and understand carrying."],
 "umndel":["Arithmetic","Multiplication and division","See multiplication as area and division as its reverse."],
