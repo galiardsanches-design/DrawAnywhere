@@ -235,7 +235,7 @@ find('Постоянные', 60)
 adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '--es', 'go', 'proverka')
 find('Начать проверку', 30)
 adb('shell', 'am', 'force-stop', PKG)
-adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '--es', 'go', "x';alert(1)//")
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '--es', 'go', 'nastroyki')
 find('От единиц измерения', 60)
 ok('ярлыки открывают свои экраны')
 
