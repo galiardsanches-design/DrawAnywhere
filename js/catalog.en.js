@@ -1,5 +1,5 @@
 // Сделано командой node tools/catalog.js, руками не править
-if (window.LANG === 'en') { window.EN_PACKS = [0,1,11,18,25,28,29,30,31]; window.CAT_EN = {
+if (window.LANG === 'en') { window.EN_PACKS = [0,1,2,3,4,5,6,7,8,11,18,25,28,29,30,31,61]; window.CAT_EN = {
 "razryady":["Arithmetic","Numbers and place value","See why the same digit means different things in different places."],
 "plusminus":["Arithmetic","Addition and subtraction","Add and subtract in your head and on paper, and understand carrying."],
 "umndel":["Arithmetic","Multiplication and division","See multiplication as area and division as its reverse."],
@@ -127,10 +127,10 @@ if (window.LANG === 'en') { window.EN_PACKS = [0,1,11,18,25,28,29,30,31]; window
 "fperedacha":["Heat","How heat moves","Tell the three paths of heat apart, and see how to warm a house and avoid getting burned."],
 "fteplo":["Heat","Amount of heat","Work out how much heat it takes to warm water, metal or a house."],
 "fbalans":["Heat","Heat balance","Find the temperature of a mixture and see that heat doesn’t disappear."],
-"ftopl":["Heat","Burning fuel","Calculate the heat from wood, gas and petrol, and see where half of it goes."],
+"ftopl":["Heat","Burning fuel","Calculate the heat from wood, gas and gasoline, and see where half of it goes."],
 "fplavl":["Heat","Melting","See why ice melts while the temperature stays put, and calculate the heat needed for melting."],
 "fpar":["Heat","Boiling and evaporation","See why sweat cools you down and why potatoes take longer to cook in the mountains."],
-"fdvig":["Heat","Heat engines","See how petrol turns into motion and why two thirds of the heat is wasted."],
+"fdvig":["Heat","Heat engines","See how gasoline turns into motion and why two thirds of the heat is wasted."],
 "fzar":["Electricity","Electric charge","Find out where charge comes from, why hair sticks to a hat, and what an electron is."],
 "ftok":["Electricity","Current and voltage","See what flows through a wire and how an amp differs from a volt."],
 "fom":["Electricity","Ohm’s law","Find the third quantity from the other two, and stop fearing the word “resistance”."],
