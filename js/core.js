@@ -34,11 +34,15 @@
   ];
   const SUB = st => STAGES.find(s => s.id === st).sub || 'm';                  // предмет: m математика, f физика
   // T(...) добавляет тему. Поля описаны в README.
+  // В приложении темы сначала есть только в каталоге (lite: название и цель), а целиком приходят из файла
   function T(o) {
-    if (BY[o.id]) throw Error('Повтор темы ' + o.id);
+    const c = BY[o.id]; if (c && !c.lite) throw Error('Повтор темы ' + o.id);
     o.gen = o.gen || []; o.tasks = o.tasks || []; o.need = o.need || []; o.tog = o.tog || [];
+    if (c) { delete c.lite; Object.assign(c, o); return; }
     o.sub = SUB(o.st); o.n = TOPICS.length; TOPICS.push(o); BY[o.id] = o;
   }
+  // Каталог: [файлы], [[id, раздел, короткий раздел, название, цель, на что опирается, номер группы файлов], …]
+  function CATALOG(packs, list) { G.PACKS = packs; list.forEach(([id, st, s, t, goal, need, k]) => { const o = { id, st, s, t, goal, need, k, lite: 1, sub: SUB(st), n: TOPICS.length }; TOPICS.push(o); BY[id] = o; }); }
 
   // X(id, {...}) дополняет готовую тему: разборы ex, «вместе» tog, сравнение cmp, жизнь life, «объясни другому» teach
   function X(id, o) { const t = BY[id]; if (!t) throw Error('Нет темы ' + id); if (o.ex) t.ex.push(...o.ex); if (o.tog) t.tog.push(...o.tog); ['cmp', 'life', 'teach'].forEach(k => { if (o[k]) t[k] = o[k]; }); }
@@ -410,6 +414,6 @@
     return out.map(x => [lv(x) + r.f() * .6, x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   }
 
-  Object.assign(G, { R, T, X, MORE, TOPICS, BY, STAGES, SUBS, V });
+  Object.assign(G, { R, T, X, CATALOG, MORE, TOPICS, BY, STAGES, SUBS, V });
   G.M = { rng, gcd, lcm, rd, num, fr, rawfr, poly, sg, pr, plural, parse, ev, vars, check, kind, show, tex, nice, interval, inInt, sameExpr, make, session, close, calc, lexph, sci, eq, typed };
 })(typeof window !== 'undefined' ? window : globalThis);

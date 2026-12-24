@@ -20,7 +20,8 @@ function text(t, w, s) {
   }
   if (/\\(frac|cdot|sqrt)/.test(s.replace(re, ''))) err(t, w, 'TeX вне $: ' + s.replace(re, '').slice(0, 100));
 }
-function problem(t, w, p, rnd) {
+function problem(t, w, p, rnd) { const was = PH; PH = t.sub === 'f' || p.ph ? 1 : 0; try { return problem1(t, w, p, rnd); } finally { PH = was; } }
+function problem1(t, w, p, rnd) {
   const k = M.kind(p); if (k === '?') return err(t, w, 'нет ответа');
   for (const f of ['q', 's', 'at']) text(t, w + '.' + f, p[f]); [].concat(p.h || []).forEach(h => text(t, w + '.h', h));
   if (!p.q || !p.s || !p.h) err(t, w, 'нет условия, подсказки или решения');
@@ -46,9 +47,9 @@ for (const t of list) {
     if (t.ex.length < 5) err(t, 'разборы', 'меньше пяти'); if (!t.tog.length) err(t, 'вместе', 'нет задачи «решаем вместе»'); if (t.gen.length < 3) err(t, 'генераторы', 'меньше трёх'); if (t.tasks.length < 6) err(t, 'задачи', 'меньше шести'); if ((t.oops || []).length < 2) err(t, 'ошибки', 'меньше двух');
     t.ex.forEach((e, i) => { (e.d || []).forEach(x => text(t, 'ex' + i + '.d', x)); if (e.v === undefined) err(t, 'ex' + i, 'нет проверки v'); if (e.s.length < 2) err(t, 'ex' + i, 'мало шагов'); });
   }
-  if ('azr'.includes(t.sub)) {
-    if (t.ex.length < 3) err(t, 'разборы', 'меньше трёх'); if (t.tasks.length < 8 || t.tasks.length > 10) err(t, 'вопросы', 'нужно 8–10, есть ' + t.tasks.length); if (!t.tog.length) err(t, 'вместе', 'нет'); if ((t.oops || []).length < 2) err(t, 'ошибки', 'меньше двух'); if (!/@@/.test(t.say)) err(t, 'рисунок', 'нет в say');
-    if (!t.teach) err(t, 'жизнь', 'нет teach'); if (t.src && !t.src.every(x => x.length === 2 && /^https:\/\/[^\s?#]+$/.test(x[1]))) err(t, 'src', 'адрес без параметров'); if (!t.src && t.sub !== 'r') err(t, 'src', 'нет источников');
+  if (!'fm'.includes(t.sub)) {
+    if (t.ex.length < 3) err(t, 'разборы', 'меньше трёх'); if (t.tasks.length < 8 || t.tasks.length > 10) err(t, 'вопросы', 'нужно 8–10, есть ' + t.tasks.length); if (!t.tog.length) err(t, 'вместе', 'нет'); if ((t.oops || []).length < 2) err(t, 'ошибки', 'меньше двух'); if (!/@@/.test(t.say)) err(t, 'рисунок', 'нет в say'); if (STAGES.find(q => q.id === t.st).enc && !t.id.startsWith(t.st)) err(t, 'id', 'должен начинаться с ' + t.st);
+    if (!t.teach) err(t, 'жизнь', 'нет teach'); if (t.src && !t.src.every(x => x.length === 2 && /^https:\/\/[^\s?#]+$/.test(x[1]))) err(t, 'src', 'адрес без параметров'); if (!t.src && t.sub !== 'r' && t.sub !== 'p') err(t, 'src', 'нет источников');
     const lens = t.tasks.map(p => { const n = (p.opts || []).map(o => o.length); return n[0] > 1.35 * Math.max(...n.slice(1)); }).filter(Boolean).length; if (lens > 3) err(t, 'вопросы', 'верный ответ слишком часто самый длинный: ' + lens);
   }
   if (PH || t.teach) { if (!t.cmp || !t.life || t.life.length < 3 || !t.teach || !t.teach.say || !t.teach.do || !Array.isArray(t.teach.ask) || t.teach.ask.length !== 2) err(t, 'жизнь', 'нужны cmp, life (3+), teach {say, ask:[вопрос, ответ], do}'); else { text(t, 'cmp', t.cmp); t.life.forEach((x, i) => text(t, 'life' + i, x)); [t.teach.say, ...t.teach.ask, t.teach.do].forEach((x, i) => text(t, 'teach' + i, x)); } }

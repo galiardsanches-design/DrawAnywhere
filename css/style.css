@@ -135,10 +135,31 @@ body[data-v=zadachi] #nav,body[data-v=tema] #nav{display:none}
 :root[data-theme=dark] [data-s=z]{--hero:#22263a;--blue:#aab4e0;--btn:#434c78;--soft:#181b29;--fill:#343b5c;--grid:#222638;--line:#2c3149}
 :root[data-theme=dark] [data-s=r]{--hero:#66163f;--blue:#f291c0;--btn:#98306a;--soft:#2a1420;--fill:#5a2241;--grid:#361b2a;--line:#452336}
 [data-s=m]{--hero:#1d3fd0}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) [data-s=m]{--hero:#182d94}}
+[data-s=k]{--hero:#51319b;--blue:#51319b;--btn:#51319b;--soft:#f0ecf9;--fill:#cec1eb;--grid:#e3ddf4;--line:#d9d1eb}
+[data-s=c]{--hero:#0c6452;--blue:#0c6452;--btn:#0c6452;--soft:#ebfaf7;--fill:#beefe5;--grid:#ddf4ef;--line:#d1ebe6}
+[data-s=b]{--hero:#1d6527;--blue:#1d6527;--btn:#1d6527;--soft:#ebf9ed;--fill:#c0edc6;--grid:#ddf4e0;--line:#d1ebd4}
+[data-s=g]{--hero:#7a4e1d;--blue:#7a4e1d;--btn:#7a4e1d;--soft:#faf3eb;--fill:#efd8be;--grid:#f4e9dd;--line:#ebdfd1}
+[data-s=t]{--hero:#415b79;--blue:#415b79;--btn:#415b79;--soft:#eef2f6;--fill:#cad5e2;--grid:#e1e8ef;--line:#d4dde8}
+[data-s=p]{--hero:#3f4c8d;--blue:#3f4c8d;--btn:#3f4c8d;--soft:#edeff7;--fill:#c7cce6;--grid:#dfe2f1;--line:#d1d5ea}
+[data-s=n]{--hero:#a91e51;--blue:#a91e51;--btn:#a91e51;--soft:#faebf0;--fill:#efbed0;--grid:#f4dde5;--line:#ebd1da}
+[data-s=w]{--hero:#466117;--blue:#466117;--btn:#466117;--soft:#f4faeb;--fill:#ddefbe;--grid:#ebf4dd;--line:#e1ebd1}
+[data-s=o]{--hero:#842ba1;--blue:#842ba1;--btn:#842ba1;--soft:#f6ebfa;--fill:#e2bfee;--grid:#eeddf4;--line:#e4d1eb}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) [data-s=k]{--hero:#452a84;--blue:#b59cef;--btn:#5533a3;--soft:#170f29;--fill:#362460;--grid:#201736;--line:#2e2348}:root:not([data-theme=light]) [data-s=c]{--hero:#0a5546;--blue:#71f4da;--btn:#0f7d67;--soft:#0f2924;--fill:#246054;--grid:#17362f;--line:#234841}:root:not([data-theme=light]) [data-s=b]{--hero:#195621;--blue:#79ec88;--btn:#257e31;--soft:#0f2913;--fill:#24602c;--grid:#17361b;--line:#234828}:root:not([data-theme=light]) [data-s=g]{--hero:#684318;--blue:#f1b774;--btn:#996224;--soft:#291d0f;--fill:#604424;--grid:#362717;--line:#483723}:root:not([data-theme=light]) [data-s=t]{--hero:#374e67;--blue:#8cb0d9;--btn:#4b698b;--soft:#141b24;--fill:#2e4156;--grid:#1b2532;--line:#253446}:root:not([data-theme=light]) [data-s=p]{--hero:#364178;--blue:#9aa7e4;--btn:#425094;--soft:#111527;--fill:#29325b;--grid:#181d35;--line:#232948}:root:not([data-theme=light]) [data-s=n]{--hero:#901945;--blue:#f587af;--btn:#b62057;--soft:#290f19;--fill:#60243a;--grid:#361722;--line:#482331}:root:not([data-theme=light]) [data-s=w]{--hero:#3b5313;--blue:#c3f174;--btn:#56781c;--soft:#1f290f;--fill:#4a6024;--grid:#2a3617;--line:#3b4823}:root:not([data-theme=light]) [data-s=o]{--hero:#702489;--blue:#d78bf1;--btn:#8a2da9;--soft:#220f29;--fill:#512460;--grid:#2e1736;--line:#3f2348}}
+:root[data-theme=dark] [data-s=k]{--hero:#452a84;--blue:#b59cef;--btn:#5533a3;--soft:#170f29;--fill:#362460;--grid:#201736;--line:#2e2348}
+:root[data-theme=dark] [data-s=c]{--hero:#0a5546;--blue:#71f4da;--btn:#0f7d67;--soft:#0f2924;--fill:#246054;--grid:#17362f;--line:#234841}
+:root[data-theme=dark] [data-s=b]{--hero:#195621;--blue:#79ec88;--btn:#257e31;--soft:#0f2913;--fill:#24602c;--grid:#17361b;--line:#234828}
+:root[data-theme=dark] [data-s=g]{--hero:#684318;--blue:#f1b774;--btn:#996224;--soft:#291d0f;--fill:#604424;--grid:#362717;--line:#483723}
+:root[data-theme=dark] [data-s=t]{--hero:#374e67;--blue:#8cb0d9;--btn:#4b698b;--soft:#141b24;--fill:#2e4156;--grid:#1b2532;--line:#253446}
+:root[data-theme=dark] [data-s=p]{--hero:#364178;--blue:#9aa7e4;--btn:#425094;--soft:#111527;--fill:#29325b;--grid:#181d35;--line:#232948}
+:root[data-theme=dark] [data-s=n]{--hero:#901945;--blue:#f587af;--btn:#b62057;--soft:#290f19;--fill:#60243a;--grid:#361722;--line:#482331}
+:root[data-theme=dark] [data-s=w]{--hero:#3b5313;--blue:#c3f174;--btn:#56781c;--soft:#1f290f;--fill:#4a6024;--grid:#2a3617;--line:#3b4823}
+:root[data-theme=dark] [data-s=o]{--hero:#702489;--blue:#d78bf1;--btn:#8a2da9;--soft:#220f29;--fill:#512460;--grid:#2e1736;--line:#3f2348}
 
 /* Главная: направления полосами */
 .hero.top{--hero:#10183a}
 .subs{padding:0}
+.subs h2{margin-top:30px;margin-bottom:12px}
+.find{margin-top:22px}.find ol{list-style:none;padding:0;margin:8px 0 0}.find li{margin:0;border-bottom:1px solid var(--line)}.find li a{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 0;color:var(--ink);text-decoration:none}.find li span:not(.vh){flex:1}.find li small{color:var(--mut);font-size:13px;text-align:right}
 .sub{display:block;background:var(--hero);color:#fff;text-decoration:none;padding:20px 0;border-top:2px solid var(--bg)}
 .sub .in{display:flex;gap:18px;align-items:center}
 .sub svg{flex:0 0 78px;width:78px}.sub svg,.pic{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}

@@ -15,21 +15,45 @@
     return go1 || TT.find(t => t.n >= st && !good(t.id)) || TT.find(t => !good(t.id));
   }
 
+  /* ---------- Догрузка тем: файл приходит, когда тему открыли ---------- */
+  const GOT = {}, inject = f => GOT[f] = GOT[f] || new Promise((ok, no) => { const e = document.createElement('script'); e.src = f; e.async = false; e.onload = ok; e.onerror = () => { delete GOT[f]; e.remove(); no(Error(f)); }; document.head.append(e); });
+  const load = ts => { const k = [...new Set(ts.filter(t => t && t.lite).map(t => t.k))]; return k.length ? Promise.all(k.flatMap(i => PACKS[i]).map(inject)) : null; };
+
   /* ---------- Главная: направления ---------- */
   const PIC = { // маленький рисунок на полосе направления
     f: '<ellipse cx="48" cy="40" rx="38" ry="14"/><ellipse cx="48" cy="40" rx="38" ry="14" transform="rotate(60 48 40)"/><ellipse cx="48" cy="40" rx="38" ry="14" transform="rotate(120 48 40)"/><circle cx="48" cy="40" r="6" class="d"/><circle cx="86" cy="40" r="4.5" class="r"/>',
     m: '<path d="M6 70H92M14 78V4"/><path d="M20 12C28 74 56 74 64 12" stroke-width="4"/><circle cx="42" cy="58" r="5.5" class="r"/>',
     a: '<path d="M48 14L18 44M48 14L78 44M18 44L34 70M18 44L62 70M78 44L62 70"/><circle cx="48" cy="14" r="8" class="d"/><circle cx="18" cy="44" r="7" class="d"/><circle cx="78" cy="44" r="7" class="d"/><circle cx="34" cy="70" r="6" class="d"/><circle cx="62" cy="70" r="6" class="r"/>',
     z: '<path d="M48 4L82 16V40C82 58 66 70 48 77C30 70 14 58 14 40V16Z" stroke-width="4"/><circle cx="48" cy="35" r="8" class="r"/><path d="M48 42V56" stroke-width="6"/>',
+    k: '<circle cx="48" cy="42" r="21" stroke-width="4"/><path d="M29 51C14 60 6 68 10 72C16 78 48 62 68 44C86 28 92 16 86 11C82 8 74 12 64 18" stroke-width="3.4"/><circle cx="20" cy="16" r="4.5" class="r"/>',
+    c: '<path d="M38 6H58M42 6V30L20 68C17 74 20 78 26 78H70C76 78 79 74 76 68L54 30V6" stroke-width="4"/><path d="M30 54H66"/><circle cx="42" cy="66" r="5" class="r"/><circle cx="57" cy="64" r="3.5" class="d"/>',
+    b: '<path d="M30 4C30 26 66 30 66 42C66 56 30 58 30 80M66 4C66 26 30 30 30 42C30 56 66 58 66 80" stroke-width="4"/><path d="M34 12H62M38 21H58M38 63H58M34 72H62"/><circle cx="48" cy="42" r="5" class="r"/>',
+    g: '<path d="M4 74L36 18L54 48L64 34L92 74Z" stroke-width="4"/><path d="M27 34L34 40L40 34L46 38"/><circle cx="76" cy="16" r="7" class="r"/>',
+    t: '<path d="M73.3 34.8L82.6 35.8L82.6 46.2L73.3 47.2L70.2 54.5L76.2 61.8L68.8 69.2L61.5 63.2L54.2 66.3L53.2 75.6L42.8 75.6L41.8 66.3L34.5 63.2L27.2 69.2L19.8 61.8L25.8 54.5L22.7 47.2L13.4 46.2L13.4 35.8L22.7 34.8L25.8 27.5L19.8 20.2L27.2 12.8L34.5 18.8L41.8 15.7L42.8 6.4L53.2 6.4L54.2 15.7L61.5 18.8L68.8 12.8L76.2 20.2L70.2 27.5Z" stroke-width="4"/><circle cx="48" cy="41" r="10" class="r"/>',
+    p: '<path d="M30 16L8 41L30 66M66 16L88 41L66 66" stroke-width="5"/><path d="M55 12L41 70" stroke-width="4"/><circle cx="48" cy="41" r="6" class="r"/>',
+    n: '<path d="M34 78V64C20 58 14 48 14 36C14 18 28 5 46 5C64 5 76 17 77 34L86 48L77 52V60C77 64 74 66 70 66H62V78" stroke-width="4"/><path d="M34 34C34 24 44 20 50 25C58 22 63 31 58 37C58 45 48 47 45 41C39 43 33 40 34 34Z"/><circle cx="47" cy="33" r="4" class="r"/>',
+    w: '<circle cx="40" cy="34" r="26" stroke-width="4"/><path d="M59 53L84 77" stroke-width="7"/><path d="M28 34L37 43L53 25" stroke-width="4.5"/>',
+    o: '<path d="M4 42C20 18 36 12 48 12C60 12 76 18 92 42C76 66 60 72 48 72C36 72 20 66 4 42Z" stroke-width="4"/><circle cx="48" cy="42" r="16"/><circle cx="48" cy="42" r="6" class="r"/><path d="M48 2V-1M20 10L17 6M76 10L79 6"/>',
     r: '<path d="M8 8H60V38H30L18 50V38H8Z" stroke-width="4"/><path d="M68 28H90V62H80V74L66 62H40V50" stroke-width="4"/><circle cx="24" cy="23" r="3.5" class="r"/><circle cx="34" cy="23" r="3.5" class="r"/><circle cx="44" cy="23" r="3.5" class="r"/>'
   };
   const cnt = a => a.filter(t => good(t.id)).length, tm = n => pl(n, 'тема', 'темы', 'тем');
+  const band = q => { const a = inSub(q.id), k = cnt(a); return `<a class="sub" data-s="${q.id}" href="#${q.h}"><span class="in"><svg viewBox="0 0 96 82" aria-hidden="true">${PIC[q.id]}</svg><span class="sx"><b>${q.t}</b><small>${q.d}</small><span class="pb"><i style="width:${(k / a.length * 100).toFixed(1)}%"></i></span><small>${k ? `${k} из ${a.length} ${pl(a.length, 'темы', 'тем', 'тем')} освоено` : `${a.length} ${tm(a.length)}`}</small></span></span></a>`; };
+  // Поиск по названию, цели, разделу и области; сначала совпадения в названии
+  const low = s => s.toLowerCase().replace(/ё/g, 'е');
+  function hits(z) {
+    const w = low(z).split(/\s+/).filter(Boolean); if (!w.length || low(z).trim().length < 2) return null; const r = [];
+    TOPICS.forEach(t => { const a = low(t.t), b = low(t.s + ' ' + stage(t.st).t + ' ' + t.goal + ' ' + subj(t.sub).t); let p = 0; for (const x of w) { const i = a.indexOf(x); if (i >= 0) p += i === 0 || /[^a-zа-я0-9]/.test(a[i - 1]) ? 4 : 2; else if (b.includes(x)) p += 1; else return; } r.push([p, t]); });
+    return r.sort((a, b) => b[0] - a[0] || a[1].n - b[1].n).map(x => x[1]);
+  }
   function home() {
     const last = P.sub && subj(P.sub) && inSub(P.sub).length ? P.sub : null, n = last && next(last), cur = P.s.cur && BY[P.s.cur.id] && P.s.cur.k === 'z' ? P.s.cur : null;
     app.innerHTML = `<header class="hero top"><div class="in"><h1>Физика-математика</h1>${n ? `<p class="nx">${esc(subj(last).t)}, ${P.status(n.id) === 'go' ? 'продолжаем' : 'дальше'}: <strong>${esc(n.t)}</strong></p><div class="row"><a class="btn inv" href="#${cur ? 'zadachi-' + cur.id : 'tema-' + n.id}">${cur ? `К задачам: ${cur.i + 1} из ${cur.q.length}` : P.status(n.id) === 'go' ? 'Продолжить урок' : 'Начать урок'}</a></div>` : '<p>Простыми словами, с примерами из жизни и разбором каждого шага. Выбери, с чего начать.</p>'}</div></header>
-      <main class="subs">${LIVE.map(q => { const a = inSub(q.id), k = cnt(a); return `<a class="sub" data-s="${q.id}" href="#${q.h}"><span class="in"><svg viewBox="0 0 96 82" aria-hidden="true">${PIC[q.id]}</svg><span class="sx"><b>${q.t}</b><small>${q.d}</small><span class="pb"><i style="width:${(k / a.length * 100).toFixed(1)}%"></i></span><small>${k ? `${k} из ${a.length} ${pl(a.length, 'темы', 'тем', 'тем')} освоено` : `${a.length} ${tm(a.length)}`}</small></span></span></a>`; }).join('')}</main>
+      <div class="in find"><label class="vh" for="all">Поиск по всему учебнику</label><input id="all" type="search" autocomplete="off" placeholder="Поиск: гамма, DDoS, память, Марс"><div id="hits"></div></div>
+      <main class="subs">${GROUPS.map(([g, ids]) => { const L = LIVE.filter(q => ids.includes(q.id)); return L.length ? `<h2 class="in">${g}</h2>${L.map(band).join('')}` : ''; }).join('')}</main>
       <div class="in"><details class="set"><summary>Перенести или сбросить прогресс</summary><p>${APK ? 'Прогресс хранится на этом телефоне, внутри приложения. При обновлении он остаётся, а если удалить приложение, пропадёт.' : `Прогресс хранится в этом браузере${window.claude ? ' и в твоём личном хранилище страницы' : ''}.`} Чтобы перенести его в другое место, скопируй код и вставь там.</p>
         <div class="row"><button class="btn soft" id="exp">Скопировать код</button></div><label for="code">Код прогресса</label><textarea id="code" rows="3" spellcheck="false"></textarea><div class="row"><button class="btn soft" id="imp">Загрузить из кода</button><button class="btn soft" id="rst">Сбросить всё</button></div><p id="msg" role="status"></p></details></div>`;
+    const all = $('#all'), draw = () => { const a = hits(all.value); $('#hits').innerHTML = !a ? '' : a.length ? `<ol>${a.slice(0, 30).map(t => `<li><a href="#tema-${t.id}">${mark(t.id)}<span>${esc(t.t)}</span><small>${subj(t.sub).t}</small></a></li>`).join('')}</ol>${a.length > 30 ? `<p>И ещё ${a.length - 30}. Добавь слово, чтобы сузить.</p>` : ''}` : '<p>Такой темы пока нет. Попробуй другое слово.</p>'; try { history.replaceState({ z: all.value }, ''); } catch (e) { } };
+    all.oninput = draw; if (history.state && history.state.z) { all.value = history.state.z; draw(); }
     const msg = $('#msg');
     $('#exp').onclick = () => { $('#code').value = P.out(); const q = navigator.clipboard && navigator.clipboard.writeText($('#code').value); (q || Promise.reject()).then(() => { msg.textContent = 'Код скопирован.'; }).catch(() => { $('#code').select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { } msg.textContent = ok ? 'Код скопирован.' : 'Код в поле выше, скопируй его вручную.'; }); };
     $('#imp').onclick = () => { try { P.in($('#code').value); home(); $('.set').open = true; $('#msg').textContent = 'Прогресс загружен: ' + TOPICS.filter(t => good(t.id)).length + ' из ' + TOPICS.length + ' тем освоено.'; $('#msg').scrollIntoView({ block: 'center' }); } catch (e) { msg.textContent = 'Код не подошёл. Проверь, что он скопирован целиком.'; } };
@@ -185,8 +209,8 @@
   const tabs = (at, hs) => LIVE.length > 1 ? `<div class="tabs scroll">${LIVE.filter(q => !hs || hs[q.id]).map(q => `<a href="#${at}-${q.h}" data-s="${q.id}"${q.id === P.sub ? ' aria-current="page"' : ''}>${q.t}</a>`).join('')}</div>` : '';
   function rules(q) {
     P.sub = q.id; const TT = inSub(q.id);
-    app.innerHTML = `<main class="in"><h1>Справочник</h1>${tabs('formuly')}<label class="vh" for="find">Поиск</label><input id="find" type="search" placeholder="${{ f: 'Найти: плотность, ток, линза', m: 'Найти: логарифм, модуль, площадь', a: 'Найти: MCP, агент, Python', z: 'Найти: фишинг, SQL, пароль', r: 'Найти: вопрос, пауза, подколка' }[q.id]}">${q.id === 'f' ? `<div id="tb">${TABLES.map(x => `<details class="tbl"><summary>${x.t}</summary>${fig.draw.table({ h: x.h, r: x.r })}</details>`).join('')}</div>` : ''}<div id="fl"></div></main>`;
-    const low = s => s.toLowerCase().replace(/ё/g, 'е'), draw = () => { const z = low($('#find').value.trim()); const a = TT.filter(t => !z || low(t.t + ' ' + t.goal + ' ' + t.s + ' ' + t.rule).includes(z)); if ($('#tb')) $('#tb').hidden = !!z; $('#fl').innerHTML = a.length ? STAGES.map(s => { const b = a.filter(t => t.st === s.id); return b.length ? `<h2>${NUMG(s.g) ? s.g + ': ' : ''}${s.t}</h2>${b.map(t => `<div class="fr"><h3><a href="#tema-${t.id}">${esc(t.t)}</a></h3>${B(t.rule)}</div>`).join('')}` : ''; }).join('') : '<p>Ничего не нашлось. Попробуй одно слово.</p>'; };
+    app.innerHTML = `<main class="in"><h1>Справочник</h1>${tabs('formuly')}<label class="vh" for="find">Поиск</label><input id="find" type="search" placeholder="${{ f: 'Найти: плотность, ток, линза', m: 'Найти: логарифм, модуль, площадь', a: 'Найти: MCP, агент, Python', z: 'Найти: фишинг, SQL, пароль', r: 'Найти: вопрос, пауза, подколка' }[q.id] || 'Найти слово'}">${q.id === 'f' ? `<div id="tb">${TABLES.map(x => `<details class="tbl"><summary>${x.t}</summary>${fig.draw.table({ h: x.h, r: x.r })}</details>`).join('')}</div>` : ''}<div id="fl"></div></main>`;
+    const draw = () => { const z = low($('#find').value.trim()); const a = TT.filter(t => !z || low(t.t + ' ' + t.goal + ' ' + t.s + ' ' + t.rule).includes(z)); if ($('#tb')) $('#tb').hidden = !!z; $('#fl').innerHTML = a.length ? STAGES.map(s => { const b = a.filter(t => t.st === s.id); return b.length ? `<h2>${NUMG(s.g) ? s.g + ': ' : ''}${s.t}</h2>${b.map(t => `<div class="fr"><h3><a href="#tema-${t.id}">${esc(t.t)}</a></h3>${B(t.rule)}</div>`).join('')}` : ''; }).join('') : '<p>Ничего не нашлось. Попробуй одно слово.</p>'; };
     $('#find').oninput = draw; draw();
   }
 
@@ -217,13 +241,17 @@
 
   /* ---------- Переходы ---------- */
   const badge = () => { const n = P.due().length, b = $('#due'); b.hidden = !n; b.textContent = n; };
+  let turn = 0; // если пользователь ушёл, пока тема грузилась, старый экран не рисуем
   function route() {
-    const h = location.hash.slice(1), [a, id] = h.split('-'), t = BY[id], byH = x => LIVE.find(q => q.h === x), dflt = LIVE.find(q => q.id === P.sub) || LIVE[0], sb = byH(a); let r = 'home', s = '';
-    if (['tema', 'zadachi', 'vmeste'].includes(a) && t) { P.sub = s = t.sub; if (a === 'tema') lesson(t); else if (a === 'zadachi') practice(t); else if (t.tog.length) together(t); else lesson(t); }
-    else if (h === 'povtor') { r = h; review(); } else if (a === 'formuly') { r = a; rules(byH(id) || dflt); s = P.sub; } else if (a === 'proverka') { r = a; test([byH(id), dflt, LIVE.find(q => DIAG[q.id])].find(q => q && DIAG[q.id])); s = P.sub; }
-    else if (sb) { P.sub = s = sb.id; subject(sb); } else home();
+    const h = location.hash.slice(1), [a, id] = h.split('-'), t = BY[id], byH = x => LIVE.find(q => q.h === x), dflt = LIVE.find(q => q.id === P.sub) || LIVE[0], sb = byH(a), me = ++turn; let r = 'home', s = '', draw = home, ts = [];
+    if (['tema', 'zadachi', 'vmeste'].includes(a) && t) { P.sub = s = t.sub; ts = [t]; draw = () => a === 'zadachi' ? practice(t) : a === 'vmeste' && t.tog.length ? together(t) : lesson(t); }
+    else if (h === 'povtor') { r = h; ts = P.due(); if (!ts.length) ts = TOPICS.filter(x => P.status(x.id) === 'done'); draw = review; } else if (a === 'formuly') { r = a; const q = byH(id) || dflt; P.sub = s = q.id; ts = inSub(q.id); draw = () => rules(q); } else if (a === 'proverka') { r = a; const q = [byH(id), dflt, LIVE.find(q => DIAG[q.id])].find(q => q && DIAG[q.id]); P.sub = s = q.id; ts = Object.values(DIAG[q.id]).flat().map(x => BY[x[0]]); draw = () => test(q); }
+    else if (sb) { P.sub = s = sb.id; draw = () => subject(sb); }
     document.body.dataset.v = a || 'home'; document.body.dataset.s = s; document.querySelectorAll('#nav a').forEach(x => { if (x.dataset.r === r) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
-    document.title = t ? t.t + ' · Физика-математика' : 'Физика-математика'; badge(); scrollTo(0, 0);
+    document.title = t ? t.t + ' · Физика-математика' : 'Физика-математика'; badge();
+    const p = load(ts), show = () => { if (me === turn) { draw(); scrollTo(0, 0); } }; if (!p) return show();
+    app.innerHTML = '<main class="in wait" aria-busy="true"></main>'; const slow = setTimeout(() => { const w = $('.wait'); if (w) w.innerHTML = '<p>Открываю…</p>'; }, 300);
+    p.then(show, () => { if (me === turn) { app.innerHTML = '<main class="in"><h1>Не открылось</h1><p>Файл с темой не прочитался. Попробуй ещё раз.</p><button class="btn big" id="re">Открыть снова</button></main>'; $('#re').onclick = route; } }).finally(() => clearTimeout(slow));
   }
   P.read(); P.onsync = () => { badge(); if (!location.hash || location.hash === '#') home(); }; addEventListener('hashchange', route); route(); P.cloud();
 }
