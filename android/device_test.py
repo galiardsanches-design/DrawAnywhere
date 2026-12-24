@@ -10,6 +10,11 @@ os.makedirs(OUT, exist_ok=True)
 n = 0
 
 
+# сколько тем в математике (m) и физике (f): берём из каталога
+CAT = [x[1] for x in map(json.loads, (l.strip().rstrip(',') for l in open(os.path.join(os.path.dirname(__file__), '../js/catalog.js'), encoding='utf-8') if l.startswith('["')))]
+CNT = {'m': sum(x[0] == 'e' for x in CAT), 'f': sum(x[0] == 'f' for x in CAT)}
+
+
 def adb(*a, raw=False):
     r = subprocess.run(['adb', *a], capture_output=True, timeout=120)
     return r.stdout if raw else r.stdout.decode('utf-8', 'replace') + r.stderr.decode('utf-8', 'replace')
@@ -117,7 +122,7 @@ shot('glavnaya')
 ok('запускается')
 if UP:
     t = ' '.join(q[0] for q in nodes())
-    assert re.search(r'3\s*из 124', t), 'прогресс из старой версии пропал: ' + t[:500]
+    assert re.search(rf'3\s*из {CNT["m"]}', t), 'прогресс из старой версии пропал: ' + t[:500]
     ok('обновление поверх старой версии, прогресс на месте')
 
 # 2. Физика: урок, «решаем вместе», задача с клавиатурой
@@ -170,7 +175,7 @@ start()
 find('От единиц измерения', 60)
 time.sleep(2)
 t = ' '.join(q[0] for q in nodes())
-assert re.search(r'2\s*из 136', t) and re.search((r'5' if UP else r'2') + r'\s*из 124', t), 'код прогресса не загрузился: ' + t[:500]
+assert re.search(rf'2\s*из {CNT["f"]}', t) and re.search((r'5' if UP else r'2') + rf'\s*из {CNT["m"]}', t), 'код прогресса не загрузился: ' + t[:500]
 shot('kod-zagruzhen')
 ok('прогресс переносится кодом')
 
@@ -182,7 +187,7 @@ tap('Плотность')
 shot('tablica')
 tap('^Учёба$')
 tap('От счёта до высшей математики')
-find('из 124')
+find(f'из {CNT["m"]}')
 shot('matematika')
 adb('shell', 'cmd', 'uimode', 'night', 'yes')
 time.sleep(4)
@@ -212,8 +217,8 @@ def seek(pat, k=14):
         time.sleep(.7)
 
 
-for name, stage, topic, n in [('Планеты, звёзды', 'Вселенная и мультивселенная', 'Мультивселенная: какие бывают', 6), ('Алгоритмы, сайты', 'Ремесло', 'Отладка', 5), ('Громкие взломы', 'Дыры в программах', 'SQL-инъекция', 4),
-                              ('От единиц измерения', 'Квантовый мир', 'Две щели', 3)]:
+for name, stage, topic, n in [('Планеты, звёзды', 'Вселенная и мультивселенная', 'Мультивселенная: какие бывают', 6), ('Телепатия, вещие', 'Что утверждали', 'Телепатия', 5), ('Громкие взломы', 'Дыры в программах', 'SQL-инъекция', 4),
+                              ('От единиц измерения', 'Излучения', 'Гамма-излучение', 4)]:
     adb('shell', 'am', 'force-stop', PKG)
     start()
     find('От единиц измерения', 60)
