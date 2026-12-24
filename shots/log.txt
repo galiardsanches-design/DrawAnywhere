@@ -1,0 +1,29 @@
+Performing Streamed Install
+Success
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 984
+WaitTime: 1002
+Complete
+
+Serving...
+Performing Incremental Install
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+Performing Streamed Install
+All files should be loaded. Notifying the device.
+adb: failed to install build/test.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+
+
+ПРОПУСК: обновление поверх проверяется только с настоящей подписью
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 216 ms
+All files should be loaded. Notifying the device.
+
+ОК: запускается
+НЕТ НА ЭКРАНЕ: Найти, с чего начать
+видно: ['Физика-математика', 'Повторение', 'Здесь появятся темы, которые ты освоил: сначала через 3 дня, потом через неделю, три недели и два месяца. Так они остаются в памяти надолго.', 'К темам', 'К темам', 'Разделы', 'Учёба', 'Учёба', 'Повторение', 'Повторение', 'Справочник', 'Справочник', 'Проверка', 'Проверка']
