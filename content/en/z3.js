@@ -98,7 +98,7 @@ ${fig.time({ r: [['2009', 'TalkTalk buys Tiscali’s British business along with
 
 **What they used.** SQL injection. A database understands commands in a language called SQL. If a site glues a command together from its own words and the visitor’s words, the visitor can add a command of their own. Compare how you must not write it and how you should.
 
-${fig.vs({ bad: { c: '"SELECT * FROM clients\n WHERE id = " + id' }, ok: { c: 'query("SELECT * FROM clients\n WHERE id = ?", [id])' }, tb: 'Gluing', to: 'Parameter', cap: 'On the right, the visitor’s words travel separately. The database treats them as data, not as a command' })}
+${fig.vs({ bad: { c: '"SELECT * FROM clients\n WHERE id = " + id' }, ok: { c: 'query("SELECT * FROM clients\n WHERE id = ?", [id])' }, tb: 'Gluing', to: 'Parameter', cap: 'Below, the visitor’s words travel separately. The database treats them as data, not as a command' })}
 
 **What was taken.** Names, addresses, dates of birth, phone numbers and email addresses of 156,959 customers. For 15,656 of them, bank account numbers too. The company itself put the total damage at about 77 million pounds. Several young people were convicted of the hack and of blackmail attempts. One of those arrested was 15 years old.
 

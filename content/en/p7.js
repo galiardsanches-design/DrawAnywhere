@@ -670,7 +670,7 @@ ${fig.table({ h: ['Line', 'What the check said'], r: [['8', 'a number is expecte
 In plain JavaScript, the second mistake is the nastiest. The page doesn’t crash, but nobody ever counts as having paid. You could look for it for half a day.
 
 **The best trick: describe the states.** Remember the four states of a page that’s waiting for data? Let’s write them down as a type. The field [[kind]] is shared by all of them, and the rest each has its own.
-${fig.vs({ tb: 'All mixed together', bad: { c: 'type State = {\n  loading: boolean;\n  temp?: number;\n  error?: string;\n};\n// loading and error?\n// neither one?' }, to: 'Each state is complete', ok: { c: 'type State =\n  | { kind: "wait" }\n  | { kind: "done"; temp: number }\n  | { kind: "fail"; why: string };' }, cap: 'On the left you can build nonsense. On the right there’s no place for it' })}
+${fig.vs({ tb: 'All mixed together', bad: { c: 'type State = {\n  loading: boolean;\n  temp?: number;\n  error?: string;\n};\n// loading and error?\n// neither one?' }, to: 'Each state is complete', ok: { c: 'type State =\n  | { kind: "wait" }\n  | { kind: "done"; temp: number }\n  | { kind: "fail"; why: string };' }, cap: 'On top you can build nonsense. Below there’s no place for it' })}
 ${C('show.ts', J`type State =
   | { kind: "wait" }
   | { kind: "done"; temp: number }

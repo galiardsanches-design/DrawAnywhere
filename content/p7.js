@@ -673,7 +673,7 @@ ${fig.table({ h: ['Строка', 'Что сказала проверка'], r: 
 В чистом JavaScript вторая ошибка самая злая. Страница не падает, но никто никогда не считается оплатившим. Искать её можно полдня.
 
 **Лучший приём: описать состояния.** Помнишь четыре состояния страницы, которая ждёт данные? Запишем их типом. Поле [[kind]], «вид», общее у всех, а остальное у каждого своё.
-${fig.vs({ tb: 'Всё вперемешку', bad: { c: 'type State = {\n  loading: boolean;\n  temp?: number;\n  error?: string;\n};\n// loading и error сразу?\n// ни того ни другого?' }, to: 'Каждое состояние целиком', ok: { c: 'type State =\n  | { kind: "wait" }\n  | { kind: "done"; temp: number }\n  | { kind: "fail"; why: string };' }, cap: 'Слева можно собрать бессмыслицу. Справа её негде записать' })}
+${fig.vs({ tb: 'Всё вперемешку', bad: { c: 'type State = {\n  loading: boolean;\n  temp?: number;\n  error?: string;\n};\n// loading и error сразу?\n// ни того ни другого?' }, to: 'Каждое состояние целиком', ok: { c: 'type State =\n  | { kind: "wait" }\n  | { kind: "done"; temp: number }\n  | { kind: "fail"; why: string };' }, cap: 'Сверху можно собрать бессмыслицу. Снизу её негде записать' })}
 ${C('show.ts', J`type State =
   | { kind: "wait" }
   | { kind: "done"; temp: number }

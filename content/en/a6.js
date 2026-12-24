@@ -184,7 +184,7 @@ ${fig.table({ h: ['Word', 'Where it works', 'When to use it'], r: [['local', 'on
 The project option writes a [[.mcp.json]] file right into the project. Don’t put keys in it: the file travels with the code.
 
 **Narrow it down to a slit.** A good server lets you cut it back. With the Supabase database, you can see this right in the address:
-${fig.vs({ tb: 'The whole key ring', to: 'One key, read-only', bad: { c: 'https://mcp.supabase.com/mcp' }, ok: { c: 'https://mcp.supabase.com/mcp\n  ?project_ref=MY_PROJECT\n  &read_only=true' }, cap: 'The real address goes on one line. On the left, all projects are visible and can be changed. On the right, one project, and database queries only read' })}
+${fig.vs({ tb: 'The whole key ring', to: 'One key, read-only', bad: { c: 'https://mcp.supabase.com/mcp' }, ok: { c: 'https://mcp.supabase.com/mcp\n  ?project_ref=MY_PROJECT\n  &read_only=true' }, cap: 'The real address goes on one line. On top, all projects are visible and can be changed. Below, one project, and database queries only read' })}
 Notice where the lock is. It’s not in a request like “please don’t change anything in there,” it’s on the server’s side. There’s no one to talk into anything. But the address itself sits in your settings, so for a live database a separate key with narrow permissions is even safer.
 
 **When you don’t need a server.** If the service has a terminal program, the agent can use that, and it’s usually cheaper. If you need the data once a month, copy it by hand.`,
