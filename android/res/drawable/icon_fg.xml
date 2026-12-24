@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#7fd6e4" android:strokeWidth="3.4" android:pathData="M27,54a27,10.5 0,1 1,54 0a27,10.5 0,1 1,-54 0" />
-    <group android:rotation="60" android:pivotX="54" android:pivotY="54"><path android:strokeColor="#8ea4ff" android:strokeWidth="3.4" android:pathData="M27,54a27,10.5 0,1 1,54 0a27,10.5 0,1 1,-54 0" /></group>
-    <group android:rotation="120" android:pivotX="54" android:pivotY="54"><path android:strokeColor="#ffffff" android:strokeWidth="3.4" android:pathData="M27,54a27,10.5 0,1 1,54 0a27,10.5 0,1 1,-54 0" /></group>
-    <path android:fillColor="#ff4d5a" android:strokeColor="#ffffff" android:strokeWidth="2.6" android:pathData="M54,54m-6.5,0a6.5,6.5 0,1 1,13 0a6.5,6.5 0,1 1,-13 0" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:rotation="-22" android:pivotX="54" android:pivotY="54"><path android:strokeColor="#b9c8ff" android:strokeWidth="3.6" android:strokeLineCap="round" android:pathData="M23.00,54.00 L23.10,53.33 L23.38,52.65 L23.86,51.99 L24.52,51.34 L25.36,50.71 L26.38,50.10 L27.57,49.51 L28.92,48.95 L30.43,48.41 L32.08,47.92 L33.87,47.46 L35.78,47.04 L37.80,46.67 L39.93,46.34 L42.14,46.05 L44.42,45.82 L46.76,45.64 L49.15,45.51 L51.57,45.43 L54.00,45.40 L56.43,45.43 L58.85,45.51 L61.24,45.64 L63.58,45.82 L65.86,46.05 L68.07,46.34 L70.20,46.67 L72.22,47.04 L74.13,47.46 L75.92,47.92 L77.57,48.41 L79.08,48.95 L80.43,49.51 L81.62,50.10 L82.64,50.71 L83.48,51.34 L84.14,51.99 L84.62,52.65 L84.90,53.33 L85.00,54.00" /></group>
+    <path android:pathData="M35.5,54a18.5,18.5 0,1 1,37.0 0a18.5,18.5 0,1 1,-37.0 0">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="44" android:startY="36" android:endX="66" android:endY="72"><item android:offset="0.0" android:color="#ffd98a" /><item android:offset="0.5" android:color="#ff8a4c" /><item android:offset="1.0" android:color="#c22b4e" /></gradient></aapt:attr>
+    </path>
+    <group android:rotation="-22" android:pivotX="54" android:pivotY="54"><path android:fillColor="#40ffffff" android:pathData="M37.84,45Q54,48 70.16,45L71.63,48.4Q54,51.4 36.37,48.4Z" /></group>
+    <group android:rotation="-22" android:pivotX="54" android:pivotY="54"><path android:fillColor="#33a01c48" android:pathData="M35.51,54.5Q54,57.5 72.49,54.5L71.84,58.9Q54,61.9 36.16,58.9Z" /></group>
+    <group android:rotation="-22" android:pivotX="54" android:pivotY="54"><path android:fillColor="#33a01c48" android:pathData="M37.84,63Q54,66 70.16,63L68.41,65.6Q54,68.6 39.59,65.6Z" /></group>
+    <path android:fillColor="#1f3a0a2a" android:pathData="M54,35.5A18.5,18.5 0,0 1 54,72.5A25,25 0,0 0 54,35.5Z" />
+    <group android:rotation="-22" android:pivotX="54" android:pivotY="54"><path android:strokeWidth="4.4" android:strokeLineCap="round" android:pathData="M85.00,54.00 L84.90,54.67 L84.62,55.35 L84.14,56.01 L83.48,56.66 L82.64,57.29 L81.62,57.90 L80.43,58.49 L79.08,59.05 L77.57,59.59 L75.92,60.08 L74.13,60.54 L72.22,60.96 L70.20,61.33 L68.07,61.66 L65.86,61.95 L63.58,62.18 L61.24,62.36 L58.85,62.49 L56.43,62.57 L54.00,62.60 L51.57,62.57 L49.15,62.49 L46.76,62.36 L44.42,62.18 L42.14,61.95 L39.93,61.66 L37.80,61.33 L35.78,60.96 L33.87,60.54 L32.08,60.08 L30.43,59.59 L28.92,59.05 L27.57,58.49 L26.38,57.90 L25.36,57.29 L24.52,56.66 L23.86,56.01 L23.38,55.35 L23.10,54.67 L23.00,54.00">
+        <aapt:attr name="android:strokeColor"><gradient android:type="linear" android:startX="22" android:startY="54" android:endX="86" android:endY="54"><item android:offset="0.0" android:color="#ffffff" /><item android:offset="1.0" android:color="#ffe3b8" /></gradient></aapt:attr>
+    </path></group>
+    <path android:fillColor="#ffffff" android:pathData="M70.9,33.5a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0" />
 </vector>

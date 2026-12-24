@@ -4,20 +4,22 @@
 <meta charset="utf-8">
 <title>Физика-математика</title>
 <meta name="claude:search" content="Учебник-тренажёр «Физика-математика» на русском языке: школьная физика и математика с нуля до 11 класса. В каждой теме объяснение простыми словами, сравнение и примеры из жизни, рисунки, разборы по шагам, задачи с проверкой ответа и раздел «объясни другому». Каждое направление своего цвета, шрифт Montserrat, удобно на телефоне.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Физика и математика с нуля: объяснения, примеры из жизни, разборы и задачи с проверкой">
+<script>window.INSETS=function(s){s=s.split(",");var r=document.documentElement.style;r.setProperty("--st",s[0]+"px");r.setProperty("--sb",s[1]+"px")};if(window.Android)INSETS(Android.insets());try{var m=localStorage.getItem("fm-theme")||"auto";document.documentElement.dataset.theme=m=="dark"||m=="auto"&&matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"}catch(e){}</script>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div id="app"><noscript>Включи JavaScript, без него приложение не работает.</noscript></div>
-<nav id="nav" aria-label="Разделы">
-  <a href="#" data-r="home">Учёба</a>
-  <a href="#povtor" data-r="povtor">Повторение<b id="due" hidden></b></a>
-  <a href="#formuly" data-r="formuly">Справочник</a>
-  <a href="#proverka" data-r="proverka">Проверка</a>
+<nav id="nav">
+  <a href="#" data-r="home" data-t="Учёба">Учёба</a>
+  <a href="#povtor" data-r="povtor" data-t="Повторение">Повторение</a>
+  <a href="#formuly" data-r="formuly" data-t="Справочник">Справочник</a>
+  <a href="#proverka" data-r="proverka" data-t="Проверка">Проверка</a>
 </nav>
+<script src="js/i18n.js"></script>
 <script src="vendor/katex/katex.min.js"></script>
 <script src="js/macros.js"></script>
 <script src="js/core.js"></script>
@@ -26,7 +28,10 @@
 <script src="js/phys.js"></script>
 <script src="js/md.js"></script>
 <script src="js/areas.js"></script>
+<script src="js/en.js"></script>
+<script src="js/catalog.en.js"></script>
 <script src="js/catalog.js"></script>
+<script src="js/art.js"></script>
 <script src="js/store.js"></script>
 <script src="js/app.js"></script>
 </body>

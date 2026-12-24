@@ -2,7 +2,8 @@
 // Работает и в браузере, и в Node (его использует tests/verify.js).
 (function (G) {
   'use strict';
-  const R = String.raw;
+  const R = String.raw, L = G.L || (x => x);
+  let SEP = ','; // знак дробной части: запятая в русских темах, точка в английских
 
   /* ---------- Темы ---------- */
   const TOPICS = [], BY = {};
@@ -38,11 +39,11 @@
   function T(o) {
     const c = BY[o.id]; if (c && !c.lite) throw Error('Повтор темы ' + o.id);
     o.gen = o.gen || []; o.tasks = o.tasks || []; o.need = o.need || []; o.tog = o.tog || [];
-    if (c) { delete c.lite; Object.assign(c, o); return; }
+    if (c) { delete c.lite; const { t, goal, s } = c; Object.assign(c, o); if (G.LANG === 'en') Object.assign(c, { t, goal, s }); return; }
     o.sub = SUB(o.st); o.n = TOPICS.length; TOPICS.push(o); BY[o.id] = o;
   }
   // Каталог: [файлы], [[id, раздел, короткий раздел, название, цель, на что опирается, номер группы файлов], …]
-  function CATALOG(packs, list) { G.PACKS = packs; list.forEach(([id, st, s, t, goal, need, k]) => { const o = { id, st, s, t, goal, need, k, lite: 1, sub: SUB(st), n: TOPICS.length }; TOPICS.push(o); BY[id] = o; }); }
+  function CATALOG(packs, list) { G.PACKS = packs; list.forEach(([id, st, s, t, goal, need, k]) => { const e = G.LANG === 'en' && G.CAT_EN && G.CAT_EN[id], o = { id, st, s: e ? e[0] : s, t: e ? e[1] : t, goal: e ? e[2] : goal, need, k, lite: 1, sub: SUB(st), n: TOPICS.length }; TOPICS.push(o); BY[id] = o; }); }
 
   // X(id, {...}) дополняет готовую тему: разборы ex, «вместе» tog, сравнение cmp, жизнь life, «объясни другому» teach
   function X(id, o) { const t = BY[id]; if (!t) throw Error('Нет темы ' + id); if (o.ex) t.ex.push(...o.ex); if (o.tog) t.tog.push(...o.tog); ['cmp', 'life', 'teach'].forEach(k => { if (o[k]) t[k] = o[k]; }); }
@@ -50,7 +51,7 @@
   /* ---------- Случайные числа с зерном: одна и та же задача открывается снова ---------- */
   function rng(seed) {
     let s = seed >>> 0, calls = 0;
-    const f = () => { if (++calls > 1e5) throw Error('Генератор зациклился'); s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const f = () => { if (++calls > 1e5) throw Error(L('Генератор зациклился')); s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     f(); f();
     return {
       f,
@@ -66,7 +67,7 @@
   const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
   const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
   const rd = (x, n = 6) => { const k = 10 ** n; return Math.round((x + Number.EPSILON * Math.sign(x)) * k) / k; };
-  const num = (x, n = 6) => String(rd(x, n) + 0).replace('.', ',');           // 0,5
+  const num = (x, n = 6) => String(rd(x, n) + 0).replace('.', SEP);           // 0,5
   // дробь p/q в TeX: сокращает, целые пишет без черты
   const fr = (p, q = 1) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q) || 1; p /= g; q /= g; return q === 1 ? String(p) : (p < 0 ? '-' : '') + R`\frac{${Math.abs(p)}}{${q}}`; };
   const rawfr = (p, q) => R`\frac{${p}}{${q}}`;
@@ -82,8 +83,9 @@
 
   /* ---------- Разбор того, что ввёл человек ---------- */
   let DEG = 1; // в физике углы вводят в градусах
-  const FN = { sin: x => Math.sin(x * DEG), cos: x => Math.cos(x * DEG), tg: x => Math.tan(x * DEG), tan: x => Math.tan(x * DEG), ctg: x => 1 / Math.tan(x * DEG), ln: Math.log, lg: Math.log10, abs: Math.abs, sqrt: Math.sqrt, arcsin: x => Math.asin(x) / DEG, arccos: x => Math.acos(x) / DEG, arctg: x => Math.atan(x) / DEG };
+  const FN = { sin: x => Math.sin(x * DEG), cos: x => Math.cos(x * DEG), tg: x => Math.tan(x * DEG), tan: x => Math.tan(x * DEG), ctg: x => 1 / Math.tan(x * DEG), cot: x => 1 / Math.tan(x * DEG), log: Math.log10, ln: Math.log, lg: Math.log10, abs: Math.abs, sqrt: Math.sqrt, arcsin: x => Math.asin(x) / DEG, arccos: x => Math.acos(x) / DEG, arctg: x => Math.atan(x) / DEG, arctan: x => Math.atan(x) / DEG };
   function lex(s) {
+    if (SEP === '.') s = s.replace(/(\d),(?=\d{3}(?!\d))/g, '$1'); // 12,000 в английской записи
     s = s.toLowerCase().replace(/[−–—]/g, '-').replace(/[·×∙⋅]/g, '*').replace(/[:÷]/g, '/').replace(/²/g, '^2').replace(/³/g, '^3').replace(/°|%/g, '')
       .replace(/х/g, 'x').replace(/у/g, 'y').replace(/а/g, 'a').replace(/с/g, 'c').replace(/е/g, 'e').replace(/(\d)\s*[,.]\s*(?=\d)/g, '$1.').replace(/пи|pi/g, 'π');
     const mix = s.match(/^\s*(-?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)\s*$/);
@@ -93,19 +95,19 @@
       const c = s[i], rest = s.slice(i); let m;
       if (/\s/.test(c)) { i++; continue; }
       if ((m = rest.match(/^\d+(\.\d+)?/))) { out.push({ k: 'n', v: +m[0] }); i += m[0].length; continue; }
-      if ((m = rest.match(/^(arcsin|arccos|arctg|sqrt|sin|cos|ctg|tg|tan|ln|lg|abs)/))) { out.push({ k: 'f', v: m[0] }); i += m[0].length; continue; }
+      if ((m = rest.match(/^(arcsin|arccos|arctg|arctan|sqrt|sin|cos|ctg|cot|tg|tan|ln|lg|log|abs)/))) { out.push({ k: 'f', v: m[0] }); i += m[0].length; continue; }
       if (c === '√') { out.push({ k: 'f', v: 'sqrt' }); i++; continue; }
       if (c === 'π') { out.push({ k: 'n', v: Math.PI, pi: 1 }); i++; continue; }
       if (/[a-z]/.test(c)) { out.push({ k: 'v', v: c }); i++; continue; }
       if ('+-*/^()'.includes(c)) { out.push({ k: c }); i++; continue; }
-      throw Error('Не понимаю знак «' + c + '»');
+      throw Error(L('Не понимаю знак «{0}»', c));
     }
     return { t: out };
   }
   // Дерево: {o:'n'|'v'|'+'|'-'|'*'|'/'|'^'|'neg'|'f'}
   function parse(str) {
     const L = lex(str), t = L.t; let i = 0;
-    const pk = () => t[i] && t[i].k, need = k => { if (pk() !== k) throw Error(k === ')' ? 'Не хватает закрывающей скобки' : 'Проверь запись'); i++; };
+    const pk = () => t[i] && t[i].k, need = k => { if (pk() !== k) throw Error(L(k === ')' ? 'Не хватает закрывающей скобки' : 'Проверь запись')); i++; };
     function sum() { let a = prod(); while (pk() === '+' || pk() === '-') { const o = t[i++].k; a = { o, a, b: prod() }; } return a; }
     function prod() {
       let a = un();
@@ -119,15 +121,15 @@
     function un() { if (pk() === '-') { i++; return { o: 'neg', a: un() }; } if (pk() === '+') { i++; return un(); } return pow(); }
     function pow() { const a = atom(); if (pk() === '^') { i++; return { o: '^', a, b: un() }; } return a; }
     function atom() {
-      const x = t[i++]; if (!x) throw Error('Ответ не дописан');
+      const x = t[i++]; if (!x) throw Error(L('Ответ не дописан'));
       if (x.k === 'n') return { o: 'n', v: x.v, pi: x.pi };
       if (x.k === 'v') return { o: 'v', v: x.v };
       if (x.k === '(') { const a = sum(); need(')'); return { ...a, par: 1 }; }
       if (x.k === 'f') { let a; if (pk() === '(') { i++; a = sum(); need(')'); } else a = pow(); return { o: 'f', f: x.v, a }; }
-      throw Error('Проверь запись');
+      throw Error(L('Проверь запись'));
     }
-    if (!t.length) throw Error('Введи ответ');
-    const a = sum(); if (i < t.length) throw Error(pk() === ')' ? 'Лишняя скобка' : 'Проверь запись');
+    if (!t.length) throw Error(L('Введи ответ'));
+    const a = sum(); if (i < t.length) throw Error(L(pk() === ')' ? 'Лишняя скобка' : 'Проверь запись'));
     a.mixed = L.mixed; a.mf = L.frac; return a;
   }
   function ev(n, v = {}) {
@@ -152,41 +154,41 @@
 
   function checkNum(n, a, eps) {
     const x = ev(n);
-    if (!Number.isFinite(x)) return soft('Это не число. Проверь запись.');
+    if (!Number.isFinite(x)) return soft(L('Это не число. Проверь запись.'));
     if (eps ? Math.abs(x - a) <= eps + 1e-12 : close(x, a)) {
       if (eps) return OK;
       const q = isRat(a);
-      if (q && !simple(n)) return soft('Значение верное. Доведи вычисление до одного числа.');
+      if (q && !simple(n)) return soft(L('Значение верное. Доведи вычисление до одного числа.'));
       let f = n.o === 'neg' ? n.a : n;
-      if (n.mixed && gcd(n.mf[0], n.mf[1]) > 1) return soft('Верно, но дробную часть можно сократить.');
-      if (!n.mixed && f.o === '/' && f.a.o === 'n' && f.b.o === 'n' && Number.isInteger(f.a.v) && Number.isInteger(f.b.v) && gcd(f.a.v, f.b.v) > 1) return soft('Верно, но дробь можно сократить.');
+      if (n.mixed && gcd(n.mf[0], n.mf[1]) > 1) return soft(L('Верно, но дробную часть можно сократить.'));
+      if (!n.mixed && f.o === '/' && f.a.o === 'n' && f.b.o === 'n' && Number.isInteger(f.a.v) && Number.isInteger(f.b.v) && gcd(f.a.v, f.b.v) > 1) return soft(L('Верно, но дробь можно сократить.'));
       return OK;
     }
     if (!eps && Math.abs(x - a) < 0.006 * Math.max(1, Math.abs(a)) && n.o === 'n' && !Number.isInteger(x)) {
       const q = isRat(a);
-      if (!q) return soft('Близко, но нужен точный ответ: с корнем или с π.');
-      if (!finite(q)) return soft('Близко, но нужен точный ответ. Запиши обыкновенной дробью.');
+      if (!q) return soft(L('Близко, но нужен точный ответ: с корнем или с π.'));
+      if (!finite(q)) return soft(L('Близко, но нужен точный ответ. Запиши обыкновенной дробью.'));
     }
     return NO;
   }
 
-  const EMPTY = /^\s*(нет|∅|нет корней|нет решений|пусто)\s*$/i;
-  const split = s => s.split(/;|\s+и\s+|\n/).map(x => x.trim()).filter(Boolean);
+  const EMPTY = /^\s*(нет|∅|нет корней|нет решений|пусто|none|no|no roots|no solutions?|empty)\s*$/i;
+  const split = s => s.split(/;|\s+(?:и|and)\s+|\n/).map(x => x.trim()).filter(Boolean);
 
   function interval(s) {
     s = s.trim(); if (EMPTY.test(s)) return [];
-    if (/^(r|ℝ|все|любое)/i.test(s)) s = '(-∞;∞)';
+    if (/^(r|ℝ|все|любое|all|any)/i.test(s)) s = '(-∞;∞)';
     s = s.replace(/\s/g, '').replace(/[UuUu∪]/g, '∪').replace(/−/g, '-');
     const out = s.split('∪').map(p => {
       let m = p.match(/^\{(.+)\}$/); if (m) return m[1].split(';').map(z => { const v = ev(parse(z)); return { a: v, b: v, l: 1, r: 1 }; });
-      m = p.match(/^([\[(])(.+);(.+)([\])])$/); if (!m) throw Error('Запиши промежуток так: (2;5) или [2;5]');
+      m = p.match(/^([\[(])(.+);(.+)([\])])$/); if (!m) throw Error(L('Запиши промежуток так: (2;5) или [2;5]'));
       const e = z => /∞/.test(z) ? (z[0] === '-' ? -Infinity : Infinity) : ev(parse(z));
       return [{ a: e(m[2]), b: e(m[3]), l: m[1] === '[' ? 1 : 0, r: m[4] === ']' ? 1 : 0 }];
     }).flat().sort((x, y) => x.a - y.a || y.l - x.l);
     const r = [];
     for (const p of out) {
-      if (Number.isNaN(p.a) || Number.isNaN(p.b)) throw Error('Проверь запись');
-      if (p.a > p.b) throw Error('Меньшее число пишут слева');
+      if (Number.isNaN(p.a) || Number.isNaN(p.b)) throw Error(L('Проверь запись'));
+      if (p.a > p.b) throw Error(L('Меньшее число пишут слева'));
       if (p.a === -Infinity) p.l = 0; if (p.b === Infinity) p.r = 0;
       const q = r[r.length - 1];
       if (q && (p.a < q.b || p.a === q.b && (p.l || q.r))) { if (p.b > q.b) { q.b = p.b; q.r = p.r; } else if (p.b === q.b) q.r = q.r || p.r; } else r.push({ ...p });
@@ -253,28 +255,28 @@
     const q = x / a, exact = Math.abs(sig(a, 3) / a - 1) < 1e-9, is = (k, e = .006) => Math.abs(q / k - 1) < e;
     if (is(1, exact ? .004 : .0101) || !exact && Math.abs(x / sig(a, 2) - 1) < 1e-9) return OK;
     const no = m => ({ ok: false, m });
-    if (is(-1)) return no('Число верное. Проверь знак.');
-    if ((p.k || []).includes('g') && [.98, 1 / .98, Math.sqrt(.98), 1 / Math.sqrt(.98)].some(k => is(k, .002))) return soft('Похоже, ты взял g = 9,8. В этих задачах берём 10.');
-    for (let n = 1; n < 25; n++) if (is(10 ** n) || is(10 ** -n)) return no('Цифры верные, а порядок другой. Проверь перевод единиц и степени десяти.');
-    if ([3.6, 12.96, 60, 3600].some(k => is(k) || is(1 / k))) return no('Похоже на перевод единиц. Проверь минуты, часы и км/ч.');
-    if (is(2) || is(.5)) return no('Ты ошибся ровно в два раза. Проверь, не потерялась ли двойка или половина.');
-    if (is(a, 1e-6) && Math.abs(a) > 1.5 || is(1 / a, 1e-6) && Math.abs(a) > 1.5) return no('Проверь, не забыт ли квадрат или корень.');
+    if (is(-1)) return no(L('Число верное. Проверь знак.'));
+    if ((p.k || []).includes('g') && [.98, 1 / .98, Math.sqrt(.98), 1 / Math.sqrt(.98)].some(k => is(k, .002))) return soft(L('Похоже, ты взял g = 9,8. В этих задачах берём 10.'));
+    for (let n = 1; n < 25; n++) if (is(10 ** n) || is(10 ** -n)) return no(L('Цифры верные, а порядок другой. Проверь перевод единиц и степени десяти.'));
+    if ([3.6, 12.96, 60, 3600].some(k => is(k) || is(1 / k))) return no(L('Похоже на перевод единиц. Проверь минуты, часы и км/ч.'));
+    if (is(2) || is(.5)) return no(L('Ты ошибся ровно в два раза. Проверь, не потерялась ли двойка или половина.'));
+    if (is(a, 1e-6) && Math.abs(a) > 1.5 || is(1 / a, 1e-6) && Math.abs(a) > 1.5) return no(L('Проверь, не забыт ли квадрат или корень.'));
     return NO;
   }
   function phys(p, k, str) {
-    const u = (p.u || '').replace(/\s/g, ''), one = s => { s = s.replace(/^\s*[a-zа-яηλνρφωμ]\w?\s*=\s*/i, ''); const z = s.replace(/\s+$/, ''), c = z.replace(/\s/g, ''); if (u && c.endsWith(u) && c.length > u.length) s = c.slice(0, -u.length); let x; try { x = calc(s); } catch (e) { return { e: soft(/[а-я]{2,}|[а-я]\/[а-я]/i.test(s) ? 'Введи только число: единица уже подписана.' : e.message) }; } return Number.isFinite(x) ? { x } : { e: soft('Нужно число, без букв.') }; };
-    if (k === 'num') { if (/;/.test(str)) return soft('Здесь один ответ.'); const r = one(str); return r.e || near(r.x, p.a, p); }
+    const u = (p.u || '').replace(/\s/g, ''), one = s => { s = s.replace(/^\s*[a-zа-яηλνρφωμ]\w?\s*=\s*/i, ''); const z = s.replace(/\s+$/, ''), c = z.replace(/\s/g, ''); if (u && c.endsWith(u) && c.length > u.length) s = c.slice(0, -u.length); let x; try { x = calc(s); } catch (e) { return { e: soft(/[a-zа-я]{2,}|[a-zа-я]\/[a-zа-я]/i.test(s) ? L('Введи только число: единица уже подписана.') : e.message) }; } return Number.isFinite(x) ? { x } : { e: soft(L('Нужно число, без букв.')) }; };
+    if (k === 'num') { if (/;/.test(str)) return soft(L('Здесь один ответ.')); const r = one(str); return r.e || near(r.x, p.a, p); }
     const a = k === 'pair' ? p.a.p : p.a; if (k === 'set' && EMPTY.test(str)) return a.length ? NO : OK;
     const xs = split(unwrap(str)).map(one), b = xs.find(q => q.e); if (b) return b.e;
-    if (xs.length !== a.length) return soft(`Нужно ${a.length} ${plural(a.length, 'число', 'числа', 'чисел')} через точку с запятой.`);
+    if (xs.length !== a.length) return soft(L('Нужно {0} {1} через точку с запятой.', a.length, L.pl ? L.pl(a.length, 'число', 'числа', 'чисел') : plural(a.length, 'число', 'числа', 'чисел')));
     if (k === 'pair') { for (let j = 0; j < a.length; j++) { const r = near(xs[j].x, a[j], p); if (!r.ok) return r; } return OK; }
     const left = a.slice(); for (const q of xs) { const j = left.findIndex(z => near(q.x, z, p).ok); if (j < 0) return NO; left.splice(j, 1); } return OK;
   }
   // Число для физики в TeX: 5,77; 120 000; 1,6·10^{-19}. Точное значение не округляет
   function sci(x, n = 3) {
     if (!x) return '0'; for (let k = n; k < 6; k++) if (Math.abs(sig(x, k) / x - 1) < 1e-9) { x = sig(x, k); break; } else if (k === 5) x = sig(x, n);
-    const a = Math.abs(x); if (a >= 1e-3 && a < 1e6) { let s = String(+a.toPrecision(12)); let [i, d] = s.split('.'); if (i.length > 4) i = i.replace(/\B(?=(\d{3})+$)/g, '\\,'); return (x < 0 ? '-' : '') + i + (d ? ',' + d : ''); }
-    let e = Math.floor(Math.log10(a) + 1e-12), m = +(a / 10 ** e).toPrecision(6); if (m >= 10) { m /= 10; e++; } return (x < 0 ? '-' : '') + (m === 1 ? '' : String(m).replace('.', ',') + '\\cdot ') + `10^{${e}}`;
+    const a = Math.abs(x); if (a >= 1e-3 && a < 1e6) { let s = String(+a.toPrecision(12)); let [i, d] = s.split('.'); if (i.length > 4) i = i.replace(/\B(?=(\d{3})+$)/g, '\\,'); return (x < 0 ? '-' : '') + i + (d ? SEP + d : ''); }
+    let e = Math.floor(Math.log10(a) + 1e-12), m = +(a / 10 ** e).toPrecision(6); if (m >= 10) { m /= 10; e++; } return (x < 0 ? '-' : '') + (m === 1 ? '' : String(m).replace('.', SEP) + '\\cdot ') + `10^{${e}}`;
   }
   const exact = x => !x || [3, 4, 5].some(k => Math.abs(sig(x, k) / x - 1) < 1e-9);
   const eq = (x, n = 3) => (exact(x) ? '=' : '\\approx ') + sci(x, n);          // «=5» или «≈5,77»
@@ -286,13 +288,13 @@
       const k = kind(p), a = p.a;
       if (p.ph && (k === 'num' || k === 'pair' || k === 'set')) return phys(p, k, str);
       if (k === 'num') {
-        if (/;/.test(str)) return soft('Здесь один ответ.');
-        const n = parse(str.replace(/^\s*[a-zа-я]\s*=\s*/i, '')); if (vars(n).size) return soft('Нужно число, без букв.');
+        if (/;/.test(str)) return soft(L('Здесь один ответ.'));
+        const n = parse(str.replace(/^\s*[a-zа-я]\s*=\s*/i, '')); if (vars(n).size) return soft(L('Нужно число, без букв.'));
         return checkNum(n, a, p.eps);
       }
       if (k === 'set') {
         if (EMPTY.test(str)) return a.length ? NO : OK;
-        const xs = split(str).map(s => parse(s.replace(/^\s*[a-zа-я]\d?\s*=\s*/i, ''))); if (!xs.length) return soft('Введи ответ.');
+        const xs = split(str).map(s => parse(s.replace(/^\s*[a-zа-я]\d?\s*=\s*/i, ''))); if (!xs.length) return soft(L('Введи ответ.'));
         if (!a.length) return NO;
         const left = a.slice(); let sf = null;
         for (const n of xs) {
@@ -300,28 +302,28 @@
           for (let j = 0; j < left.length; j++) { const r = checkNum(n, left[j], p.eps); if (r.ok) { hit = j; break; } if (r.soft && !sf) sf = r; }
           if (hit < 0) return sf || NO; left.splice(hit, 1);
         }
-        return left.length ? soft(xs.length === 1 ? 'Это верно, но есть ещё ответ.' : 'Верно, но это ещё не все ответы.') : OK;
+        return left.length ? soft(L(xs.length === 1 ? 'Это верно, но есть ещё ответ.' : 'Верно, но это ещё не все ответы.')) : OK;
       }
       if (k === 'pair') {
         const xs = split(unwrap(str)).map(s => parse(s.replace(/^\s*[a-zа-я]\d?\s*=\s*/i, '')));
-        if (xs.length !== a.p.length) return soft(`Нужно ${a.p.length} ${plural(a.p.length, 'число', 'числа', 'чисел')} через точку с запятой.`);
+        if (xs.length !== a.p.length) return soft(L('Нужно {0} {1} через точку с запятой.', a.p.length, L.pl ? L.pl(a.p.length, 'число', 'числа', 'чисел') : plural(a.p.length, 'число', 'числа', 'чисел')));
         for (let j = 0; j < xs.length; j++) { const r = checkNum(xs[j], a.p[j], p.eps); if (!r.ok) return r; } return OK;
       }
       if (k === 'int') {
         const x = interval(str), y = interval(a.i);
-        if (x.length === y.length && x.every((q, j) => E1(q.a, y[j].a) && E1(q.b, y[j].b))) return x.every((q, j) => !!q.l === !!y[j].l && !!q.r === !!y[j].r) ? OK : soft('Числа верные. Проверь скобки: входит ли граница в ответ?');
+        if (x.length === y.length && x.every((q, j) => E1(q.a, y[j].a) && E1(q.b, y[j].b))) return x.every((q, j) => !!q.l === !!y[j].l && !!q.r === !!y[j].r) ? OK : soft(L('Числа верные. Проверь скобки: входит ли граница в ответ?'));
         return NO;
       }
       if (k === 'expr') {
         const n = parse(str), m = parse(a.e);
         if (!sameExpr(n, m)) return NO;
-        if (a.f === 'prod' && (hasSum(n) || flat(n).length < (a.n || 2))) return soft('Выражение верное, но разложи его на множители до конца.');
-        if (a.f === 'sum' && (!expanded(n) || terms(n) > terms(m))) return soft('Верно, но раскрой скобки и приведи подобные до конца.');
-        if (a.f === 'short' && str.replace(/\s|\*/g, '').length > Math.ceil(a.e.replace(/\s|\*/g, '').length * 1.5) + 2) return soft('Верно, но можно записать короче.');
+        if (a.f === 'prod' && (hasSum(n) || flat(n).length < (a.n || 2))) return soft(L('Выражение верное, но разложи его на множители до конца.'));
+        if (a.f === 'sum' && (!expanded(n) || terms(n) > terms(m))) return soft(L('Верно, но раскрой скобки и приведи подобные до конца.'));
+        if (a.f === 'short' && str.replace(/\s|\*/g, '').length > Math.ceil(a.e.replace(/\s|\*/g, '').length * 1.5) + 2) return soft(L('Верно, но можно записать короче.'));
         return OK;
       }
       return NO;
-    } catch (e) { return soft(e.message || 'Проверь запись.'); }
+    } catch (e) { return soft(e.message || L('Проверь запись.')); }
   }
 
   // Правильный ответ как TeX
@@ -356,9 +358,9 @@
     if (p.ph && k === 'num') return '$' + eq(a).replace(/^=/, '') + '$';
     if (p.ph && (k === 'set' || k === 'pair')) return '$' + (k === 'set' ? a : a.p).map(x => sci(x)).join(';\\ ') + '$';
     if (k === 'num') return '$' + (p.eps ? num(a) : nice(a)) + '$';
-    if (k === 'set') return a.length ? '$' + a.slice().sort((x, y) => x - y).map(nice).join(';\\ ') + '$' : 'корней нет';
+    if (k === 'set') return a.length ? '$' + a.slice().sort((x, y) => x - y).map(nice).join(';\\ ') + '$' : L('корней нет');
     if (k === 'pair') return '$(' + a.p.map(nice).join(';\\ ') + ')$';
-    if (k === 'int') { const I = interval(a.i); return I.length ? '$' + a.i.replace(/\{([^}]*)\}/g, '〈$1〉').replace(/∞/g, '\\infty ').replace(/∪/g, '\\cup ').replace(/√(\d+)/g, '\\sqrt{$1}').replace(/(-?)(\d+)\/(\d+)/g, '$1\\frac{$2}{$3}').replace(/;/g, ';\\ ').replace(/〈/g, '\\{').replace(/〉/g, '\\}') + '$' : 'решений нет'; }
+    if (k === 'int') { const I = interval(a.i); return I.length ? '$' + a.i.replace(/\{([^}]*)\}/g, '〈$1〉').replace(/∞/g, '\\infty ').replace(/∪/g, '\\cup ').replace(/√(\d+)/g, '\\sqrt{$1}').replace(/(-?)(\d+)\/(\d+)/g, '$1\\frac{$2}{$3}').replace(/;/g, ';\\ ').replace(/〈/g, '\\{').replace(/〉/g, '\\}') + '$' : L('решений нет'); }
     if (k === 'expr') return '$' + tex(a.e) + '$';
   }
 
@@ -415,5 +417,5 @@
   }
 
   Object.assign(G, { R, T, X, CATALOG, MORE, TOPICS, BY, STAGES, SUBS, V });
-  G.M = { rng, gcd, lcm, rd, num, fr, rawfr, poly, sg, pr, plural, parse, ev, vars, check, kind, show, tex, nice, interval, inInt, sameExpr, make, session, close, calc, lexph, sci, eq, typed };
+  G.M = { sep: v => { if (v) SEP = v; return SEP; }, rng, gcd, lcm, rd, num, fr, rawfr, poly, sg, pr, plural, parse, ev, vars, check, kind, show, tex, nice, interval, inInt, sameExpr, make, session, close, calc, lexph, sci, eq, typed };
 })(typeof window !== 'undefined' ? window : globalThis);

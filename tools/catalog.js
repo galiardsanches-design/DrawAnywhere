@@ -14,6 +14,12 @@ function build() {
   const list = c.TOPICS.map(t => [t.id, t.st, t.s, t.t, t.goal, t.need, heads.indexOf(top(own[t.id]))]);
   return '// Сделано командой node tools/catalog.js, руками не править\nCATALOG(' + JSON.stringify(packs) + ', [\n' + list.map(x => JSON.stringify(x)).join(',\n') + '\n]);\n';
 }
-const out = path.join(root, 'js/catalog.js'), s = build();
-if (process.argv.includes('--check')) { if (fs.readFileSync(out, 'utf8') !== s) { console.log('js/catalog.js устарел: node tools/catalog.js'); process.exit(1); } console.log('Каталог свежий'); }
-else { fs.writeFileSync(out, s); console.log((s.length / 1024).toFixed(0) + ' КБ'); }
+// Английские названия (tools/titles.en.json) и номера групп, для которых переведены все файлы
+function buildEn(ru) {
+  const T = JSON.parse(fs.readFileSync(path.join(__dirname, 'titles.en.json'), 'utf8')), packs = JSON.parse(ru.match(/CATALOG\((\[\[.*?\]\]), \[\n/)[1]);
+  const done = packs.map((a, i) => a.every(f => fs.existsSync(path.join(root, f.replace('content/', 'content/en/')))) ? i : -1).filter(i => i >= 0);
+  return '// Сделано командой node tools/catalog.js, руками не править\nif (window.LANG === \'en\') { window.EN_PACKS = ' + JSON.stringify(done) + '; window.CAT_EN = {\n' + Object.entries(T).map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v)).join(',\n') + '\n}; }\n';
+}
+const out = path.join(root, 'js/catalog.js'), s = build(), outEn = path.join(root, 'js/catalog.en.js'), sEn = buildEn(s);
+if (process.argv.includes('--check')) { if (fs.readFileSync(out, 'utf8') !== s || fs.readFileSync(outEn, 'utf8') !== sEn) { console.log('js/catalog.js устарел: node tools/catalog.js'); process.exit(1); } console.log('Каталог свежий'); }
+else { fs.writeFileSync(out, s); fs.writeFileSync(outEn, sEn); console.log((s.length / 1024).toFixed(0) + ' КБ'); }

@@ -1,0 +1,17 @@
+name: Снимки экранов
+on:
+  push:
+    branches: [kadry]
+permissions:
+  contents: write
+jobs:
+  kadry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --no-audit --no-fund puppeteer-core && node tools/kadry.js /tmp/o tools/kadry.json
+      - name: Отдать снимки временной веткой
+        run: |
+          cd /tmp/o && git init -q -b kadry-out && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Снимки ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD

@@ -67,6 +67,22 @@ def swipe(up=True, k=1):
         time.sleep(.5)
 
 
+def seek(pat, k=14):
+    """Листает вниз, пока надпись не появится целиком"""
+    for _ in range(k):
+        if [q for q in nodes() if re.search(pat, q[0]) and q[1][3] < 1980]:
+            return
+        adb('shell', 'input', 'swipe', '500', '1500', '500', '700', '500')
+        time.sleep(.7)
+
+
+def card(pat):
+    """Карточка на главной: долистать, чтобы её не закрывало нижнее меню, и нажать"""
+    find(pat)
+    seek(pat)
+    tap(pat)
+
+
 def start():
     print(adb('shell', 'am', 'start', '-W', '-n', f'{PKG}/.MainActivity'))
 
@@ -78,7 +94,11 @@ def ok(s):
 def paste(st):
     """Вставляет код прогресса на главной"""
     code = base64.b64encode(json.dumps(st).encode()).decode()
-    for _ in range(3):                                    # под нагрузкой быстрый жест иногда считается нажатием и открывает направление
+    new = [q for q in nodes() if re.fullmatch('Настройки', q[0])]   # с версии 8.0 перенос прогресса живёт в настройках
+    if new:
+        tap('^Настройки$')
+        find('Тема оформления')
+    for _ in range(0 if new else 3):                                    # под нагрузкой быстрый жест иногда считается нажатием и открывает направление
         swipe(k=25)
         if [q for q in nodes() if 'Перенести или сбросить' in q[0]]:
             break
@@ -122,7 +142,9 @@ if not UP:
     print(r)
     assert 'Success' in r, 'не установилось'
 
-start()
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity')
+for _ in range(3):
+    shot('zastavka')
 find('От единиц измерения', 90)
 time.sleep(2)
 shot('glavnaya')
@@ -133,7 +155,7 @@ if UP:
     ok('обновление поверх старой версии, прогресс на месте')
 
 # 2. Физика: урок, «решаем вместе», задача с клавиатурой
-tap('От единиц измерения')
+card('От единиц измерения')
 find('Найти, с чего начать')
 shot('fizika')
 tap('Начать с нуля')
@@ -186,14 +208,45 @@ assert re.search(rf'2\s*из {CNT["f"]}', t) and re.search((r'5' if UP else r'2'
 shot('kod-zagruzhen')
 ok('прогресс переносится кодом')
 
-# 4. Другие экраны и тёмная тема
+# 4. Язык: английский и обратно, прогресс тот же
+tap('^Настройки$')
+shot('nastroyki')
+tap('^English$')
+find('^Settings$', 60)
+shot('settings')
+adb('shell', 'input', 'keyevent', 'BACK')
+find('Physics & Math', 60)
+time.sleep(1)
+shot('home-en')
+t = ' '.join(q[0] for q in nodes())
+assert re.search(rf'2 of {CNT["f"]}', t), 'при смене языка пропал прогресс: ' + t[:500]
+ok('английский язык включается, прогресс тот же')
+tap('^Settings$')
+tap('^Русский$')
+find('^Настройки$', 60)
+tap('^Тёмная$')
+shot('nastroyki-temnye')
+tap('^Как в телефоне$')
+adb('shell', 'am', 'force-stop', PKG)
+
+# Ярлыки по долгому нажатию на иконку: открывают нужный экран, чужое значение не проходит
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '--es', 'go', 'formuly')
+find('Постоянные', 60)
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '--es', 'go', 'proverka')
+find('Начать проверку', 30)
+adb('shell', 'am', 'force-stop', PKG)
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '--es', 'go', 'nastroyki')
+find('От единиц измерения', 60)
+ok('ярлыки открывают свои экраны')
+
+# 5. Другие экраны и тёмная тема
 tap('^Справочник$')
 find('Постоянные')
 shot('spravochnik')
 tap('Плотность')
 shot('tablica')
 tap('^Учёба$')
-tap('От счёта до высшей математики')
+card('От счёта до высшей математики')
 find(f'из {CNT["m"]}')
 shot('matematika')
 adb('shell', 'cmd', 'uimode', 'night', 'yes')
@@ -206,7 +259,7 @@ adb('shell', 'input', 'keyevent', 'BACK')
 time.sleep(1)
 adb('shell', 'input', 'keyevent', 'BACK')
 time.sleep(1)
-tap('От единиц измерения')
+card('От единиц измерения')
 time.sleep(1)
 shot('temnaya-fizika')
 tap('Продолжить урок|Начать урок')
@@ -214,14 +267,8 @@ swipe(k=2)
 shot('temnaya-urok-fizika')
 adb('shell', 'cmd', 'uimode', 'night', 'no')
 
-# 5. Направления с текстами: по теме из каждого, с рисунками
-def seek(pat, k=14):
-    """Листает вниз, пока надпись не появится целиком"""
-    for _ in range(k):
-        if [q for q in nodes() if re.search(pat, q[0]) and q[1][3] < 2050]:
-            return
-        adb('shell', 'input', 'swipe', '500', '1500', '500', '700', '500')
-        time.sleep(.7)
+# 6. Направления с текстами: по теме из каждого, с рисунками
+
 
 
 for name, stage, topic, n in [('Планеты, звёзды', 'Вселенная и мультивселенная', 'Мультивселенная: какие бывают', 6), ('От единиц измерения', 'Практикум ЕНТ', 'Кванты и ядро', 4), ('Двигатель, тормоза', 'Электроника и связь', 'Процессор', 4), ('Громкие взломы', 'Защити свой проект', 'Учебная тревога', 4),
@@ -238,7 +285,7 @@ for name, stage, topic, n in [('Планеты, звёзды', 'Вселенна
     time.sleep(1)
     exact = f'^{topic}( ?\\(.*\\))?$'
     for k in range(24):                                   # короткими шагами вниз, потом вверх: длинный жест иногда проскакивает тему
-        if [q for q in nodes() if re.search(exact, q[0]) and 200 < q[1][1] and q[1][3] < 2050]:
+        if [q for q in nodes() if re.search(exact, q[0]) and 200 < q[1][1] and q[1][3] < 1980]:
             break
         a, b = ('1300', '800') if k < 12 else ('800', '1300')
         adb('shell', 'input', 'swipe', '500', a, '500', b, '500')

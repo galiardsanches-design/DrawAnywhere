@@ -5,8 +5,8 @@
   const L = []; const put = (k, o) => { L.push([k, o]); return `\n\n@@${L.length - 1}@@\n\n`; };
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const n2 = x => Math.round(x * 100) / 100;
-  const nm = x => String(Math.round(x * 1000) / 1000).replace('.', ',').replace('-', '−');
-  const svg = (w, h, b, cap) => `<figure><svg viewBox="0 0 ${n2(w)} ${n2(h)}" style="max-width:${Math.round(w)}px" role="img" aria-label="${esc(cap || 'Рисунок к объяснению')}">${b}</svg>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  const nm = x => String(Math.round(x * 1000) / 1000).replace('.', M.sep()).replace('-', '−');
+  const svg = (w, h, b, cap) => `<figure><svg viewBox="0 0 ${n2(w)} ${n2(h)}" style="max-width:${Math.round(w)}px" role="img" aria-label="${esc(cap || (G.L || String)('Рисунок к объяснению'))}">${b}</svg>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
   const txt = (x, y, s, c = '', a = 'middle') => `<text x="${n2(x)}" y="${n2(y)}" text-anchor="${a}" class="${c}">${esc(s)}</text>`;
   const line = (a, b, c = '') => `<line x1="${n2(a[0])}" y1="${n2(a[1])}" x2="${n2(b[0])}" y2="${n2(b[1])}" class="${c}"/>`;
   const COL = ['c1', 'c2', 'c3'];
