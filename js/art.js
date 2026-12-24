@@ -178,8 +178,8 @@
   S.all = o => {
     const { bg, stars, line, c, rad, e } = o, g = (id, x, y, k, rot = 0) => `<g transform="translate(${x} ${y}) scale(${k}) rotate(${rot} 200 200)">${bare(id, o)}</g>`;
     let s = bg('#24408f', '#080c24', 300, 60, '#ffb48a', .36) + stars(80, 9, .8);
-    s += c(300, 120, 190, rad(300, 120, 190, ['#ff9a6b', .3], ['#ff9a6b', 0])) + g('k', 128, -40, .8);
-    return s + g('t', 268, 176, .34) + g('c', 6, 128, .46, -10) + g('m', 96, 120, .62);
+    s += c(300, 120, 190, rad(300, 120, 190, ['#ff9a6b', .3], ['#ff9a6b', 0])) + g('k', 128, -62, .78);
+    return s + g('t', 268, 122, .34) + g('c', 4, 70, .46, -10) + g('m', 96, 66, .62);
   };
   G.art = (id, cls = '', mode = 'xMidYMid slice') => `<svg class="art ${cls}" viewBox="0 0 400 400" preserveAspectRatio="${mode}" aria-hidden="true">${make(S[id] || S.f)}</svg>`;
   G.art.ids = Object.keys(S);

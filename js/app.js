@@ -46,7 +46,7 @@
   /* ---------- Главная: направления ---------- */
   const cnt = a => a.filter(t => good(t.id)).length, tm = n => pl(n, 'тема', 'темы', 'тем');
   const doneOf = (k, n) => L('{0} из {1} {2} освоено', k, n, pl(n, 'темы', 'тем', 'тем'));
-  const card = q => { const a = inSub(q.id), k = cnt(a), s = k ? L('{0} из {1}', k, a.length) + ' ' + pl(a.length, 'темы', 'тем', 'тем') : `${a.length} ${tm(a.length)}`; return `<a class="card" data-s="${q.id}" href="#${q.h}" aria-label="${esc(`${q.t}. ${q.d} ${s}`)}">${art(q.id)}<span class="ct"><b>${q.t}</b><small>${s}</small>${k ? `<span class="pb"><i style="width:${(k / a.length * 100).toFixed(1)}%"></i></span>` : ''}</span></a>`; };
+  const card = q => { const a = inSub(q.id), k = cnt(a), s = k ? L('{0} из {1}', k, a.length) + ' ' + pl(a.length, 'темы', 'тем', 'тем') : `${a.length} ${tm(a.length)}`; return `<a class="card${q.t.length > 12 && !/ /.test(q.t) ? ' long' : ''}" data-s="${q.id}" href="#${q.h}" aria-label="${esc(`${q.t}. ${q.d} ${s}`)}">${art(q.id)}<span class="ct"><b>${q.t}</b><small>${s}</small>${k ? `<span class="pb"><i style="width:${(k / a.length * 100).toFixed(1)}%"></i></span>` : ''}</span></a>`; };
   // Направления: каждая тема энциклопедии и каждый прежний раздел
   const dirs = () => { const n = STAGES.reduce((k, x) => { const m = of(x.id).length; return k + (x.deep ? 0 : x.enc ? m : m ? 1 : 0); }, 0); return n + ' ' + pl(n, 'направление', 'направления', 'направлений'); };
   // Поиск по названию, цели, разделу и области; сначала совпадения в названии

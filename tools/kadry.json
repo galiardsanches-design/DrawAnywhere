@@ -1,94 +1,44 @@
 [
 {
-"name": "01-home-ru",
-"hash": ""
-},
-{
-"name": "02-home-scroll",
-"hash": "",
-"y": 560
-},
-{
-"name": "03-home-dark-scroll",
-"hash": "",
-"theme": "dark",
-"y": 1250
-},
-{
-"name": "04-home-fresh",
+"name": "01-fresh",
 "hash": "",
 "fresh": true
 },
 {
-"name": "05-sub-m",
-"hash": "matematika",
+"name": "02-fresh-dark-en",
+"hash": "",
+"fresh": true,
+"theme": "dark",
 "lang": "en"
 },
 {
-"name": "06-sub-n",
+"name": "03-sub-n",
 "hash": "psihologiya",
 "theme": "dark"
 },
 {
-"name": "07-les-bar",
-"hash": "tema-f11gamma",
-"lang": "en",
-"y": 1500
-},
-{
-"name": "08-ex",
-"hash": "tema-f11gamma",
-"lang": "en",
-"run": "document.querySelectorAll('.ex .btn').forEach(b=>{b.click();b.click&&b.click()})",
-"y": "#p-ex"
-},
-{
-"name": "11-zad",
-"hash": "zadachi-fskorost"
-},
-{
-"name": "12-zad-opt",
-"hash": "zadachi-zsqli",
-"theme": "dark",
-"lang": "en",
-"run": "document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.i=='1')b.click()})"
-},
-{
-"name": "13-res",
-"hash": "zadachi-f11gamma",
-"lang": "en",
-"run": "(async()=>{for(let i=0;i<12&&!document.querySelector('.res');i++){const c=P.s.cur,p=M.make(BY[c.id],c.q[c.i]);if(p.opts)document.querySelector('.opt[data-i=\"0\"]').click();else{document.querySelector('#inp').value=M.show(p).replace(/[^\\d.,−-]/g,'').replace('−','-');document.querySelector('form').requestSubmit()}await 0;const n=document.querySelector('#nxt');if(n)n.click();else{document.querySelector('[data-a=sol]').click();document.querySelector('#nxt').click()}}})()",
-"wait": 520
-},
-{
-"name": "14-tog",
-"hash": "tema-f11gamma",
-"lang": "en",
-"theme": "dark",
-"y": "#p-tog"
-},
-{
-"name": "15-narrow",
+"name": "04-cards",
 "hash": "",
-"w": 340,
-"h": 720
+"y": 1250
 },
 {
-"name": "16-wide",
-"hash": "",
-"w": 1200,
-"h": 850,
-"lang": "en"
-},
-{
-"name": "17-wide-sub",
+"name": "05-wide",
 "hash": "kosmos",
 "w": 1200,
 "h": 850
 },
 {
-"name": "18-teach",
-"hash": "tema-f11gamma",
-"y": "#p-teach"
+"name": "06-r",
+"hash": "freymy"
+},
+{
+"name": "07-w",
+"hash": "nauka"
+},
+{
+"name": "08-o",
+"hash": "parapsihologiya",
+"lang": "en",
+"theme": "dark"
 }
 ]
