@@ -78,7 +78,14 @@ def ok(s):
 def paste(st):
     """Вставляет код прогресса на главной"""
     code = base64.b64encode(json.dumps(st).encode()).decode()
-    swipe(k=25)
+    for _ in range(3):                                    # под нагрузкой быстрый жест иногда считается нажатием и открывает направление
+        swipe(k=25)
+        if [q for q in nodes() if 'Перенести или сбросить' in q[0]]:
+            break
+        print('повтор: главная не долистана')
+        adb('shell', 'am', 'force-stop', PKG)
+        start()
+        find('От единиц измерения', 60)
     tap('Перенести или сбросить')
     swipe(k=4)
     f = [q for q in nodes() if 'EditText' in q[2]] or [find('Код прогресса')]
