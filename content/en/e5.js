@@ -367,7 +367,7 @@ The shape left inside has sides of length $c$. Its angles are right angles: the 
   T({ id: 'trigostr', st, s: G, g, t: 'Sine, cosine, tangent', need: ['pifagor', 'proporcii'], goal: 'See that sine is just a ratio of sides.',
     say: R`
 Take two right triangles with the same acute angle, one small and one large. They have the same shape, and one is a scaled-up copy of the other. So **the ratios of their sides are the same** and depend only on the angle. These ratios have names.
-${fig.geo({ p: { A: [0, 0], C: [4, 0], B: [4, 3] }, s: ['AB', 'BC', 'AC'], q: ['ACB'], ar: [['C', 'A', 'B', 'α', 30]], l: { AB: 'hypotenuse', BC: 'opposite', AC: 'adjacent' }, w: 330, m: 58 })}
+${fig.geo({ p: { A: [0, 0], C: [4, 0], B: [4, 3] }, s: ['AB', 'BC', 'AC'], q: ['ACB'], ar: [['C', 'A', 'B', 'α', 30]], l: { AB: 'hypotenuse', BC: 'opposite', AC: 'adjacent' }, w: 330, m: 66 })}
 $$\sin\alpha=\frac{\text{opposite}}{\text{hypotenuse}},\quad \cos\alpha=\frac{\text{adjacent}}{\text{hypotenuse}},\quad \tan \alpha=\frac{\text{opposite}}{\text{adjacent}}$$
 A sine of 0.6 means that the opposite leg is 60% of the hypotenuse. **The tangent is the slope.** A road sign that says “12% grade” is telling you that $\tan \alpha=0.12$: for every 100 m forward, the road climbs 12 m.
 

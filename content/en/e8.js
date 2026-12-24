@@ -44,7 +44,7 @@ $\sqrt{x+7}=x+1$. It’s tempting to square both sides: $x+7=x^2+2x+1$, $x^2+x-6
 Let’s check. $x=2$: $\sqrt9=3$, correct. $x=-3$: $\sqrt4=2$, but the right side is $-2$. Wrong!
 
 **Where did the extra root come from?** The squares of $2$ and $-2$ are the same, so squaring erased the difference. That’s why you **must check** afterward.
-${fig.plot({ f: [x => Math.sqrt(x + 7), x => x + 1, x => -Math.sqrt(x + 7)], x: [-7.5, 5], y: [-4.5, 5.5], p: [[2, 3, '2', [6, 16]], [-3, -2, 'extra', [10, 14], 1]] })}
+${fig.plot({ f: [x => Math.sqrt(x + 7), x => x + 1, x => -Math.sqrt(x + 7)], x: [-7.5, 5], y: [-4.5, 5.5], p: [[2, 3, '2', [6, 16]], [-3, -2, 'extra', [-9, 16], 1]] })}
 **You can skip the check** if you write down a condition right away: a root is never negative, so the right side can’t be negative either.
 $$\sqrt A=B\Leftrightarrow\begin{cases}A=B^2\\B\ge0\end{cases}$$
 
@@ -238,7 +238,7 @@ For a power, the exponent **goes up** by 1, and you divide by the new exponent.
   T({ id: 'integral', st, s: AN, g, t: 'Definite integrals, area, volume', need: ['pervoobr'], goal: 'See an integral as a sum of thin strips.',
     say: R`
 You drive at a constant 60 km/h for 2 hours. The distance is $60\cdot2$, the area of the rectangle under the speed graph. But what if the speed changes? Cut the time into tiny pieces. In each piece the speed is almost constant, and the distance is a thin strip. Add up all the strips and you get the **area under the graph**. That’s an integral, and the sign $\int$ is a stretched letter S, for “sum.”
-${fig.plot({ f: [x => .25 * x * x + 1], x: [-.5, 5], y: [-.5, 7], fill: [x => .25 * x * x + 1, 0, 1, 4], p: [[1, 0, 'a', [0, 16]], [4, 0, 'b', [0, 16]]] })}
+${fig.plot({ f: [x => .25 * x * x + 1], x: [-.5, 5], y: [-.5, 7], fill: [x => .25 * x * x + 1, 0, 1, 4], p: [[1, 0, 'a', [7, 15]], [4, 0, 'b', [7, 15]]] })}
 **The fundamental theorem of calculus** (the Newton–Leibniz formula). The distance from $a$ to $b$ is the difference between two odometer readings. And the odometer is the antiderivative of the speed:
 $$\int_a^bf(x)\,dx=F(b)-F(a)$$
 $\int_1^3x^2dx=\frac{27}3-\frac13=\frac{26}3$. The constant $C$ cancels out, so we don’t write it.

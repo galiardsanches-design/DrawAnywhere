@@ -14,7 +14,7 @@
   const DRAW = {
     // f:[функции], x:[от,до], y:[от,до], p:[[x,y,'A']], v:[x…] пунктир, h:[y…], fill:[f1,f2|0,a,b], pi, lab:['y=…']
     plot(o) {
-      const [x0, x1] = o.x, [y0, y1] = o.y, m = y1 >= 100 && x0 >= 0 ? 32 : 18, W = 330, k = o.sq === false ? 0 : 1;
+      const [x0, x1] = o.x, [y0, y1] = o.y, m = y1 >= 100 && x0 >= 0 ? 32 : y1 >= 20 && x0 >= 0 ? 22 : 18, W = 330, k = o.sq === false ? 0 : 1;
       const sx = (W - 2 * m) / (x1 - x0), H = Math.min(380, Math.max(170, k ? (y1 - y0) * sx + 2 * m : 240)), sy = (H - 2 * m) / (y1 - y0);
       const X = x => m + (x - x0) * sx, Y = y => H - m - (y - y0) * sy;
       const stp = r => { const a = r / 9; const p = 10 ** Math.floor(Math.log10(a)); return [1, 2, 5, 10].map(z => z * p).find(z => z >= a); };
@@ -73,7 +73,7 @@
     },
     // Полоски дробей: rows:[[закрашено, всего, 'подпись']]
     bars(o) {
-      const W = 330, h = 32, bw = 316 - Math.max(...o.rows.map(q => (q[2] || '9/99').length)) * 9.2; let s = '';
+      const W = 330, h = 32, bw = 316 - Math.max(...o.rows.map(q => (q[2] || '9/99').replace(/%/g, '%%').length)) * 9.2; let s = '';
       o.rows.forEach(([a, b, t], j) => { const y = 6 + j * (h + 12); for (let i = 0; i < b; i++) s += `<rect x="${n2(4 + i * bw / b)}" y="${y}" width="${n2(bw / b)}" height="${h}" class="${i < a ? 'bf' : 'be'}"/>`; s += txt(bw + 14, y + 21, t || `${a}/${b}`, 'lb', 'start'); });
       return svg(W, o.rows.length * (h + 12) + 4, s, o.cap);
     },
