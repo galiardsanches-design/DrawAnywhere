@@ -15,7 +15,7 @@ for (const f of list) {
     const body = rd(file(f)).replace(/^\s*\/\/.*$/gm, '');
     body.split('\n').forEach((l, i) => { const m = l.match(/.{0,30}[а-яёА-ЯЁ]+.{0,30}/); if (m && !/\/\*ru\*\//.test(l)) er(`строка ${i + 1}: кириллица «${m[0]}»`); });
     const pack = OLD.includes(f) ? OLD : [f], A = ctx(pack.map(x => `content/${x}.js`)), B = ctx(pack.map(x => has(x) ? file(x) : `content/${x}.js`), 1);
-    const ids = new Set([...rd(`content/${f}.js`).matchAll(/\b(?:id: '|X\(\s*')([a-z0-9]+)'/g)].map(m => m[1])), J = x => JSON.stringify(x), n = x => (x || []).length;
+    const ids = new Set([...rd(`content/${f}.js`).matchAll(/\b(?:id: '|[XE]\(\s*')([a-z0-9]+)'/g)].map(m => m[1])), J = x => JSON.stringify(x), n = x => (x || []).length;
     let k = 0;
     for (const a of A.TOPICS) {
       if (!ids.has(a.id)) continue; const b = B.BY[a.id]; k++; if (!b) { er(a.id + ': темы нет'); continue; }

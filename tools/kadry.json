@@ -1,45 +1,294 @@
 [
 {
-"name": "01-cards",
+"name": "01-home-light",
 "hash": "",
-"y": 1250
-},
-{
-"name": "02-sub",
-"hash": "fizika",
-"lang": "en"
-},
-{
-"name": "03-r",
-"hash": "matematika",
-"theme": "dark"
-},
-{
-"name": "04-vm",
-"hash": "vmeste-f11gamma",
-"lang": "en"
-},
-{
-"name": "05-les-fig",
-"hash": "tema-k1saturn",
 "lang": "en",
-"y": 1200
+"theme": "light",
+"k": 3,
+"in": "34,22"
 },
 {
-"name": "06-f9",
+"name": "01-home-dark",
+"hash": "",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "02-home-subjects-light",
+"hash": "",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22",
+"y": 560
+},
+{
+"name": "02-home-subjects-dark",
+"hash": "",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22",
+"y": 560
+},
+{
+"name": "03-home-more-light",
+"hash": "",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22",
+"y": 1240
+},
+{
+"name": "03-home-more-dark",
+"hash": "",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22",
+"y": 1240
+},
+{
+"name": "04-start-light",
+"hash": "",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22",
+"fresh": true
+},
+{
+"name": "04-start-dark",
+"hash": "",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22",
+"fresh": true
+},
+{
+"name": "05-physics-light",
+"hash": "fizika",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "05-physics-dark",
+"hash": "fizika",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "06-math-light",
+"hash": "matematika",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "06-math-dark",
+"hash": "matematika",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "07-space-light",
+"hash": "kosmos",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "07-space-dark",
+"hash": "kosmos",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "08-security-light",
+"hash": "zashita",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "08-security-dark",
+"hash": "zashita",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "09-lesson-multiverse-light",
+"hash": "tema-k3multi",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "09-lesson-multiverse-dark",
+"hash": "tema-k3multi",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "10-lesson-heisenberg-light",
 "hash": "tema-kneop",
 "lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22",
 "y": 900
 },
 {
-"name": "07-code",
-"hash": "tema-zsqli",
+"name": "10-lesson-heisenberg-dark",
+"hash": "tema-kneop",
 "lang": "en",
-"y": 1100
+"theme": "dark",
+"k": 3,
+"in": "34,22",
+"y": 900
 },
 {
-"name": "08-set",
+"name": "11-lesson-gamma-example-light",
+"hash": "tema-f11gamma",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22",
+"y": "#p-ex",
+"run": "(async()=>{document.querySelectorAll('.ex .btn')[0].click();await 0;document.querySelectorAll('.ex .btn')[0].click()})()"
+},
+{
+"name": "11-lesson-gamma-example-dark",
+"hash": "tema-f11gamma",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22",
+"y": "#p-ex",
+"run": "(async()=>{document.querySelectorAll('.ex .btn')[0].click();await 0;document.querySelectorAll('.ex .btn')[0].click()})()"
+},
+{
+"name": "12-lesson-pulsars-light",
+"hash": "tema-k2neitron",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "12-lesson-pulsars-dark",
+"hash": "tema-k2neitron",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "13-problem-keypad-light",
+"hash": "zadachi-kvur",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22",
+"run": "(async()=>{for(let i=0;i<9&&!document.querySelector('.pad');i++){document.querySelector('[data-a=sol]').click();await 0;document.querySelector('#nxt').click()}P.s.cur.r=P.s.cur.r.map(()=>1);document.querySelectorAll('.dots i').forEach(x=>{if(x.className=='no')x.className='ok'})})()"
+},
+{
+"name": "13-problem-keypad-dark",
+"hash": "zadachi-kvur",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22",
+"run": "(async()=>{for(let i=0;i<9&&!document.querySelector('.pad');i++){document.querySelector('[data-a=sol]').click();await 0;document.querySelector('#nxt').click()}P.s.cur.r=P.s.cur.r.map(()=>1);document.querySelectorAll('.dots i').forEach(x=>{if(x.className=='no')x.className='ok'})})()"
+},
+{
+"name": "14-problem-options-light",
+"hash": "zadachi-k1saturn",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22",
+"run": "document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.i=='0')b.click()})"
+},
+{
+"name": "14-problem-options-dark",
+"hash": "zadachi-k1saturn",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22",
+"run": "document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.i=='0')b.click()})"
+},
+{
+"name": "15-result-light",
+"hash": "zadachi-f11gamma",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22",
+"run": "(async()=>{for(let i=0;i<12&&!document.querySelector('.res');i++){const c=P.s.cur,p=M.make(BY[c.id],c.q[c.i]);if(p.opts)document.querySelector('.opt[data-i=\"0\"]').click();else{document.querySelector('#inp').value=typeof p.a==='number'?String(p.a):M.show(p).replace(/[^\\d.,−-]/g,'').replace('−','-');document.querySelector('form').requestSubmit()}await 0;const n=document.querySelector('#nxt');if(n)n.click();else{document.querySelector('[data-a=sol]').click();document.querySelector('#nxt').click()}}})()",
+"wait": 560
+},
+{
+"name": "15-result-dark",
+"hash": "zadachi-f11gamma",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22",
+"run": "(async()=>{for(let i=0;i<12&&!document.querySelector('.res');i++){const c=P.s.cur,p=M.make(BY[c.id],c.q[c.i]);if(p.opts)document.querySelector('.opt[data-i=\"0\"]').click();else{document.querySelector('#inp').value=typeof p.a==='number'?String(p.a):M.show(p).replace(/[^\\d.,−-]/g,'').replace('−','-');document.querySelector('form').requestSubmit()}await 0;const n=document.querySelector('#nxt');if(n)n.click();else{document.querySelector('[data-a=sol]').click();document.querySelector('#nxt').click()}}})()",
+"wait": 560
+},
+{
+"name": "16-formulas-light",
+"hash": "formuly-fizika",
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "16-formulas-dark",
+"hash": "formuly-fizika",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "17-settings-light",
 "hash": "nastroyki",
-"run": "document.querySelector('.set').open=true;scrollTo(0,999)"
+"lang": "en",
+"theme": "light",
+"k": 3,
+"in": "34,22"
+},
+{
+"name": "17-settings-dark",
+"hash": "nastroyki",
+"lang": "en",
+"theme": "dark",
+"k": 3,
+"in": "34,22"
 }
 ]
