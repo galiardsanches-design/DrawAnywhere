@@ -1,44 +1,45 @@
 [
 {
-"name": "01-fresh",
-"hash": "",
-"fresh": true
-},
-{
-"name": "02-fresh-dark-en",
-"hash": "",
-"fresh": true,
-"theme": "dark",
-"lang": "en"
-},
-{
-"name": "03-sub-n",
-"hash": "psihologiya",
-"theme": "dark"
-},
-{
-"name": "04-cards",
+"name": "01-cards",
 "hash": "",
 "y": 1250
 },
 {
-"name": "05-wide",
-"hash": "kosmos",
-"w": 1200,
-"h": 850
+"name": "02-sub",
+"hash": "fizika",
+"lang": "en"
 },
 {
-"name": "06-r",
-"hash": "freymy"
-},
-{
-"name": "07-w",
-"hash": "nauka"
-},
-{
-"name": "08-o",
-"hash": "parapsihologiya",
-"lang": "en",
+"name": "03-r",
+"hash": "matematika",
 "theme": "dark"
+},
+{
+"name": "04-vm",
+"hash": "vmeste-f11gamma",
+"lang": "en"
+},
+{
+"name": "05-les-fig",
+"hash": "tema-k1saturn",
+"lang": "en",
+"y": 1200
+},
+{
+"name": "06-f9",
+"hash": "tema-kneop",
+"lang": "en",
+"y": 900
+},
+{
+"name": "07-code",
+"hash": "tema-zsqli",
+"lang": "en",
+"y": 1100
+},
+{
+"name": "08-set",
+"hash": "nastroyki",
+"run": "document.querySelector('.set').open=true;scrollTo(0,999)"
 }
 ]
