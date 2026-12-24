@@ -12,14 +12,14 @@ for (const [k, n] of Object.entries({ f: 38, m: 52, k: 11, c: 9, b: 14, g: 5, t:
   await new Promise(r => srv.listen(8123, r)); fs.mkdirSync(out, { recursive: true });
   const b = await require('puppeteer-core').launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox', '--hide-scrollbars', '--force-color-profile=srgb'] }), errs = [];
   for (const s of JSON.parse(fs.readFileSync(list, 'utf8'))) {
-    const p = await b.newPage(); p.on('pageerror', e => errs.push(s.name + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(s.name + ': ' + m.text()); });
+    const cx = await b.createBrowserContext(), p = await cx.newPage(); p.on('pageerror', e => errs.push(s.name + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(s.name + ': ' + m.text()); });
     await p.setViewport({ width: s.w || 412, height: s.h || 915, deviceScaleFactor: s.k || 1, hasTouch: true, isMobile: true });
     await p.evaluateOnNewDocument((s, seed) => { localStorage.setItem('fm-lang', s.lang || 'ru'); localStorage.setItem('fm-theme', s.theme || 'light'); if (!s.fresh && !localStorage.getItem('math-1-11')) localStorage.setItem('math-1-11', JSON.stringify({ ...seed, sub: s.sub || seed.sub })); window.Android = { haptic() { }, bars() { }, ready() { }, insets: () => s.in || '30,20' }; }, s, seed);
     await p.goto('http://localhost:8123/' + (s.hash ? '#' + s.hash : ''), { waitUntil: 'networkidle0' }); await p.evaluate(() => document.fonts.ready); await new Promise(r => setTimeout(r, 500));
     if (s.run) { await p.evaluate(s.run); await new Promise(r => setTimeout(r, s.wait || 900)); }
     if (s.y) { await p.evaluate(y => { if (typeof y === 'string') scrollBy(0, document.querySelector(y).getBoundingClientRect().top - 84); else scrollTo(0, y); }, s.y); await new Promise(r => setTimeout(r, 400)); }
     const wide = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (wide > 0) errs.push(s.name + ': шире экрана на ' + wide);
-    await p.screenshot({ path: path.join(out, s.name + '.png'), fullPage: !!s.full }); await p.close();
+    await p.screenshot({ path: path.join(out, s.name + '.png'), fullPage: !!s.full }); await cx.close();
   }
   fs.writeFileSync(path.join(out, 'oshibki.txt'), errs.join('\n') + '\n'); console.log(errs.join('\n') || 'ошибок нет'); await b.close(); srv.close();
 })();

@@ -46,7 +46,7 @@
   /* ---------- Главная: направления ---------- */
   const cnt = a => a.filter(t => good(t.id)).length, tm = n => pl(n, 'тема', 'темы', 'тем');
   const doneOf = (k, n) => L('{0} из {1} {2} освоено', k, n, pl(n, 'темы', 'тем', 'тем'));
-  const card = q => { const a = inSub(q.id), k = cnt(a), s = k ? doneOf(k, a.length) : `${a.length} ${tm(a.length)}`; return `<a class="card" data-s="${q.id}" href="#${q.h}" aria-label="${esc(`${q.t}. ${q.d} ${s}`)}">${art(q.id)}<span class="ct"><b>${q.t}</b><small>${s}</small>${k ? `<span class="pb"><i style="width:${(k / a.length * 100).toFixed(1)}%"></i></span>` : ''}</span></a>`; };
+  const card = q => { const a = inSub(q.id), k = cnt(a), s = k ? L('{0} из {1}', k, a.length) + ' ' + pl(a.length, 'темы', 'тем', 'тем') : `${a.length} ${tm(a.length)}`; return `<a class="card" data-s="${q.id}" href="#${q.h}" aria-label="${esc(`${q.t}. ${q.d} ${s}`)}">${art(q.id)}<span class="ct"><b>${q.t}</b><small>${s}</small>${k ? `<span class="pb"><i style="width:${(k / a.length * 100).toFixed(1)}%"></i></span>` : ''}</span></a>`; };
   // Направления: каждая тема энциклопедии и каждый прежний раздел
   const dirs = () => { const n = STAGES.reduce((k, x) => { const m = of(x.id).length; return k + (x.deep ? 0 : x.enc ? m : m ? 1 : 0); }, 0); return n + ' ' + pl(n, 'направление', 'направления', 'направлений'); };
   // Поиск по названию, цели, разделу и области; сначала совпадения в названии
@@ -173,7 +173,7 @@
   }
 
   /* ---------- Занятие: ряд задач ---------- */
-  const dots = c => `<div class="dots" aria-label="${L('Задача {0} из {1}', c.i + 1, c.q.length)}">${c.q.map((_, j) => `<i class="${j < c.i ? (c.r[j] ? 'ok' : 'no') : j === c.i ? 'now' : ''}"></i>`).join('')}</div>`;
+  const dots = c => `<div class="dots" aria-label="${L('Задача {0} из {1}', c.i + 1, c.q.length)}">${c.q.map((_, j) => `<i class="${j < c.i ? (c.r[j] ? 'ok' : 'no') : j === c.i ? 'at' : ''}"></i>`).join('')}</div>`;
   const frame = (back, name, c) => `${head(back, name, { close: 1 })}<main class="in work">${c ? dots(c) : ''}<div id="box"></div></main>`;
   // Итог: кольцо, заголовок и, если всё хорошо, конфетти
   const score = (k, n, win) => `<div class="big">${ring(k / n, L('{0} из {1}', `<b>${k}</b>`, n))}${win ? `<span class="cf" aria-hidden="true">${[...Array(26)].map((_, i) => `<i style="--a:${i * 137 % 360}deg;--r:${90 + i * 53 % 90}px;--t:${i % 5 * 40}ms"></i>`).join('')}</span>` : ''}</div>`;
@@ -211,7 +211,7 @@
 
   /* ---------- Повторение ---------- */
   const rows = a => `<ol class="rows">${a.map(t => `<li><a href="#tema-${t.id}">${mark(t.id)}<span>${esc(t.t)}</span><small>${subj(t.sub).t}</small></a></li>`).join('')}</ol>`;
-  const page = (s, name, body) => `<main class="in pg"><div class="now flat" data-s="${s}">${art(s)}<div class="ct"><h1>${name}</h1></div></div>${body}</main>`;
+  const page = (s, name, body) => `<main class="in pg"><div class="now flat" data-s="${s}">${art(s)}<div class="ct"><h1>${name.replace(/ (с|в|к|на|to|a) /g, ' $1\u00a0')}</h1></div></div>${body}</main>`;
   function review() {
     const due = P.due(), dn = TOPICS.filter(t => P.status(t.id) === 'done'), name = L('Повторение');
     if (!due.length) {
@@ -253,7 +253,7 @@
       const step = () => {
         const sid = SG[s].id, Q = DG[sid];
         if (j >= Q.length) { if (log.filter(x => x.s === s && !x.ok).length >= 2 || s === SG.length - 1) return end(); s++; j = 0; return step(); }
-        const [id, g] = Q[j], t = BY[id]; sepOf(t); app.innerHTML = `${head(sb.h, L('Проверка: {0}, задача {1} из {2}', SG[s].g, j + 1, Q.length), { close: 1, label: L('Выйти') })}<main class="in work"><div class="dots">${Q.map((_, i) => { const x = log.find(z => z.s === s && z.j === i); return `<i class="${x ? x.ok ? 'ok' : 'no' : i === j ? 'now' : ''}"></i>`; }).join('')}</div><div id="box"></div></main>`; scrollTo(0, 0);
+        const [id, g] = Q[j], t = BY[id]; sepOf(t); app.innerHTML = `${head(sb.h, L('Проверка: {0}, задача {1} из {2}', SG[s].g, j + 1, Q.length), { close: 1, label: L('Выйти') })}<main class="in work"><div class="dots">${Q.map((_, i) => { const x = log.find(z => z.s === s && z.j === i); return `<i class="${x ? x.ok ? 'ok' : 'no' : i === j ? 'at' : ''}"></i>`; }).join('')}</div><div id="box"></div></main>`; scrollTo(0, 0);
         problem($('#box'), t.gen[g](M.rng(r.i(1, 1e9))), { t, once: true, seed: r.i(1, 1e6), done: ok => { log.push({ s, j, id, ok }); j++; step(); } });
       };
       const end = () => {

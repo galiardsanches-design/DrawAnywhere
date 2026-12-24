@@ -78,7 +78,11 @@ def ok(s):
 def paste(st):
     """Вставляет код прогресса на главной"""
     code = base64.b64encode(json.dumps(st).encode()).decode()
-    for _ in range(3):                                    # под нагрузкой быстрый жест иногда считается нажатием и открывает направление
+    new = [q for q in nodes() if re.fullmatch('Настройки', q[0])]   # с версии 8.0 перенос прогресса живёт в настройках
+    if new:
+        tap('^Настройки$')
+        find('Тема оформления')
+    for _ in range(0 if new else 3):                                    # под нагрузкой быстрый жест иногда считается нажатием и открывает направление
         swipe(k=25)
         if [q for q in nodes() if 'Перенести или сбросить' in q[0]]:
             break
@@ -122,7 +126,9 @@ if not UP:
     print(r)
     assert 'Success' in r, 'не установилось'
 
-start()
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity')
+for _ in range(3):
+    shot('zastavka')
 find('От единиц измерения', 90)
 time.sleep(2)
 shot('glavnaya')
@@ -186,7 +192,38 @@ assert re.search(rf'2\s*из {CNT["f"]}', t) and re.search((r'5' if UP else r'2'
 shot('kod-zagruzhen')
 ok('прогресс переносится кодом')
 
-# 4. Другие экраны и тёмная тема
+# 4. Язык: английский и обратно, прогресс тот же
+tap('^Настройки$')
+shot('nastroyki')
+tap('^English$')
+find('^Settings$', 60)
+shot('settings')
+adb('shell', 'input', 'keyevent', 'BACK')
+find('Physics & Math', 60)
+time.sleep(1)
+shot('home-en')
+t = ' '.join(q[0] for q in nodes())
+assert re.search(rf'2 of {CNT["f"]}', t), 'при смене языка пропал прогресс: ' + t[:500]
+ok('английский язык включается, прогресс тот же')
+tap('^Settings$')
+tap('^Русский$')
+find('^Настройки$', 60)
+tap('^Тёмная$')
+shot('nastroyki-temnye')
+tap('^Как в телефоне$')
+adb('shell', 'am', 'force-stop', PKG)
+
+# Ярлыки по долгому нажатию на иконку: открывают нужный экран, чужое значение не проходит
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '--es', 'go', 'formuly')
+find('Постоянные', 60)
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '--es', 'go', 'proverka')
+find('Начать проверку', 30)
+adb('shell', 'am', 'force-stop', PKG)
+adb('shell', 'am', 'start', '-n', f'{PKG}/.MainActivity', '--es', 'go', "x';alert(1)//")
+find('От единиц измерения', 60)
+ok('ярлыки открывают свои экраны')
+
+# 5. Другие экраны и тёмная тема
 tap('^Справочник$')
 find('Постоянные')
 shot('spravochnik')
@@ -214,7 +251,7 @@ swipe(k=2)
 shot('temnaya-urok-fizika')
 adb('shell', 'cmd', 'uimode', 'night', 'no')
 
-# 5. Направления с текстами: по теме из каждого, с рисунками
+# 6. Направления с текстами: по теме из каждого, с рисунками
 def seek(pat, k=14):
     """Листает вниз, пока надпись не появится целиком"""
     for _ in range(k):
