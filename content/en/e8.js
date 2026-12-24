@@ -44,7 +44,7 @@ $\sqrt{x+7}=x+1$. It’s tempting to square both sides: $x+7=x^2+2x+1$, $x^2+x-6
 Let’s check. $x=2$: $\sqrt9=3$, correct. $x=-3$: $\sqrt4=2$, but the right side is $-2$. Wrong!
 
 **Where did the extra root come from?** The squares of $2$ and $-2$ are the same, so squaring erased the difference. That’s why you **must check** afterward.
-${fig.plot({ f: [x => Math.sqrt(x + 7), x => x + 1, x => -Math.sqrt(x + 7)], x: [-7.5, 5], y: [-4.5, 5.5], p: [[2, 3, '2', [6, 16]], [-3, -2, 'extra', [10, 14], 1]] })}
+${fig.plot({ f: [x => Math.sqrt(x + 7), x => x + 1, x => -Math.sqrt(x + 7)], x: [-7.5, 5], y: [-4.5, 5.5], p: [[2, 3, '2', [6, 16]], [-3, -2, 'extra', [-9, 16], 1]] })}
 **You can skip the check** if you write down a condition right away: a root is never negative, so the right side can’t be negative either.
 $$\sqrt A=B\Leftrightarrow\begin{cases}A=B^2\\B\ge0\end{cases}$$
 
@@ -65,7 +65,7 @@ $$\sqrt A=B\Leftrightarrow\begin{cases}A=B^2\\B\ge0\end{cases}$$
       { q: '$x-5\\sqrt x+6=0$', a: [4, 9], h: '$t=\\sqrt x$', s: '$t=2$ or $3$.', v: V.root(x => x - 5 * Math.sqrt(x) + 6), l: 2 },
       { q: '$\\sqrt[3]{x+1}=-2$', a: -9, h: 'Cube both sides. You don’t need to check.', s: '$x+1=-8$.', v: one(x => Math.cbrt(x + 1) + 2) },
       { q: '$\\sqrt{x+2}<x$', a: { i: '(2;∞)' }, h: '$x>0$ and $x+2<x^2$', s: '$x^2-x-2>0$ and $x>0$.', v: V.ineq(x => x + 2 >= 0 && Math.sqrt(x + 2) < x - E), l: 3 },
-      { q: '$(x-3)\\sqrt{x-1}\\ge0$', a: { i: '{1}∪[3;∞)' }, h: 'The root is never negative. When is it zero?', s: '$x=1$ works (0 = 0). Otherwise you need $x\\ge3$. A single point is written in curly brackets.', v: V.ineq(x => x >= 1 - 1e-12 && (x - 3) * Math.sqrt(Math.max(0, x - 1)) >= -1e-12), l: 3 }
+      { q: '$(x-3)\\sqrt{x-1}\\ge0$', a: { i: '{1}∪[3;∞)' }, h: 'The root is never negative. When is it zero?', s: '$x=1$ works (0 = 0). Otherwise you need $x\\ge3$. A single point is written in curly braces.', v: V.ineq(x => x >= 1 - 1e-12 && (x - 3) * Math.sqrt(Math.max(0, x - 1)) >= -1e-12), l: 3 }
     ] });
 
   T({ id: 'pokaz', st, s, g, t: 'Exponential functions and equations', need: ['kornin', 'geomprog'], goal: 'Solve anything with x in the exponent.',
@@ -197,7 +197,7 @@ $(\log_ax)'=\frac1{x\ln a}$.
       r => { const k = r.i(1, 9), x = r.i(1, 9); return { q: `$f(x)=${k === 1 ? '' : k}\\ln x$. Find $f'(${x})$.`, a: k / x, h: '$\\frac kx$', s: `$${fr(k, x)}$.`, v: a => Math.abs(V.d(z => k * Math.log(z), x) - a) < 1e-6 }; }
     ],
     tasks: [
-      { q: 'At which point does $f(x)=xe^{-x}$ have its maximum?', a: 1, h: '$f\'=e^{-x}(1-x)$', s: '$x=1$.', v: x => { const f = z => z * Math.exp(-z); return f(x) > f(x + .01) && f(x) > f(x - .01); } },
+      { q: 'At which $x$ does $f(x)=xe^{-x}$ have its maximum?', a: 1, h: '$f\'=e^{-x}(1-x)$', s: '$x=1$.', v: x => { const f = z => z * Math.exp(-z); return f(x) > f(x + .01) && f(x) > f(x - .01); } },
       { q: 'The tangent to $y=e^x$ at $x=0$ has the form $y=kx+b$. Enter $k;b$.', a: { p: [1, 1] }, h: 'The height is 1, the slope is 1.', s: '$y=x+1$.', v: q => q.p[0] === Math.exp(0) && q.p[1] === Math.exp(0) },
       { q: 'Find the minimum value of $e^{2x}-4e^x+7$.', a: 3, h: '$t=e^x$: $t^2-4t+7$', s: '$(t-2)^2+3$, and $t=2$ is possible.', v: Math.round(Math.min(...[...Array(20001)].map((_, i) => { const t = Math.exp(i / 1e4); return t * t - 4 * t + 7; })) * 1e4) / 1e4, l: 2 },
       { q: 'On which interval is $f(x)=\\frac{\\ln x}x$ increasing? Write the start and end separated by a semicolon.', a: { p: [0, Math.E] }, in: '0; e', at: '$(0;e]$', h: '$\\frac{1-\\ln x}{x^2}\\ge0$', s: '$\\ln x\\le1$, $x\\le e$.', v: q => { const f = z => Math.log(z) / z; return f(q.p[1]) > f(q.p[1] + .01) && f(q.p[1]) > f(q.p[1] - .01) && q.p[0] === 0; }, l: 3 }
@@ -231,15 +231,15 @@ For a power, the exponent **goes up** by 1, and you divide by the new exponent.
     tasks: [
       { q: 'A car’s speed is $v(t)=2t+3$ m/s. How many meters does it travel in the first 4 seconds?', a: 28, u: 'm', h: '$s=t^2+3t$, $s(0)=0$', s: '$16+12=28$.', v: Math.round(V.int(t => 2 * t + 3, 0, 4) * 1e6) / 1e6 },
       { q: '$F\'(x)=\\frac1{\\sqrt x}$, $F(1)=0$. Find $F(9)$.', a: 4, h: '$x^{-\\frac12}\\to2\\sqrt x$', s: '$2\\sqrt x-2$, which is 4 at 9.', v: Math.round(V.int(x => 1 / Math.sqrt(x), 1, 9) * 1e6) / 1e6, l: 2 },
-      { q: 'Why do we add $C$ to the answer?', opts: ['the derivative of any constant is zero, so all such functions work', 'to allow for the uncertainty', 'because $C$ is the area', 'it’s a convention with no real meaning'], h: 'Differentiate $x^2+5$ and $x^2-7$.', s: 'They all have the same derivative.' },
+      { q: 'Why do we add $C$ to the answer?', opts: ['because the derivative of a constant is zero', 'to allow for the uncertainty', 'because $C$ is the area', 'it’s a convention with no real meaning'], h: 'Differentiate $x^2+5$ and $x^2-7$.', s: 'They all have the same derivative.' },
       { q: '$\\int\\frac{x^2-1}{x-1}dx$ for $x\\ne1$. Enter the antiderivative without $C$.', a: { e: 'x^2/2+x' }, h: 'Cancel first.', s: '$\\int(x+1)dx=\\frac{x^2}2+x$.', v: a => [.3, 2.5].every(x => Math.abs(V.d(z => M.ev(M.parse(a.e), { x: z }), x) - (x * x - 1) / (x - 1)) < 1e-6), l: 2 }
     ] });
 
   T({ id: 'integral', st, s: AN, g, t: 'Definite integrals, area, volume', need: ['pervoobr'], goal: 'See an integral as a sum of thin strips.',
     say: R`
 You drive at a constant 60 km/h for 2 hours. The distance is $60\cdot2$, the area of the rectangle under the speed graph. But what if the speed changes? Cut the time into tiny pieces. In each piece the speed is almost constant, and the distance is a thin strip. Add up all the strips and you get the **area under the graph**. That’s an integral, and the sign $\int$ is a stretched letter S, for “sum.”
-${fig.plot({ f: [x => .25 * x * x + 1], x: [-.5, 5], y: [-.5, 7], fill: [x => .25 * x * x + 1, 0, 1, 4], p: [[1, 0, 'a', [0, 16]], [4, 0, 'b', [0, 16]]] })}
-**The Newton–Leibniz formula.** The distance from $a$ to $b$ is the difference between two odometer readings. And the odometer is the antiderivative of the speed:
+${fig.plot({ f: [x => .25 * x * x + 1], x: [-.5, 5], y: [-.5, 7], fill: [x => .25 * x * x + 1, 0, 1, 4], p: [[1, 0, 'a', [7, 15]], [4, 0, 'b', [7, 15]]] })}
+**The fundamental theorem of calculus** (the Newton–Leibniz formula). The distance from $a$ to $b$ is the difference between two odometer readings. And the odometer is the antiderivative of the speed:
 $$\int_a^bf(x)\,dx=F(b)-F(a)$$
 $\int_1^3x^2dx=\frac{27}3-\frac13=\frac{26}3$. The constant $C$ cancels out, so we don’t write it.
 
@@ -252,7 +252,7 @@ ${fig.plot({ f: [x => x + 2, x => x * x], x: [-2.5, 3.2], y: [-1, 6], fill: [x =
 **The volume of a solid of revolution.** Each slice is a thin disk of radius $f(x)$ and area $\pi f^2$: $V=\pi\int_a^bf^2(x)\,dx$.`,
     rule: R`$\int_a^bf\,dx=F(b)-F(a)$. Area between graphs: top minus bottom. Volume of revolution: $\pi\int_a^bf^2dx$.`,
     ex: [{ q: 'Find the area between $y=x+2$ and $y=x^2$', s: ['They intersect where $x^2-x-2=0$: $-1$ and 2.', 'The line is on top: $\\int_{-1}^2(x+2-x^2)dx$, $F=\\frac{x^2}2+2x-\\frac{x^3}3$.', '$F(2)=2+4-\\frac83=\\frac{10}3$, $F(-1)=\\frac12-2+\\frac13=-\\frac76$.', '$\\frac{10}3+\\frac76=\\frac{27}6$.'], a: '$4.5$' }],
-    oops: ['Subtracting the wrong way around: $F(a)-F(b)$.', 'Losing the minus when you plug the lower limit into brackets.', 'Using a single integral when the graph crosses the axis, so the pieces cancel each other out.'],
+    oops: ['Subtracting the wrong way around: $F(a)-F(b)$.', 'Losing the minus when you plug the lower limit into parentheses.', 'Using a single integral when the graph crosses the axis, so the pieces cancel each other out.'],
     gen: [
       r => { const a = r.i(-2, 1), b = a + r.i(1, 3), c = [3 * r.nz(-2, 3), 2 * r.nz(-3, 3), r.nz(-5, 5)]; const F = x => c[0] / 3 * x ** 3 + c[1] / 2 * x * x + c[2] * x; return { q: `$\\int\\limits_{${a}}^{${b}}(${poly(c)})\\,dx$`, a: F(b) - F(a), h: `$F(x)=${poly([c[0] / 3, c[1] / 2, c[2], 0])}$`, s: `$F(${b})-F(${a})=${F(b)}-${pr(F(a))}=${F(b) - F(a)}$.`, v: Math.round(V.int(x => pv(c, x), a, b) * 1e6) / 1e6 }; },
       r => { const p = r.i(-3, 1), q = p + r.i(1, 4); const A = (q - p) ** 3 / 6; return { q: `Find the area of the region bounded by the parabola $y=${poly([1, -p - q, p * q])}$ and the $x$-axis.`, a: A, h: `The roots are $${p}$ and $${q}$. The region is below the axis, so put a minus in front.`, s: `$-\\int_{${p}}^{${q}}(${poly([1, -p - q, p * q])})dx=${fr((q - p) ** 3, 6)}$.`, v: z => Math.abs(V.int(x => -(x - p) * (x - q), p, q) - z) < 1e-6, l: 2 }; }
@@ -301,7 +301,7 @@ People used to say, “$3-5$ doesn’t exist.” Then they invented negative num
 
 Let’s call the new number $i$ and agree that $i^2=-1$. There are no other new rules, only ordinary algebra.
 
-**A complex number** is $z=a+bi$, where $a$ is the real part and $b$ is the imaginary part. We add them like polynomials and multiply them like brackets, but write $-1$ in place of $i^2$:
+**A complex number** is $z=a+bi$, where $a$ is the real part and $b$ is the imaginary part. We add them like polynomials and multiply them like expressions in parentheses, but write $-1$ in place of $i^2$:
 $$(2+3i)(1-4i)=2-8i+3i-12i^2=14-5i$$
 **The conjugate** is $\bar z=a-bi$. The product $z\bar z=a^2+b^2$ is an ordinary number. So to divide, multiply the top and bottom by the conjugate, just as you do with roots.
 
@@ -316,7 +316,7 @@ ${fig.plot({ x: [-3, 5], y: [-4, 4], s: [[0, 0, 3, 2], [0, 0, 3, -2, 'ds']], p: 
     ex: [{ q: '$\\frac{5+i}{2-3i}$', s: ['Multiply by $2+3i$. The bottom is $4+9=13$.', 'The top is $10+15i+2i+3i^2=7+17i$.'], a: '$\\frac7{13}+\\frac{17}{13}i$' }],
     oops: ['Writing $i^2=1$.', 'Working out the absolute value as $a+b$.'],
     gen: [
-      r => { const [a, b, c, d] = [r.nz(-5, 5), r.nz(-5, 5), r.nz(-5, 5), r.nz(-5, 5)], w = r.i(0, 2), z = (p, q) => `${p}${q < 0 ? '-' : '+'}${Math.abs(q) === 1 ? '' : Math.abs(q)}i`; const A = [[a + c, b + d], [a - c, b - d], [a * c - b * d, a * d + b * c]][w]; return { q: `$(${z(a, b)})${['+', '-', '\\cdot'][w]}(${z(c, d)})$. Enter the real and imaginary parts separated by a semicolon.`, a: { p: A }, h: w === 2 ? 'Expand the brackets, $i^2=-1$.' : 'Take each part separately.', s: `$(${A[0]};\\ ${A[1]})$.`, v: q => { if (w < 2) return q.p[0] - a === (w ? -c : c) && q.p[1] - b === (w ? -d : d); return Math.abs(Math.hypot(...q.p) - Math.hypot(a, b) * Math.hypot(c, d)) < 1e-9 && Math.abs(Math.cos(Math.atan2(q.p[1], q.p[0]) - Math.atan2(b, a) - Math.atan2(d, c)) - 1) < 1e-9 || !q.p[0] && !q.p[1]; } }; },
+      r => { const [a, b, c, d] = [r.nz(-5, 5), r.nz(-5, 5), r.nz(-5, 5), r.nz(-5, 5)], w = r.i(0, 2), z = (p, q) => `${p}${q < 0 ? '-' : '+'}${Math.abs(q) === 1 ? '' : Math.abs(q)}i`; const A = [[a + c, b + d], [a - c, b - d], [a * c - b * d, a * d + b * c]][w]; return { q: `$(${z(a, b)})${['+', '-', '\\cdot'][w]}(${z(c, d)})$. Enter the real and imaginary parts separated by a semicolon.`, a: { p: A }, h: w === 2 ? 'Expand the parentheses, $i^2=-1$.' : 'Take each part separately.', s: `$(${A[0]};\\ ${A[1]})$.`, v: q => { if (w < 2) return q.p[0] - a === (w ? -c : c) && q.p[1] - b === (w ? -d : d); return Math.abs(Math.hypot(...q.p) - Math.hypot(a, b) * Math.hypot(c, d)) < 1e-9 && Math.abs(Math.cos(Math.atan2(q.p[1], q.p[0]) - Math.atan2(b, a) - Math.atan2(d, c)) - 1) < 1e-9 || !q.p[0] && !q.p[1]; } }; },
       r => { const [a, b, c] = r.p([[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25], [6, 8, 10], [20, 21, 29]]), w = r.p([1, -1]), u = r.p([1, -1]); return { q: `Find $|${a * u}${w < 0 ? '-' : '+'}${b}i|$.`, a: c, h: 'It’s the distance to zero.', s: `$\\sqrt{${a * a}+${b * b}}=${c}$.`, v: Math.hypot(a, b) }; }
     ],
     tasks: [
@@ -355,7 +355,7 @@ If $k>0$, it grows; if $k<0$, it dies away.
       { q: 'A substance decays by the law $y\'=-ky$, and in 5 years its amount halved. What fraction will be left after 15 years?', a: 1 / 8, h: 'Halve it three times.', s: '$\\left(\\frac12\\right)^3$.', v: Math.exp(-Math.log(2) / 5 * 15), l: 2 }
     ] });
 
-  T({ id: 'prizma', st, s: G, g, t: 'Prisms and parallelepipeds', need: ['stereo2', 'ploshadi'], goal: 'Find the surface area and volume of any “column”.',
+  T({ id: 'prizma', st, s: G, g, t: 'Prisms and parallelepipeds', need: ['stereo2', 'ploshadi'], goal: 'Find the surface area and volume of any “column.”',
     say: R`
 **A prism** is a polygon dragged along a line segment. It has two identical bases, and its lateral faces are parallelograms. If you drag it straight up, it’s a **right** prism, and the lateral faces are rectangles. A **regular** prism is a right prism with a regular polygon as its base.
 ${fig.geo({ p: { A: [0, 0], B: [3.4, 0], C: [4.4, 1.2], K: [0, 3.2], L: [3.4, 3.2], M: [4.4, 4.4] }, s: ['AB', 'BC', 'AK', 'BL', 'CM', 'KL', 'LM', 'KM'], d: ['AC'], hide: ['A', 'B', 'C', 'K', 'L', 'M'], l: { AK: 'h' }, h: 190 })}

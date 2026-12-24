@@ -5,7 +5,7 @@
 
   T({ id: 'minus', st, s, g, t: 'Adding and subtracting negatives', need: ['plusminus'], goal: 'Stop guessing the signs.',
     say: R`
-Negative numbers are debts, freezing temperatures, floors below ground. On the number line they sit to the left of zero.
+Negative numbers are debts, temperatures below zero, floors below ground. On the number line they sit to the left of zero.
 ${fig.line({ x: [-7, 6], arc: [[3, -4, '−7']], p: [[3, ''], [-4, '']], cap: '3 − 7 = −4: start at 3, go 7 left' })}
 **Adding a number** means walking along the line: plus goes right, minus goes left. That’s enough to solve any problem:
 
@@ -19,9 +19,9 @@ ${fig.line({ x: [-7, 6], arc: [[3, -4, '−7']], p: [[3, ''], [-4, '']], cap: '3
 
 And the other way around: adding a debt makes you poorer: $4+(-6)=4-6=-2$.
 
-**Comparing.** Further right means larger: $-3>-8$. Three degrees below zero is warmer than eight below.`,
-    rule: R`$a-(-b)=a+b$, $a+(-b)=a-b$. Same signs: add and keep that sign. Different signs: ignore the signs, subtract the smaller from the larger, and use the sign of the number that’s further from zero.`,
-    ex: [{ q: '$-7-(-12)+(-9)$', s: ['Get rid of the double signs: $-7+12-9$.', '$-7+12=5$.', '$5-9=-4$.'], a: '$-4$' }, { q: 'It was $-14°$ in the morning. By lunchtime it got 9° warmer, and by night 6° colder. What’s the temperature now?', s: ['$-14+9=-5$.', '$-5-6=-11$.'], a: '$-11°$' }],
+**Comparing.** Farther right means larger: $-3>-8$. Three degrees below zero is warmer than eight below.`,
+    rule: R`$a-(-b)=a+b$, $a+(-b)=a-b$. Same signs: add and keep that sign. Different signs: ignore the signs, subtract the smaller from the larger, and use the sign of the number that’s farther from zero.`,
+    ex: [{ q: '$-7-(-12)+(-9)$', s: ['Get rid of the double signs: $-7+12-9$.', '$-7+12=5$.', '$5-9=-4$.'], a: '$-4$' }, { q: 'It was $-14°$ in the morning. By noon it was 9° warmer, and then by night it dropped 6°. What’s the temperature now?', s: ['$-14+9=-5$.', '$-5-6=-11$.'], a: '$-11°$' }],
     oops: ['Using “two minuses make a plus” on $-3-8$. Here you have two debts in a row, so the answer is $-11$. The rule only works when two signs stand next to each other: $-(-8)$.'],
     gen: [
       r => { const a = r.nz(-20, 20), b = r.i(1, 25), m = r.i(0, 1); return { q: `$${a}${m ? '-' : '+'}${b}$`, a: m ? a - b : a + b, h: `Start at $${a}$ and go ${b} to the ${m ? 'left' : 'right'}.`, s: `From $${a}$, go ${b} to the ${m ? 'left' : 'right'}: $${m ? a - b : a + b}$.`, v: m ? -(b - a) : b - -a }; },
@@ -31,7 +31,7 @@ And the other way around: adding a debt makes you poorer: $4+(-6)=4-6=-2$.
     tasks: [
       { q: 'A submarine was at a depth of 120 m. It rose 45 m, then went down 80 m. What’s its height relative to sea level now? (Depth has a minus sign.)', a: -155, u: 'm', h: 'The start is $-120$.', s: '$-120+45-80=-155$.', v: -120 + 45 - 80 },
       { q: 'Find $x$: $x+17=5$', a: -12, h: 'Subtract 17 from 5.', s: '$5-17=-12$. Check: $-12+17=5$.', v: 5 - 17 },
-      { q: 'Which number is the smallest?', opts: ['$-2.5$', '$-2\\frac14$', '$-\\frac94-(-1)$', '$-2$'], h: 'The one furthest left on the number line.', s: '$-2.5<-2.25<-2<-1.25$.', v: Math.min(-2.5, -2.25, -9 / 4 + 1, -2) === -2.5, l: 2 },
+      { q: 'Which number is the smallest?', opts: ['$-2.5$', '$-2\\frac14$', '$-\\frac94-(-1)$', '$-2$'], h: 'The one farthest left on the number line.', s: '$-2.5<-2.25<-2<-1.25$.', v: Math.min(-2.5, -2.25, -9 / 4 + 1, -2) === -2.5, l: 2 },
       { q: '$-1+2-3+4-5+\\ldots+20$', a: 10, h: 'Split it into pairs: $(-1+2)$, $(-3+4)$…', s: 'Each pair gives 1, and there are 10 pairs.', v: [...Array(20)].reduce((x, _, i) => x + (i % 2 ? i + 1 : -i - 1), 0), l: 3 },
       { q: '$-\\frac23+\\frac14$', a: -5 / 12, h: 'The common denominator is 12.', s: '$-\\frac8{12}+\\frac3{12}=-\\frac5{12}$.', v: -2 / 3 + 1 / 4, l: 2 }
     ] });
@@ -50,10 +50,10 @@ Here’s another way to see it: multiplying by $-1$ means **turning around on th
 
 **Many factors.** Count the minus signs: an even number of them gives a plus, an odd number gives a minus.
 
-**Powers and brackets.** $(-3)^2=(-3)(-3)=9$, but $-3^2=-(3\cdot 3)=-9$. In the second case only the 3 is squared. This is the most common mistake in high school math.`,
+**Powers and parentheses.** $(-3)^2=(-3)(-3)=9$, but $-3^2=-(3\cdot 3)=-9$. In the second case only the 3 is squared. This is the most common mistake in high school math.`,
     rule: R`Same signs: plus. Different signs: minus. $(-a)^2=a^2$, but $-a^2$ keeps its minus.`,
     ex: [{ q: '$-2^2-(-5)\\cdot(-3)+(-8)\\div(-2)$', s: ['$-2^2=-4$: the square applies only to the 2.', '$(-5)\\cdot(-3)=15$ with a minus in front: $-15$.', '$(-8)\\div(-2)=4$.', '$-4-15+4=-15$.'], a: '$-15$' }],
-    oops: ['$-3^2=9$. No: without brackets the minus stays outside, so you get $-9$.'],
+    oops: ['$-3^2=9$. No: without parentheses the minus stays outside, so you get $-9$.'],
     gen: [
       r => { const a = r.nz(-12, 12), b = r.i(-12, -2); return { q: R`$${a}\cdot(${b})$`, a: a * b, h: 'First work out the sign, then multiply the numbers.', s: `The signs are ${a < 0 ? 'the same, so it’s a plus' : 'different, so it’s a minus'}: $${a * b}$.`, v: -a * -b }; },
       r => { const b = r.nz(-9, 9), k = r.nz(-12, 12); return { q: `$${b * k}\\div ${pr(b)}$`, a: k, h: 'The sign follows the same rule as in multiplication.', s: `$${pr(k)}\\cdot ${pr(b)}=${b * k}$, so the answer is $${k}$.`, v: b * k / b }; },
@@ -62,7 +62,7 @@ Here’s another way to see it: multiplying by $-1$ means **turning around on th
     tasks: [
       { q: '$(-1)^{15}+(-1)^{20}$', a: 0, h: 'An even power gives a plus, an odd power gives a minus.', s: '$-1+1=0$.', v: (-1) ** 15 + (-1) ** 20 },
       { q: '$\\left(-\\frac23\\right)\\cdot\\frac{9}{10}$', a: -3 / 5, h: 'Cancel 3 with 9 and 2 with 10.', s: '$-\\frac{2\\cdot 9}{3\\cdot 10}=-\\frac35$.', v: -2 / 3 * .9 },
-      { q: 'Find the value of $-x^2+3x$ when $x=-2$', a: -10, h: 'Put the number in brackets when you substitute: $-(-2)^2$.', s: '$-(-2)^2+3\\cdot(-2)=-4-6=-10$.', v: (x => -(x ** 2) + 3 * x)(-2), l: 2 },
+      { q: 'Find the value of $-x^2+3x$ when $x=-2$', a: -10, h: 'Put the number in parentheses when you substitute: $-(-2)^2$.', s: '$-(-2)^2+3\\cdot(-2)=-4-6=-10$.', v: (x => -(x ** 2) + 3 * x)(-2), l: 2 },
       { q: 'The product of five numbers is negative. How many of them can be negative?', opts: ['1, 3 or 5', 'only 1', '2 or 4', 'any number'], h: 'You get a minus when the number of minus signs is odd.', s: 'The odd numbers up to five are 1, 3 and 5.', v: [1, 3, 5].every(k => (-1) ** k < 0) && [0, 2, 4].every(k => (-1) ** k > 0), l: 2 },
       { q: '$(-0.5)^3$', a: -.125, h: 'Three minus signs.', s: '$-0.125$.', v: -.5 * .5 * .5, l: 2 }
     ] });
@@ -79,15 +79,15 @@ The $-a$ here scares a lot of people. But when $a=-5$, it’s $-(-5)=5$, a posit
 
 **The distance between two numbers** on the line is $|a-b|$. Between $-3$ and $4$: $|-3-4|=|-7|=7$. The order doesn’t matter: $|4-(-3)|=7$.
 ${fig.line({ x: [-5, 6], arc: [[-3, 4, '7']], p: [[-3, ''], [4, '']] })}
-**So read $|x-2|$ as “the distance from $x$ to 2”**, and $|x+3|=|x-(-3)|$ as “the distance from $x$ to $-3$”. Remember this translation: it will solve half of your future problems.
+**So read $|x-2|$ as “the distance from $x$ to 2,”** and $|x+3|=|x-(-3)|$ as “the distance from $x$ to $-3$.” Remember this translation: it will solve half of your future problems.
 
 **Your first equation.** $|x|=4$: which numbers are at a distance of 4 from zero? There are two: $4$ and $-4$. But $|x|=-4$ has no solutions, because distance is never negative.`,
     rule: R`$|a|\ge 0$, $|-a|=|a|$, $|a-b|$ is the distance between $a$ and $b$. $|ab|=|a|\cdot|b|$.`,
-    ex: [{ q: '$|{-7}|-|3-8|\\cdot 2$', s: ['Absolute value works like brackets: do what’s inside first.', '$|-7|=7$, $|3-8|=|-5|=5$.', '$7-5\\cdot 2=-3$. The whole answer can be negative, even though the absolute values themselves can’t.'], a: '$-3$' }, { q: 'Solve $|x-2|=5$', s: ['Read it as: the distance from $x$ to 2 is 5.', 'Go 5 steps right from 2: 7. Go left: $-3$.', 'Check: $|7-2|=5$, $|-3-2|=|-5|=5$.'], a: '$x=7$ or $x=-3$' }],
+    ex: [{ q: '$|{-7}|-|3-8|\\cdot 2$', s: ['Absolute value works like parentheses: do what’s inside first.', '$|-7|=7$, $|3-8|=|-5|=5$.', '$7-5\\cdot 2=-3$. The whole answer can be negative, even though the absolute values themselves can’t.'], a: '$-3$' }, { q: 'Solve $|x-2|=5$', s: ['Read it as: the distance from $x$ to 2 is 5.', 'Go 5 steps right from 2: 7. Go left: $-3$.', 'Check: $|7-2|=5$, $|-3-2|=|-5|=5$.'], a: '$x=7$ or $x=-3$' }],
     oops: ['Calculating $|3-8|$ as $3+8$. Absolute value doesn’t turn the minus inside into a plus. It acts on the final result.', 'Losing the second solution: $|x|=4$ gives both 4 and $-4$.'],
     gen: [
       r => { const a = r.nz(-15, 15), b = r.nz(-15, 15); return { q: `$|${a}${sg(b)}|$`, a: Math.abs(a + b), h: 'First calculate what’s inside.', s: `$|${a + b}|=${Math.abs(a + b)}$.`, v: Math.max(a + b, -a - b) }; },
-      r => { const a = r.i(2, 12), b = r.i(2, 9), c = r.i(2, 9), d = r.i(2, 5); return { q: R`$|-${a}|-|${b}-${b + c}|\cdot ${d}$`, a: a - c * d, h: 'Absolute values are like brackets, so do them first.', s: R`$${a}-${c}\cdot ${d}=${a - c * d}$.`, v: Math.abs(-a) - Math.abs(b - b - c) * d, l: 2 }; },
+      r => { const a = r.i(2, 12), b = r.i(2, 9), c = r.i(2, 9), d = r.i(2, 5); return { q: R`$|-${a}|-|${b}-${b + c}|\cdot ${d}$`, a: a - c * d, h: 'Absolute values are like parentheses, so do them first.', s: R`$${a}-${c}\cdot ${d}=${a - c * d}$.`, v: Math.abs(-a) - Math.abs(b - b - c) * d, l: 2 }; },
       r => { const a = r.nz(-9, 9), d = r.i(1, 12); return { q: `Solve: $|x${sg(-a)}|=${d}$. Enter both solutions, separated by a semicolon.`, a: [a + d, a - d], h: `How far is $x$ from $${a}$?`, s: `From $${a}$, go ${d} to the right: $${a + d}$, and to the left: $${a - d}$.`, v: V.root(x => Math.abs(x - a) - d), l: 2 }; }
     ],
     tasks: [
@@ -103,7 +103,7 @@ ${fig.line({ x: [-5, 6], arc: [[-3, 4, '7']], p: [[-3, ''], [4, '']] })}
     say: R`
 A **ratio** tells you how many times bigger one thing is than another: $12:8=\frac{12}{8}=\frac32$. For every 3 parts of the first there are 2 parts of the second.
 
-A **proportion** says that two ratios are equal: $\frac ab=\frac cd$. Multiply both sides by $bd$ and the fractions disappear: $ad=bc$. That’s “cross-multiplying”, and now you know where it comes from.
+A **proportion** says that two ratios are equal: $\frac ab=\frac cd$. Multiply both sides by $bd$ and the fractions disappear: $ad=bc$. That’s “cross-multiplying,” and now you know where it comes from.
 
 **Direct proportion:** when one doubles, so does the other. If 5 kg cost 2,000, then 8 kg cost $x$:
 $$\frac{5}{8}=\frac{2000}{x},\qquad x=\frac{8\cdot 2000}{5}=3200$$
@@ -130,32 +130,32 @@ ${fig.model({ rows: [['60,000', [1, '12', 1], [1, '12', 1], [1, '12'], [1, '12']
       { q: 'The ratio of women to men in a class is 3 : 5, and there are 8 more men than women. How many students are there altogether?', a: 32, h: 'The difference in parts: $5-3=2$.', s: 'Two parts are 8, so one part is 4. There are 8 parts in total: 32.', v: 8 / (5 - 3) * 8, l: 3 }
     ] });
 
-  T({ id: 'bukvy', st, s, g, t: 'Letters instead of numbers', need: ['minusmul'], goal: 'Expand brackets and combine like terms with ease.',
+  T({ id: 'bukvy', st, s, g, t: 'Letters instead of numbers', need: ['minusmul'], goal: 'Expand parentheses and combine like terms with ease.',
     say: R`
-A letter is a number that hasn’t been named yet. $5x$ means “five times $x$”. You don’t write the multiplication sign before a letter.
+A letter is a number that hasn’t been named yet. $5x$ means “five times $x$.” You don’t write the multiplication sign before a letter.
 
 **Like terms.** $5x+3x$ is five of something plus three more of the same thing: $8x$. But you can’t combine $5x+3$: that’s five boxes of unknown weight and three separate kilograms. So you leave it as it is.
 
-**Expanding brackets** is the distributive law. $3(x+4)$ is three sets of “x and four”: $3x+12$.
+**Expanding parentheses** is the distributive law. $3(x+4)$ is three sets of “x and four”: $3x+12$.
 ${fig.area({ cols: [[3, 'x'], [2, '4']], rows: [[2, '3']], in: [['3x', '12']] })}
-**A minus in front of a bracket.** $-(x-4)$ is $(-1)\cdot(x-4)=-x+4$. Every sign inside changes. It’s like real life: taking away “a paycheck minus a fine” means taking away the paycheck and giving back the fine.
+**A minus in front of parentheses.** $-(x-4)$ is $(-1)\cdot(x-4)=-x+4$. Every sign inside changes. It’s like real life: taking away “a paycheck minus a fine” means taking away the paycheck and giving back the fine.
 
 **Factoring out** is the same thing in reverse: $6x+15=3(2x+5)$. Look for something that divides every term.
 
-**Substituting a number** means replacing the letter with it. If the number is negative, always put it in brackets. $2x^2-x$ when $x=-3$: $2\cdot(-3)^2-(-3)=18+3=21$.`,
+**Substituting a number** means replacing the letter with it. If the number is negative, always put it in parentheses. $2x^2-x$ when $x=-3$: $2\cdot(-3)^2-(-3)=18+3=21$.`,
     rule: R`$a(b+c)=ab+ac$, $-(a-b)=-a+b$. You can only add terms with identical letter parts.`,
-    ex: [{ q: 'Simplify: $4(2x-3)-(5x-7)$', s: ['First bracket: $8x-12$.', 'Second one, with the minus: $-5x+7$.', 'Like terms: $8x-5x=3x$ and $-12+7=-5$.'], a: '$3x-5$' }],
-    oops: ['Changing the sign of the first term only: $-(5x-7)\\ne -5x-7$.', 'Adding $5x+3=8x$. Try $x=1$: you get 8 on the left and 8 on the right. But with $x=2$ it’s 13 and 16.'],
+    ex: [{ q: 'Simplify: $4(2x-3)-(5x-7)$', s: ['First parentheses: $8x-12$.', 'Second one, with the minus: $-5x+7$.', 'Like terms: $8x-5x=3x$ and $-12+7=-5$.'], a: '$3x-5$' }],
+    oops: ['Changing the sign of the first term only: $-(5x-7)\\ne -5x-7$.', 'Writing $5x+3=8x$. Try $x=1$: you get 8 on the left and 8 on the right. But with $x=2$ it’s 13 and 16.'],
     gen: [
       r => { const a = r.i(2, 9), b = r.nz(-9, 9), c = r.nz(-9, 9), d = r.nz(-9, 9); return { q: `Simplify: $${a}x${sg(b)}${sg(c)}x${sg(d)}$`, a: { e: `${a + c}*x+(${b + d})`, f: 'sum' }, at: `$${poly([a + c, b + d])}$`, h: 'Add up everything with x, then add up the numbers separately.', s: `$${a}x${sg(c)}x=${poly([a + c, 0])}$, $${b}${sg(d)}=${b + d}$. The answer is $${poly([a + c, b + d])}$.`, v: V.same(`${a}*x+(${b})+(${c})*x+(${d})`) }; },
-      r => { const k = r.i(2, 8), a = r.i(1, 6), b = r.nz(-9, 9); return { q: `Expand: $${k}(${poly([a, b])})$`, a: { e: `${k * a}*x+(${k * b})`, f: 'sum' }, at: `$${poly([k * a, k * b])}$`, h: 'Multiply each term in the bracket.', s: `$${k}\\cdot ${a === 1 ? '' : a}x=${k * a}x$, $${k}\\cdot ${pr(b)}=${k * b}$.`, v: V.same(`${k}*(${a}*x+(${b}))`) }; },
-      r => { const k = r.i(2, 6), a = r.i(2, 5), b = r.nz(-7, 7), m = r.i(2, 5), c = r.nz(-7, 7); return { q: `Simplify: $${k}(${poly([a, b])})-${m}(${poly([1, c])})$`, a: { e: `${k * a - m}*x+(${k * b - m * c})`, f: 'sum' }, at: `$${poly([k * a - m, k * b - m * c])}$`, h: `The second bracket is multiplied by $-${m}$, so both of its signs change.`, s: `$${poly([k * a, k * b])}${poly([-m, -m * c])}=${poly([k * a - m, k * b - m * c])}$.`, v: V.same(`${k}*(${a}*x+(${b}))-${m}*(x+(${c}))`), l: 2 }; },
-      r => { const a = r.i(2, 5), b = r.nz(-6, 6), c = r.nz(-9, 9), x = r.i(-5, -1); return { q: `Find the value of $${poly([a, b, c])}$ when $x=${x}$.`, a: a * x * x + b * x + c, h: 'Put the negative number in brackets when you substitute.', s: `$${a}\\cdot ${x * x}${sg(b)}\\cdot(${x})${sg(c)}=${a * x * x}${sg(b * x)}${sg(c)}=${a * x * x + b * x + c}$.`, v: (a * x + b) * x + c, l: 2 }; }
+      r => { const k = r.i(2, 8), a = r.i(1, 6), b = r.nz(-9, 9); return { q: `Expand: $${k}(${poly([a, b])})$`, a: { e: `${k * a}*x+(${k * b})`, f: 'sum' }, at: `$${poly([k * a, k * b])}$`, h: 'Multiply each term in the parentheses.', s: `$${k}\\cdot ${a === 1 ? '' : a}x=${k * a}x$, $${k}\\cdot ${pr(b)}=${k * b}$.`, v: V.same(`${k}*(${a}*x+(${b}))`) }; },
+      r => { const k = r.i(2, 6), a = r.i(2, 5), b = r.nz(-7, 7), m = r.i(2, 5), c = r.nz(-7, 7); return { q: `Simplify: $${k}(${poly([a, b])})-${m}(${poly([1, c])})$`, a: { e: `${k * a - m}*x+(${k * b - m * c})`, f: 'sum' }, at: `$${poly([k * a - m, k * b - m * c])}$`, h: `The second set of parentheses is multiplied by $-${m}$, so both of its signs change.`, s: `$${poly([k * a, k * b])}${poly([-m, -m * c])}=${poly([k * a - m, k * b - m * c])}$.`, v: V.same(`${k}*(${a}*x+(${b}))-${m}*(x+(${c}))`), l: 2 }; },
+      r => { const a = r.i(2, 5), b = r.nz(-6, 6), c = r.nz(-9, 9), x = r.i(-5, -1); return { q: `Find the value of $${poly([a, b, c])}$ when $x=${x}$.`, a: a * x * x + b * x + c, h: 'Put the negative number in parentheses when you substitute.', s: `$${a}\\cdot ${x * x}${sg(b)}\\cdot(${x})${sg(c)}=${a * x * x}${sg(b * x)}${sg(c)}=${a * x * x + b * x + c}$.`, v: (a * x + b) * x + c, l: 2 }; }
     ],
     tasks: [
       { q: 'A ride costs $a$ tenge, and Madi gets 50 tenge off every ride. How much will 6 rides cost Madi?', opts: ['$6(a-50)$', '$6a-50$', '$a-50\\cdot 6$', '$6a+300$'], h: 'The discount applies to every ride.', s: 'One ride is $a-50$, so six rides are $6(a-50)=6a-300$.', v: 6 * (120 - 50) === 420, l: 1 },
       { q: 'Factor out the greatest common factor: $12x-18$', a: { e: '6*(2*x-3)', f: 'prod', n: 1 }, h: 'What’s the largest number that divides both 12 and 18?', s: '$6(2x-3)$.', v: V.same('12*x-18'), l: 2 },
-      { q: 'Simplify: $5a-2b-(3a-4b)$', a: { e: '2*a+2*b' }, h: 'Change both signs in the second bracket.', s: '$5a-2b-3a+4b=2a+2b$.', v: V.same('5*a-2*b-(3*a-4*b)'), l: 2 },
+      { q: 'Simplify: $5a-2b-(3a-4b)$', a: { e: '2*a+2*b' }, h: 'Change both signs in the second parentheses.', s: '$5a-2b-3a+4b=2a+2b$.', v: V.same('5*a-2*b-(3*a-4*b)'), l: 2 },
       { q: 'One side of a rectangle is $x$ cm, and the other is 5 cm longer. Write its perimeter.', a: { e: '4*x+10', f: 'sum' }, h: 'The other side is $x+5$.', s: '$2(x+x+5)=4x+10$.', v: V.same('x+x+x+5+x+5'), l: 2 }
     ] });
 
@@ -165,7 +165,7 @@ An equation is a balanced scale. You can do **the same thing** to both sides, an
 $$2x+3=11$$
 Take 3 off each side: $2x=8$. Halve both sides: $x=4$.
 
-**Why the sign changes when you move a term.** There’s no magic here. We subtracted 3 from both sides: the $+3$ disappeared on the left, and a $-3$ appeared on the right. For short, people say “move it over and change the sign”.
+**Why the sign changes when you move a term.** There’s no magic here. We subtracted 3 from both sides: the $+3$ disappeared on the left, and a $-3$ appeared on the right. For short, people say “move it over and change the sign.”
 
 **x on both sides.** $5x-7=2x+8$. Collect the x’s on the left and the numbers on the right: $5x-2x=8+7$, $3x=15$, $x=5$.
 
@@ -174,27 +174,27 @@ Take 3 off each side: $2x=8$. Halve both sides: $x=4$.
 **Checking** takes 10 seconds and catches almost every mistake: put your answer into the **original** equation. $5\cdot 5-7=18$ and $2\cdot 5+8=18$. They match.
 
 **Special cases.** If you end up with $0\cdot x=5$, there are no solutions: zero can’t turn into five. If you get $0\cdot x=0$, any number works.`,
-    rule: R`Clear the fractions → expand the brackets → x’s to the left, numbers to the right (changing signs) → combine like terms → divide by the number in front of $x$.`,
-    ex: [{ q: '$3(x-2)-4=2(5-x)$', s: ['Brackets: $3x-6-4=10-2x$, so $3x-10=10-2x$.', 'Move the terms: $3x+2x=10+10$.', '$5x=20$, $x=4$.', 'Check: $3\\cdot 2-4=2$ and $2\\cdot 1=2$.'], a: '$x=4$' }, { q: '$\\frac{x+1}{4}-\\frac{x-2}{6}=1$', s: ['Multiply everything by 12. $12\\div 4=3$ and $12\\div 6=2$, so $3(x+1)-2(x-2)=12$.', 'Watch the minus: $3x+3-2x+4=12$.', '$x+7=12$, $x=5$.'], a: '$x=5$' }],
+    rule: R`Clear the fractions → expand the parentheses → x’s to the left, numbers to the right (changing signs) → combine like terms → divide by the number in front of $x$.`,
+    ex: [{ q: '$3(x-2)-4=2(5-x)$', s: ['Parentheses: $3x-6-4=10-2x$, so $3x-10=10-2x$.', 'Move the terms: $3x+2x=10+10$.', '$5x=20$, $x=4$.', 'Check: $3\\cdot 2-4=2$ and $2\\cdot 1=2$.'], a: '$x=4$' }, { q: '$\\frac{x+1}{4}-\\frac{x-2}{6}=1$', s: ['Multiply everything by 12. $12\\div 4=3$ and $12\\div 6=2$, so $3(x+1)-2(x-2)=12$.', 'Watch the minus: $3x+3-2x+4=12$.', '$x+7=12$, $x=5$.'], a: '$x=5$' }],
     oops: ['Adding 3 in $-3x=12$ instead of dividing by $-3$. The answer is $x=-4$.', 'Multiplying by the denominator but forgetting the number that has no fraction.'],
     gen: [
       r => { const a = r.nz(-9, 9) || 2, x = r.nz(-9, 9), b = r.nz(-15, 15); const A = Math.abs(a) < 2 ? 3 : a; return { q: `$${poly([A, b])}=${A * x + b}$`, a: x, h: 'First move the number without x.', s: `$${poly([A, 0])}=${A * x + b}${sg(-b)}=${A * x}$, divide by $${A}$: $x=${x}$.`, v: a => Math.abs(A * a + b - (A * x + b)) < 1e-9 }; },
       r => { const x = r.nz(-9, 9), c = r.i(1, 5), a = c + r.i(2, 6), b = r.nz(-15, 15), d = (a - c) * x + b; return { q: `$${poly([a, b])}=${poly([c, d])}$`, a: x, h: 'x’s on one side, numbers on the other.', s: `$${poly([a - c, 0])}=${d}${sg(-b)}=${d - b}$, $x=${x}$.`, v: q => Math.abs(a * q + b - c * q - d) < 1e-9, l: 2 }; },
-      r => { const x = r.nz(-8, 8), m = r.i(1, 4), k = m + r.i(1, 3), a = r.nz(-6, 6), c = k * (x + a) - m * x; return { q: `$${k}(${poly([1, a])})-${m === 1 ? '' : m}x=${c}$`, a: x, h: 'Expand the brackets and combine like terms.', s: `$${poly([k, k * a])}${poly([-m, 0])}=${c}$, ${k - m > 1 ? `$${k - m}x=${c - k * a}$, ` : ''}$x=${x}$.`, v: q => Math.abs(k * (q + a) - m * q - c) < 1e-9, l: 2 }; },
+      r => { const x = r.nz(-8, 8), m = r.i(1, 4), k = m + r.i(1, 3), a = r.nz(-6, 6), c = k * (x + a) - m * x; return { q: `$${k}(${poly([1, a])})-${m === 1 ? '' : m}x=${c}$`, a: x, h: 'Expand the parentheses and combine like terms.', s: `$${poly([k, k * a])}${poly([-m, 0])}=${c}$, ${k - m > 1 ? `$${k - m}x=${c - k * a}$, ` : ''}$x=${x}$.`, v: q => Math.abs(k * (q + a) - m * q - c) < 1e-9, l: 2 }; },
       r => { const [p, q] = r.p([[2, 3], [3, 4], [2, 5], [4, 6], [3, 5], [2, 4]]), L = lcm(p, q), x = L * r.nz(-3, 3); const S = x / p + x / q; return { q: `$${rawfr('x', p)}+${rawfr('x', q)}=${S}$`, a: x, h: `Multiply both sides by ${L}.`, s: `$${L / p}x+${L / q}x=${S * L}$, $${L / p + L / q}x=${S * L}$, $x=${x}$.`, v: z => Math.abs(z / p + z / q - S) < 1e-9, l: 2 }; }
     ],
     tasks: [
       { q: '$0.4x-1.2=0.8$', a: 5, h: 'Multiply everything by 10 to get rid of the decimals.', s: '$4x-12=8$, $4x=20$, $x=5$.', v: V1(x => .4 * x - 2) },
-      { q: '$2(3x-1)=6x+5$. If there are no solutions, enter “none”.', a: [], h: 'Expand the brackets and see what happens to the x’s.', s: '$6x-2=6x+5$, which means $0\\cdot x=7$. That’s impossible.', v: V.root(x => 2 * (3 * x - 1) - 6 * x - 5), l: 2 },
+      { q: '$2(3x-1)=6x+5$. If there are no solutions, enter “none”.', a: [], h: 'Expand the parentheses and see what happens to the x’s.', s: '$6x-2=6x+5$, which means $0\\cdot x=7$. That’s impossible.', v: V.root(x => 2 * (3 * x - 1) - 6 * x - 5), l: 2 },
       { q: '$\\frac{2x-1}{3}-\\frac{x+2}{5}=2$', a: 41 / 7, h: 'Multiply by 15. The minus applies to the whole second fraction.', s: '$5(2x-1)-3(x+2)=30$, $10x-5-3x-6=30$, $7x=41$, $x=\\frac{41}{7}$.', v: V1(x => (2 * x - 1) / 3 - (x + 2) / 5 - 2), l: 3 },
-      { q: '$7-(3x-2)=-2(x+4)$', a: 17, h: 'Both brackets have a minus in front.', s: '$7-3x+2=-2x-8$, $9-3x=-2x-8$, $-x=-17$, $x=17$.', v: V1(x => 7 - (3 * x - 2) + 2 * (x + 4)), l: 2 },
+      { q: '$7-(3x-2)=-2(x+4)$', a: 17, h: 'Both parentheses have a minus in front.', s: '$7-3x+2=-2x-8$, $9-3x=-2x-8$, $-x=-17$, $x=17$.', v: V1(x => 7 - (3 * x - 2) + 2 * (x + 4)), l: 2 },
       { q: 'For what $x$ are $5x-3$ and $2x+9$ equal?', a: 4, h: 'Set them equal to each other.', s: '$3x=12$, $x=4$.', v: V1(x => 5 * x - 3 - 2 * x - 9) }
     ] });
   function V1(f) { return a => Math.abs(f(a)) < 1e-9; }
 
   T({ id: 'uravmodul', st, s, g, t: 'Absolute value equations', need: ['modul', 'uravn'], goal: 'Solve absolute value equations using distance and using two cases.',
     say: R`
-**Method 1: distance.** $|x-3|=5$ means “$x$ is at a distance of 5 from 3”. That gives you $8$ and $-2$ right away.
+**Method 1: distance.** $|x-3|=5$ means “$x$ is at a distance of 5 from 3.” That gives you $8$ and $-2$ right away.
 
 **Method 2: two cases.** An absolute value is 5 when what’s inside is $5$ or $-5$, and never otherwise. So
 $$|2x-1|=7\quad\Rightarrow\quad 2x-1=7\ \text{ or }\ 2x-1=-7$$
@@ -232,12 +232,12 @@ The hard part of a word problem isn’t the arithmetic. It’s translating from 
 
 - **What to call $x$.** Pick the quantity that makes the others easiest to write. It’s usually the smaller one.
 - **Write the rest in terms of $x$.** “5 more” is $x+5$. “3 times as many” is $3x$. “20% of” is $0.2x$. If there are 40 in total and the first is $x$, then the second is $40-x$.
-- **Find what’s equal.** Look for words like “in total”, “together”, “the same”, “became equal”, “this many more than”. They’re your $=$ sign.
+- **Find what’s equal.** Look for words like “in total,” “together,” “the same,” “became equal,” “this many more than.” They’re your $=$ sign.
 - **Solve it and answer the question.** The question may not be about $x$.
 
 Example. *Two groups have 58 students, and the first has 6 more than the second. How many are in each?* The second is $x$, the first is $x+6$. Together: $x+x+6=58$, $x=26$. The answer: 32 and 26.
 ${fig.model({ rows: [['second', [5, 'x']], ['first', [5, 'x'], [1.3, '6', 1]]] })}
-**A table helps** with motion, shopping, work and mixtures. It has three columns: “per one”, “how many” and “total”. You fill in two of them and get the third by multiplying.
+**A table helps** with motion, shopping, work and mixtures. It has three columns: “per unit,” “how many” and “total.” You fill in two of them and get the third by multiplying.
 
 **Ages.** In 5 years **both** the father and the son will be 5 years older.`,
     rule: 'Name the unknown → write the rest → find what equals what → solve → check against the story, not against the equation.',
@@ -273,7 +273,7 @@ Square bracket: the number is included. Round bracket: it isn’t. Infinity alwa
 
 **A system** of two inequalities asks for numbers that satisfy **both**. Draw both on one number line and take the overlap. $x>1$ and $x\le 6$ together give $(1;6]$.`,
     rule: R`When you divide by a negative number, flip the sign. A system (“and”) is an intersection. An “or” is a union, $\cup$.`,
-    ex: [{ q: '$5-2(x-1)\\le 13$', s: ['Brackets: $5-2x+2\\le 13$, so $7-2x\\le 13$.', '$-2x\\le 6$.', 'Divide by $-2$ and flip the sign: $x\\ge -3$.', 'Check with 0: $5+2=7\\le 13$ is true, and 0 really is greater than $-3$.'], a: '$[-3;\\infty)$' }, { q: 'Solve the system: $2x-1>3$ and $10-x\\ge 4$', s: ['First: $x>2$.', 'Second: $-x\\ge -6$, $x\\le 6$.', 'The overlap: greater than 2 and at most 6.'], a: '$(2;6]$' }],
+    ex: [{ q: '$5-2(x-1)\\le 13$', s: ['Parentheses: $5-2x+2\\le 13$, so $7-2x\\le 13$.', '$-2x\\le 6$.', 'Divide by $-2$ and flip the sign: $x\\ge -3$.', 'Check with 0: $5+2=7\\le 13$ is true, and 0 really is greater than $-3$.'], a: '$[-3;\\infty)$' }, { q: 'Solve the system: $2x-1>3$ and $10-x\\ge 4$', s: ['First: $x>2$.', 'Second: $-x\\ge -6$, $x\\le 6$.', 'The overlap: greater than 2 and at most 6.'], a: '$(2;6]$' }],
     oops: ['Forgetting to flip the sign when dividing by a negative.', 'Flipping the inequality when moving a term. Moving a term changes that term’s sign, not the inequality sign.'],
     gen: [
       r => { const a = r.i(2, 7), x = r.i(-8, 8), b = r.nz(-12, 12), k = r.i(0, 3), S = ['<', '>', '\\le', '\\ge'][k]; const i = [`(-∞;${x})`, `(${x};∞)`, `(-∞;${x}]`, `[${x};∞)`][k]; const F = [(p, q) => p < q - 1e-9, (p, q) => p > q + 1e-9, (p, q) => p <= q + 1e-9, (p, q) => p >= q - 1e-9][k]; return { q: `$${poly([a, b])}${S}${a * x + b}$`, a: { i }, h: 'Solve it like an equation, then write the interval.', s: `$${a}x${S}${a * x}$, $x${S}${x}$.`, v: V.ineq(z => F(a * z + b, a * x + b)) }; },
@@ -302,7 +302,7 @@ ${fig.plot({ f: [], s: [[0, 0, 2, 120], [2, 120, 3, 120], [3, 120, 5, 0]], x: [0
 - **the steeper, the faster**. On the way there $120\div 2=60$ km/h, and on the way back it’s also $120\div 2=60$ km/h.`,
     rule: 'Point (x; y): first right or left, then up or down. The steepness of a distance graph is the speed.',
     ex: [{ q: 'Reflect the point $M(-3;4)$ across the $y$-axis. What point do you get?', s: ['The mirror is vertical, so the height stays the same: $y=4$.', 'Right and left swap: $x=3$.'], a: '$(3;4)$' }],
-    oops: ['Mixing up the order of the coordinates.', 'Reading a flat part of a distance graph as “driving steadily”. It actually means standing still.'],
+    oops: ['Mixing up the order of the coordinates.', 'Reading a flat part of a distance graph as “driving steadily.” It actually means standing still.'],
     gen: [
       r => { const a = r.nz(-7, 7), b = r.nz(-7, 7), k = r.i(0, 2); return { q: `Reflect the point $A(${a};${b})$ ${['across the $x$-axis', 'across the $y$-axis', 'through the origin'][k]}. What point do you get? Enter both coordinates.`, a: { p: [[a, -b], [-a, b], [-a, -b]][k] }, h: ['The height changes.', 'Right and left swap.', 'The point goes to the other side of the origin, the same distance away. What happens to the sign of each coordinate?'][k], s: `$(${[[a, -b], [-a, b], [-a, -b]][k].join(';\\ ')})$.`, v: q => k === 0 ? q.p[0] === a && q.p[1] + b === 0 : k === 1 ? q.p[1] === b && q.p[0] + a === 0 : q.p[0] + a === 0 && q.p[1] + b === 0 }; },
       r => { const a = r.i(-6, 0), b = r.i(1, 7), c = r.i(-5, 5), h = r.i(0, 1); return { q: `Find the length of the segment between $(${h ? c : a};${h ? a : c})$ and $(${h ? c : b};${h ? b : c})$.`, a: b - a, h: 'One coordinate is the same, so the segment runs along an axis.', s: `$|${b}-${pr(a)}|=${b - a}$.`, v: Math.hypot(b - a, 0) }; }

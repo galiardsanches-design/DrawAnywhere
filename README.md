@@ -2,7 +2,7 @@
 
 Большой учебник и тренажёр на русском языке: физика и математика с нуля и до высшей, космос и мультивселенная, программирование, ИИ, защита от взлома, разговор под давлением. 363 направления и второй том с практикой, всего 841 урок. Удобно с телефона, работает без интернета. Интерфейс на русском и английском, светлая и тёмная тема.
 
-**In English:** a big offline textbook and trainer for Android: physics and math from zero, space, chemistry, technology, programming, AI, security, psychology. Switch the language in Settings. The interface and all lesson titles are in English; lessons are being translated part by part, and the ones not translated yet open in Russian with a note.
+**In English:** a big offline textbook and trainer for Android: physics and math from zero, space, chemistry, technology, programming, AI, security, psychology. Switch the language in Settings. The interface and all 841 lessons are available in English.
 
 ## Скачать на Android
 
@@ -33,7 +33,7 @@
 
 В каждой теме: объяснение простыми словами, сравнение, примеры из жизни, рисунки, разборы по шагам, «решаем вместе» (шаг делаешь ты, приложение проверяет), типичные ошибки, раздел «объясни другому» и задачи с проверкой, подсказкой и решением. Генераторы каждый раз дают новые числа.
 
-Язык и тема меняются в настройках, прогресс у обоих языков общий. Урок без перевода открывается на русском с пометкой.
+Язык и тема меняются в настройках, прогресс у обоих языков общий. Все уроки есть на обоих языках.
 
 Ещё есть стартовая проверка, повторение через 3 дня, неделю, три недели и два месяца, справочник формул и таблиц и перенос прогресса кодом. Прогресс хранится на устройстве (`localStorage`).
 

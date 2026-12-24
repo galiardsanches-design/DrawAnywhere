@@ -111,9 +111,9 @@ If $|a|>1$, the sine and cosine equations have no solutions.`,
 
   T({ id: 'trigmetod', st, s: TR, g, t: 'Methods for solving trig equations', need: ['triguravn', 'drobrac'], goal: 'Reduce a hard equation to a basic one.',
     say: R`
-Every equation has to be brought to the form $\sin x=a$. There are only a few ways to do it.
+Your goal is always to bring the equation to the form $\sin x=a$. There are only a few ways to do it.
 
-**1. Substitution.** Write everything in terms of one function. $2\sin^2x+3\cos x-3=0$. Replace $\sin^2x=1-\cos^2x$: $-2\cos^2x+3\cos x-1=0$. Let $t=\cos x$: $2t^2-3t+1=0$, so $t=1$ or $t=\frac12$. Now go back: $x=2\pi n$, $x=\pm\frac\pi3+2\pi n$.
+**1. Substitution.** Write everything in terms of one function. $2\sin^2x+3\cos x-3=0$. Replace $\sin^2x$ with $1-\cos^2x$: $-2\cos^2x+3\cos x-1=0$. Let $t=\cos x$: $2t^2-3t+1=0$, so $t=1$ or $t=\frac12$. Now go back: $x=2\pi n$, $x=\pm\frac\pi3+2\pi n$.
 
 After the substitution, **throw out any $|t|>1$**.
 
@@ -251,7 +251,7 @@ ${fig.area({ cols: [[4, 'u'], [1, 'u′']], rows: [[3, 'v'], [1, 'v′']], in: [
     oops: ['$(uv)\'=u\'v\'$ is wrong. Test it on $x\\cdot x$: $1\\cdot1\\ne2x$.', 'Forgetting to multiply by the derivative of the inner function.', 'Writing 1 as the derivative of a constant. $5\'=0$.'],
     gen: [
       r => { const c = [r.nz(-5, 5), r.nz(-6, 6), r.nz(-9, 9), r.nz(-9, 9)]; if (r.i(0, 1)) c.shift(); const d = dpoly(c); return { q: `Find the derivative: $f(x)=${poly(c)}$`, a: { e: d.map((k, i) => `(${k})*x^${d.length - 1 - i}`).join('+').replace(/\*x\^0/, ''), f: 'sum' }, at: `$${poly(d)}$`, h: 'Take each term separately. The constant disappears.', s: `$${poly(d)}$.`, v: a => [1.3, -.7, 2.2].every(x => Math.abs(V.d(z => pv(c, z), x) - M.ev(M.parse(a.e), { x })) < 1e-4) }; },
-      r => { const k = r.i(2, 5), b = r.nz(-5, 5), n = r.i(2, 5), x = b < 0 ? Math.round(-b / k) + r.i(0, 1) : -Math.round(b / k); const v = n * k * (k * x + b) ** (n - 1); return { q: `$f(x)=(${poly([k, b])})^{${n}}$. Find $f'(${x})$.`, a: v, h: 'The outer function is the power, the inner one is the bracket.', s: R`$f'=${n}(${poly([k, b])})^{${n - 1}}\cdot ${k}$, and at $x=${x}$ that’s ${v < 0 ? `$${v}$` : v}.`, v: Math.round(V.d(z => (k * z + b) ** n, x, 1e-4) * 100) / 100, l: 2 }; },
+      r => { const k = r.i(2, 5), b = r.nz(-5, 5), n = r.i(2, 5), x = b < 0 ? Math.round(-b / k) + r.i(0, 1) : -Math.round(b / k); const v = n * k * (k * x + b) ** (n - 1); return { q: `$f(x)=(${poly([k, b])})^{${n}}$. Find $f'(${x})$.`, a: v, h: 'The outer function is the power, the inner one is in the parentheses.', s: R`$f'=${n}(${poly([k, b])})^{${n - 1}}\cdot ${k}$, and at $x=${x}$ that’s ${v < 0 ? `$${v}$` : v}.`, v: Math.round(V.d(z => (k * z + b) ** n, x, 1e-4) * 100) / 100, l: 2 }; },
       r => { const L = [['3\\sin x', '3\\cos x', x => 3 * Math.sin(x), x => 3 * Math.cos(x)], ['\\cos4x', '-4\\sin4x', x => Math.cos(4 * x), x => -4 * Math.sin(4 * x)], ['x\\cos x', '\\cos x-x\\sin x', x => x * Math.cos(x), x => Math.cos(x) - x * Math.sin(x)], ['\\sin^2x', '\\sin2x', x => Math.sin(x) ** 2, x => Math.sin(2 * x)], ['\\frac{1}{x^2}', '-\\frac{2}{x^3}', x => x ** -2, x => -2 * x ** -3], ['\\sqrt{3x+1}', '\\frac{3}{2\\sqrt{3x+1}}', x => Math.sqrt(3 * x + 1), x => 1.5 / Math.sqrt(3 * x + 1)], ['\\sin(x^2)', '2x\\cos(x^2)', x => Math.sin(x * x), x => 2 * x * Math.cos(x * x)], ['\\frac{x}{x+1}', '\\frac{1}{(x+1)^2}', x => x / (x + 1), x => (x + 1) ** -2]]; const i = r.i(0, L.length - 1), W = { 0: ['-3\\cos x', '3\\sin x', '\\cos3x'], 1: ['4\\sin4x', '-\\sin4x', '-4\\sin x'], 2: ['-\\sin x', '\\cos x+x\\sin x', 'x\\sin x'], 3: ['2\\cos x', '\\cos^2x', '2\\sin x'], 4: ['\\frac{1}{2x}', '-\\frac{2}{x}', '\\frac{2}{x^3}'], 5: ['\\frac{1}{2\\sqrt{3x+1}}', '\\frac{3}{\\sqrt{3x+1}}', '3\\sqrt{3x+1}'], 6: ['\\cos(x^2)', '\\cos(2x)', '2\\sin x\\cos x'], 7: ['1', '\\frac{x}{(x+1)^2}', '-\\frac{1}{(x+1)^2}'] }[i]; return { q: `Find the derivative: $f(x)=${L[i][0]}$`, opts: [`$${L[i][1]}$`, ...W.map(w => `$${w}$`)], h: ['The constant comes out in front.', 'Don’t forget the derivative of $4x$.', 'Use the product rule.', 'The outer function is the square.', '$x^{-2}$', '$\\sqrt u$ gives $\\frac{u\'}{2\\sqrt u}$', 'The inner function is $x^2$.', 'Use the quotient rule.'][i], s: `$${L[i][1]}$.`, v: [.4, 1.1].every(x => Math.abs(V.d(L[i][2], x) - L[i][3](x)) < 1e-6), l: 2 }; }
     ],
     tasks: [
@@ -259,7 +259,7 @@ ${fig.area({ cols: [[4, 'u'], [1, 'u′']], rows: [[3, 'v'], [1, 'v′']], in: [
       { q: '$f(x)=4\\sqrt x$. Find $f\'(4)$.', a: 1, h: '$\\frac4{2\\sqrt x}$', s: '$\\frac2{\\sqrt4}=1$.', v: Math.round(V.d(x => 4 * Math.sqrt(x), 4) * 1e6) / 1e6 },
       { q: '$f(x)=\\sin2x$. Find $f\'(0)$.', a: 2, h: '$2\\cos2x$', s: '$2\\cdot1=2$.', v: Math.round(V.d(x => Math.sin(2 * x), 0) * 1e6) / 1e6 },
       { q: 'For which $x$ is the derivative of $f(x)=x^3-12x$ equal to zero?', a: [-2, 2], h: '$3x^2-12=0$', s: '$x^2=4$.', v: V.root(x => 3 * x * x - 12) },
-      { q: '$f(x)=(x-1)(x-2)(x-3)$. Find $f\'(2)$.', a: -1, h: 'You can expand the brackets, or you can notice that one factor is zero at $x=2$.', s: 'Let $u=x-2$, $v=(x-1)(x-3)$. $f\'=u\'v+uv\'$, where $u\'=1$, and $u$ is zero at $x=2$. That leaves $(2-1)(2-3)=-1$.', v: Math.round(V.d(x => (x - 1) * (x - 2) * (x - 3), 2) * 1e6) / 1e6, l: 3 }
+      { q: '$f(x)=(x-1)(x-2)(x-3)$. Find $f\'(2)$.', a: -1, h: 'You can expand the parentheses, or you can notice that one factor is zero at $x=2$.', s: 'Let $u=x-2$, $v=(x-1)(x-3)$. $f\'=u\'v+uv\'$, where $u\'=1$, and $u$ is zero at $x=2$. That leaves $(2-1)(2-3)=-1$.', v: Math.round(V.d(x => (x - 1) * (x - 2) * (x - 3), 2) * 1e6) / 1e6, l: 3 }
     ] });
 
   T({ id: 'kasat', st, s: AN, g, t: 'Tangents, velocity and acceleration', need: ['proizvprav'], goal: 'Write the equation of a tangent and solve motion problems.',
@@ -303,7 +303,7 @@ $f(x)=x^3-3x^2$. $f'=3x^2-6x=3x(x-2)$. The signs are plus, minus, plus.
 ${fig.line({ bare: 1, x: [-3, 5], p: [[0, '0'], [2, '2']], signs: [[-1.5, '↗'], [1, '↘', 'rt'], [3.5, '↗']] })}
 The maximum is at 0: $f(0)=0$. The minimum is at 2: $f(2)=-4$.
 ${fig.plot({ f: [x => x ** 3 - 3 * x * x], x: [-2, 4], y: [-6, 5], p: [[0, 0, 'max', [-8, -8]], [2, -4, 'min', [8, 14]]] })}
-**The maximum on an interval.** The candidates are the critical points inside and the **endpoints**. Work out $f$ at all of them and choose. You don’t need the signs.
+**The maximum on an interval.** The candidates are the critical points inside and the **endpoints**. Work out $f$ at all of them and pick the largest. You don’t need the signs.
 
 **Optimization problems:** write the quantity you want to maximize in terms of one variable. Find the derivative, set it equal to zero, and check that the answer makes sense.
 

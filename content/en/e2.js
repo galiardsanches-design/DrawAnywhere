@@ -59,14 +59,14 @@ Cut every piece in two: now there are twice as many parts, and you’ve taken tw
       { q: 'What fraction of an hour is 25 minutes? Simplify your answer.', a: 5 / 12, h: 'An hour has 60 minutes.', s: '$\\frac{25}{60}=\\frac{5}{12}$.', v: 25 / 60 },
       { q: 'A class has 28 students, and 12 of them are women. What fraction of the class are men?', a: 4 / 7, h: 'First find the number of men.', s: 'There are 16 men. $\\frac{16}{28}=\\frac47$.', v: (28 - 12) / 28 },
       { q: 'Write $\\frac{47}{6}$ as a mixed number. Type it like this: 2 1/3.', a: 47 / 6, h: 'How many times does 6 fit into 47?', s: '$47=6\\cdot 7+5$, so it’s $7\\frac56$.', v: 7 + 5 / 6 },
-      { q: 'Which fraction is exactly halfway between $\\frac13$ and $\\frac12$ on the number line?', a: 5 / 12, h: 'Write both with the denominator 12.', s: '$\\frac13=\\frac4{12}$, $\\frac12=\\frac6{12}$. Halfway between them is $\\frac5{12}$.', v: (1 / 3 + 1 / 2) / 2, l: 3 }
+      { q: 'Which fraction is exactly halfway between $\\frac13$ and $\\frac12$ on the number line?', a: 5 / 12, h: 'Write both with a denominator of 12.', s: '$\\frac13=\\frac4{12}$, $\\frac12=\\frac6{12}$. Halfway between them is $\\frac5{12}$.', v: (1 / 3 + 1 / 2) / 2, l: 3 }
     ] });
 
   T({ id: 'drobplus', st, s, g, t: 'Adding and subtracting fractions', need: ['drobi'], goal: 'See why you need a common denominator, and add without mistakes.',
     say: R`
 $\frac27+\frac37=\frac57$. It’s like “two apples plus three apples”: the parts are the same size, so you add how many there are. The denominator doesn’t change, because the size of a part is still the same.
 
-But you can’t add $\frac12+\frac13$ this way: halves and thirds are different sizes. You need to cut both into equal pieces.
+But you can’t add $\frac12+\frac13$ this way: halves and thirds are different sizes. You need to cut both into pieces of the same size.
 ${fig.bars({ rows: [[1, 2, '1/2 = 3/6'], [1, 3, '1/3 = 2/6'], [5, 6, '5/6']] })}
 The pieces that fit into both a half and a third are sixths: 6 is divisible by 2 and by 3. So the common denominator is the LCM of the denominators.
 
@@ -83,7 +83,7 @@ Here’s what to do:
     gen: [
       r => { const q = r.i(5, 15), a = r.i(1, q - 2), b = r.i(1, q - 1 - a); return { q: `$${rawfr(a, q)}+${rawfr(b, q)}$`, a: (a + b) / q, h: 'The parts are the same size. Add the numerators and check whether you can simplify.', s: `$${rawfr(a + b, q)}${gcd(a + b, q) > 1 ? '=' + fr(a + b, q) : ''}$.`, v: a / q + b / q }; },
       r => { const [a, b] = cop(r, 2, 9); let c, d; do[c, d] = cop(r, 2, 9); while (d === b); const L = lcm(b, d); return { q: `$${rawfr(a, b)}+${rawfr(c, d)}$`, a: (a * L / b + c * L / d) / L, h: `The common denominator is ${L}.`, s: `$${rawfr(a * L / b, L)}+${rawfr(c * L / d, L)}=${rawfr(a * L / b + c * L / d, L)}${gcd(a * L / b + c * L / d, L) > 1 ? '=' + fr(a * L / b + c * L / d, L) : ''}$.`, v: a / b + c / d, l: 2 }; },
-      r => { let a, b, c, d; do { [a, b] = cop(r, 3, 10); [c, d] = cop(r, 3, 10); } while (d === b || c / d >= a / b); const L = lcm(b, d), n = a * L / b - c * L / d; return { q: `$${rawfr(a, b)}-${rawfr(c, d)}$`, a: n / L, h: `Write both with the denominator ${L}.`, s: `$${rawfr(a * L / b, L)}-${rawfr(c * L / d, L)}=${rawfr(n, L)}${gcd(n, L) > 1 ? '=' + fr(n, L) : ''}$.`, v: a / b - c / d, l: 2 }; }
+      r => { let a, b, c, d; do { [a, b] = cop(r, 3, 10); [c, d] = cop(r, 3, 10); } while (d === b || c / d >= a / b); const L = lcm(b, d), n = a * L / b - c * L / d; return { q: `$${rawfr(a, b)}-${rawfr(c, d)}$`, a: n / L, h: `Write both with a denominator of ${L}.`, s: `$${rawfr(a * L / b, L)}-${rawfr(c * L / d, L)}=${rawfr(n, L)}${gcd(n, L) > 1 ? '=' + fr(n, L) : ''}$.`, v: a / b - c / d, l: 2 }; }
     ],
     tasks: [
       { q: 'You used $\\frac14$ of a full tank of gas in the morning and another $\\frac25$ of a full tank in the afternoon. What fraction of the tank is left?', a: 7 / 20, h: 'Add up what you used and subtract it from the whole tank, which is 1.', s: '$\\frac14+\\frac25=\\frac5{20}+\\frac8{20}=\\frac{13}{20}$, so $\\frac7{20}$ is left.', v: 1 - 1 / 4 - 2 / 5, l: 2 },
@@ -94,13 +94,13 @@ Here’s what to do:
 
   T({ id: 'drobmul', st, s, g, t: 'Multiplying and dividing fractions', need: ['drobplus'], goal: 'Find out why you flip the fraction when you divide.',
     say: R`
-Read $\frac23\cdot\frac45$ as “two thirds **of** four fifths”. Let’s draw a rectangle: take 4 of the 5 vertical strips and 2 of the 3 horizontal ones.
+Read $\frac23\cdot\frac45$ as “two thirds **of** four fifths.” Let’s draw a rectangle: take 4 of the 5 vertical strips and 2 of the 3 horizontal ones.
 ${fig.grid({ a: 5, b: 3, hl: [4, 2], la: '4 of 5', lb: '2 of 3' })}
 $4\cdot 2=8$ squares are shaded out of $5\cdot 3=15$. So you multiply top by top and bottom by bottom: $\frac23\cdot\frac45=\frac8{15}$.
 
 **Cancel before you multiply.** In $\frac{7}{12}\cdot\frac{8}{21}$, 7 and 21 are divisible by 7, and 8 and 12 are divisible by 4. That leaves $\frac13\cdot\frac23=\frac29$.
 
-**Division.** $3\div\frac12$ asks “how many halves are in three wholes?”. There are 6, which is $3\cdot 2$. Dividing by a half is the same as multiplying by 2.
+**Division.** $3\div\frac12$ asks “how many halves are in three wholes?” There are 6, which is $3\cdot 2$. Dividing by a half is the same as multiplying by 2.
 
 In general: how many times does $\frac25$ fit into a number? First find how many fifths there are (multiply by 5), then group them in twos (divide by 2). Together, that’s multiplying by $\frac52$. And that’s all “flipping” is.
 
@@ -108,7 +108,7 @@ The numbers $\frac25$ and $\frac52$ are called **reciprocals**, and their produc
 
 Convert mixed numbers to improper fractions first: $2\frac12\cdot\frac45=\frac52\cdot\frac45=2$.`,
     rule: R`$\frac ab\cdot\frac cd=\frac{ac}{bd}$, $\quad\frac ab\div\frac cd=\frac ab\cdot\frac dc$`,
-    ex: [{ q: '$\\frac{9}{10}\\div\\frac{3}{5}$', s: ['Flip the second fraction: $\\frac9{10}\\cdot\\frac53$.', 'Cancel 9 and 3 by 3, and 5 and 10 by 5: $\\frac32\\cdot\\frac11$.', 'Check: $\\frac32\\cdot\\frac35=\\frac9{10}$.'], a: '$\\frac32=1\\frac12$' }],
+    ex: [{ q: '$\\frac{9}{10}\\div\\frac{3}{5}$', s: ['Flip the second fraction: $\\frac9{10}\\cdot\\frac53$.', 'Divide 9 and 3 by 3, and 5 and 10 by 5: $\\frac32\\cdot\\frac11$.', 'Check: $\\frac32\\cdot\\frac35=\\frac9{10}$.'], a: '$\\frac32=1\\frac12$' }],
     oops: ['Flipping the first fraction instead of the second.', 'Looking for a common denominator to multiply. You don’t need one.', 'Thinking that division always makes a number smaller. When you divide by a fraction less than 1, it gets bigger.'],
     gen: [
       r => { const [a, b] = cop(r, 3, 12), [c, d] = cop(r, 3, 12); return { q: R`$${rawfr(a, b)}\cdot ${rawfr(c, d)}$`, a: a * c / (b * d), h: 'Top times top, bottom times bottom. Cancel diagonally first.', s: R`$${rawfr(a, b)}\cdot ${rawfr(c, d)}=${rawfr(a * c, b * d)}${gcd(a * c, b * d) > 1 ? '=' + fr(a * c, b * d) : ''}$.`, v: (a / b) * (c / d) }; },
@@ -124,7 +124,7 @@ Convert mixed numbers to improper fractions first: $2\frac12\cdot\frac45=\frac52
 
   T({ id: 'chast', st, s, g, t: 'Finding a part and finding the whole', need: ['drobmul'], goal: 'Stop guessing whether to multiply or divide.',
     say: R`
-There are two questions that people mix up all the time. (A third one, “what fraction of 28 is 12?”, is easy: $\frac{12}{28}$.)
+There are two questions that people mix up all the time. (A third one is easy. What fraction of 28 is 12? It’s $\frac{12}{28}$.)
 
 **1. You know the whole and want a part.** Find $\frac35$ of 40 students. Divide into 5 parts: $40\div 5=8$. Take 3: $8\cdot 3=24$. That’s the same as $40\cdot\frac35$.
 ${fig.model({ rows: [['40', [1, '8', 1], [1, '8', 1], [1, '8', 1], [1, '8'], [1, '8']]] })}
@@ -200,7 +200,7 @@ ${fig.model({ rows: [['8,400', [1.6, '10%', 1], [1.1, '5%', 1], [7, '85%']]] })}
     ex: [{ q: 'After a 25% discount, a jacket costs 18,000 ₸. How much did it cost before?', s: ['After the discount, 75% of the old price is left.', '75% is 18,000, so 25% is $18000\\div 3=6000$.', '100% is $6000\\cdot 4=24000$.', 'Check: $24000\\cdot 0.75=18000$.'], a: '24,000 ₸' }],
     oops: ['Adding 25% to the new price to find the old one. But the discount was taken from the old price.', 'Adding discounts together: 20% and then 10% more isn’t 30% but 28%, because $0.8\\cdot 0.9=0.72$.'],
     gen: [
-      r => { const p = r.p([5, 10, 15, 20, 25, 30, 40, 60, 75]), A = r.i(2, 45) * 20; return { q: R`Find ${p}% of ${A}.`, a: A * p / 100, h: `10% of ${A} is ${num(A / 10)}.`, s: R`$${A}\cdot ${num(p / 100)}=${num(A * p / 100)}$.`, v: A / 100 * p }; },
+      r => { const p = r.p([5, 10, 15, 20, 25, 30, 40, 60, 75]), A = r.i(2, 45) * 20; return { q: R`Find ${p}% of ${A}.`, a: A * p / 100, h: p === 10 ? 'Divide the number by 10.' : `10% of ${A} is ${num(A / 10)}.`, s: R`$${A}\cdot ${num(p / 100)}=${num(A * p / 100)}$.`, v: A / 100 * p }; },
       r => { const p = r.p([5, 10, 20, 25, 40, 50, 80]), A = r.i(2, 40) * 20; return { q: R`${p}% of a number is ${num(A * p / 100)}. Find the number.`, a: A, h: 'How much is 1%? Or another handy chunk, like 10%?', s: R`$${num(A * p / 100)}\div ${num(p / 100)}=${A}$.`, v: A * p / 100 / (p / 100), l: 2 }; },
       r => { const p = r.p([5, 10, 15, 20, 25, 30, 40]), A = r.i(4, 60) * 500, up = r.i(0, 1); return { q: `A price of ${A} ₸ ${up ? 'went up' : 'went down'} by ${p}%. What is it now?`, a: rd(A * (1 + (up ? p : -p) / 100)), u: '₸', h: `The new price is ${up ? 100 + p : 100 - p}% of the old one.`, s: R`$${A}\cdot ${num(1 + (up ? p : -p) / 100)}=${num(A * (1 + (up ? p : -p) / 100))}$.`, v: up ? A + A * p / 100 : A - A * p / 100, l: 2 }; },
       r => { const n = r.p([20, 25, 40, 50]), k = r.i(3, n - 2); return { q: `You got ${k} out of ${n} questions right. What percent is that?`, a: k / n * 100, u: '%', h: 'Divide the part by the whole and multiply by 100.', s: R`$\frac{${k}}{${n}}=${num(k / n)}$, which is ${num(k / n * 100)}%.`, v: k * 100 / n }; }
@@ -212,7 +212,7 @@ ${fig.model({ rows: [['8,400', [1.6, '10%', 1], [1.1, '5%', 1], [7, '85%']]] })}
       { q: 'The number of students grew from 160 to 200. By what percent?', a: 25, u: '%', h: 'Compare the increase with the starting number.', s: 'The increase is 40, $\\frac{40}{160}=0.25$.', v: 40 / 160 * 100, l: 2 }
     ] });
 
-  T({ id: 'srednee', st, s: 'Arithmetic', g, t: 'The mean (average)', need: ['desyat'], goal: 'See the mean as “sharing everything out equally”.',
+  T({ id: 'srednee', st, s: 'Arithmetic', g, t: 'The mean (average)', need: ['desyat'], goal: 'See the mean as “sharing everything out equally.”',
     say: R`
 The mean answers this question: if you put everything together and share it out **equally**, how much does each one get? Three people have 2, 7 and 9 apples. Together that’s 18, so an equal share is 6 each.
 ${fig.model({ rows: [['had', [2, '2', 1], [7, '7'], [9, '9', 1]], ['equal', [6, '6', 1], [6, '6'], [6, '6', 1]]] })}
@@ -229,7 +229,7 @@ There’s one rule: average speed is **the total distance divided by the total t
       r => { const n = r.i(3, 6), m = r.i(10, 40), d = r.i(1, 5), x = (m + d) * (n + 1) - m * n; return { q: `The mean of ${n} numbers is ${m}. One more number was added, and the mean became ${m + d}. What number was added?`, a: x, h: 'Find the sum before and the sum after.', s: R`$${m + d}\cdot ${n + 1}-${m}\cdot ${n}=${(m + d) * (n + 1)}-${m * n}=${x}$.`, v: m + d * (n + 1), l: 2 }; }
     ],
     tasks: [
-      { q: 'A student scored 28, 31, 35 and 30 points on four tests. What score on the fifth test would make the mean 32?', a: 36, h: 'What total do five tests need?', s: '$32\\cdot 5=160$, there are 124 so far, so 36 more are needed.', v: 32 * 5 - 28 - 31 - 35 - 30, l: 2 },
+      { q: 'A student scored 28, 31, 35 and 30 points on four tests. What score on the fifth test would make the mean 32?', a: 36, h: 'What total do five tests need?', s: '$32\\cdot 5=160$, the student has 124 so far and needs 36 more.', v: 32 * 5 - 28 - 31 - 35 - 30, l: 2 },
       { q: 'You drove the first 90 km at 90 km/h and the next 90 km at 45 km/h. What was your average speed?', a: 60, u: 'km/h', h: 'Find the time for each part.', s: '1 hour and 2 hours. $180\\div 3=60$.', v: 180 / (90 / 90 + 90 / 45), l: 2 },
       { q: 'A group of 10 people has a mean score of 30, and another group of 30 people has a mean of 38. What’s the mean for everyone together?', a: 36, h: 'Add up all the points.', s: '$300+1140=1440$, $1440\\div 40=36$.', v: (300 + 1140) / 40, l: 3 },
       { q: 'The mean of two numbers is 24, and one of them is 17. Find the other.', a: 31, h: 'The sum is twice the mean.', s: '$48-17=31$.', v: 24 * 2 - 17 }

@@ -16,7 +16,7 @@ $3407 = 3\cdot 1000 + 4\cdot 100 + 0\cdot 10 + 7$
 
 **How to compare two numbers.** First check which one has more digits. If they have the same number, go from left to right until the digits differ: $5\,832 > 5\,799$, because it has 8 hundreds against 7.`,
     rule: R`$\overline{abcd}=1000a+100b+10c+d$. To multiply a whole number by 10, 100 or 1,000, add one, two or three zeros at the end.`,
-    ex: [{ q: 'How many tens are there altogether in 60,528?', s: ['Don’t confuse “the tens digit” with “how many tens there are altogether”.', 'The digit in the tens place is 2.', 'The total number of tens is how many times 10 fits into the number. Cover the last digit and read what’s left: 6,052.'], a: '6,052 tens' }],
+    ex: [{ q: 'How many tens are there altogether in 60,528?', s: ['Don’t confuse “the tens digit” with “how many tens there are altogether.”', 'The digit in the tens place is 2.', 'The total number of tens is how many times 10 fits into the number. Cover the last digit and read what’s left: 6,052.'], a: '6,052 tens' }],
     oops: ['Losing a zero: “five thousand forty” is 5,040, not 540.'],
     gen: [
       r => { const a = r.i(1, 9), b = r.i(0, 9), c = r.i(0, 9), d = r.i(0, 9), n = a * 1000 + b * 100 + c * 10 + d, k = r.i(0, 3); const nm = ['ones', 'tens', 'hundreds', 'thousands'][k]; return { q: `Which digit is in the ${nm} place of ${n}?`, a: [d, c, b, a][k], h: 'Count the places from right to left: ones, tens, hundreds, thousands.', s: `From right to left: ones ${d}, tens ${c}, hundreds ${b}, thousands ${a}.`, v: Math.floor(n / 10 ** k) % 10 }; },
@@ -63,7 +63,7 @@ Turn the picture on its side and you get 4 columns of 6. The number of squares i
 
 **If you forget an answer, cut the rectangle.** For $7\cdot 8$, take $7\cdot 5=35$ and $7\cdot 3=21$. Together that’s 56. This rule always works: $a(b+c)=ab+ac$.
 ${fig.area({ cols: [[5, '5'], [3, '3']], rows: [[3, '7']], in: [['35', '21']] })}
-**Division** answers the question “how many times does it fit?” or “how much does each one get if we share equally?”. $24\div 6=4$, because $4\cdot 6=24$.
+**Division** answers the question “how many times does it fit?” or “how much does each one get if we share equally?” $24\div 6=4$, because $4\cdot 6=24$.
 
 **Why you can’t divide by zero.** $5\div 0$ would have to be a number that gives 5 when you multiply it by 0. But any number times 0 is 0. There’s no such number.
 
@@ -72,7 +72,7 @@ ${fig.area({ cols: [[5, '5'], [3, '3']], rows: [[3, '7']], in: [['35', '21']] })
     ex: [{ q: 'Work out $16\\cdot 25$ in your head.', s: ['Split 16 into $4\\cdot 4$, because $4\\cdot 25=100$.', '$16\\cdot 25=4\\cdot(4\\cdot 25)=4\\cdot 100$.'], a: '400' }, { q: '58 students sit 8 to a table. How many tables do they need?', s: ['$58\\div 8$: $8\\cdot 7=56$, remainder 2.', 'Seven tables are full, but the last two students need seats as well.', 'So we round up.'], a: '8 tables' }],
     oops: ['Treating $0\\div 5$ and $5\\div 0$ as the same thing. $0\\div 5=0$, but $5\\div 0$ doesn’t exist.', 'Forgetting to think about what to do with the remainder in word problems.'],
     gen: [
-      r => { const a = r.i(3, 9), b = r.i(3, 9); return { q: R`$${a}\cdot ${b}$`, a: a * b, h: `Cut it up: $${a}\\cdot ${b}=${a}\\cdot 5${b < 5 ? '-' : '+'}${a}\\cdot ${Math.abs(b - 5)}$.`, s: `$${a}\\cdot ${b}=${a * b}$.`, v: Array(b).fill(a).reduce((x, y) => x + y) }; },
+      r => { const a = r.i(3, 9), b = r.i(3, 9); return { q: R`$${a}\cdot ${b}$`, a: a * b, h: b === 5 ? `Take half of $${a}\\cdot 10$.` : `Cut it up: $${a}\\cdot ${b}=${a}\\cdot 5${b < 5 ? '-' : '+'}${a}\\cdot ${Math.abs(b - 5)}$.`, s: `$${a}\\cdot ${b}=${a * b}$.`, v: Array(b).fill(a).reduce((x, y) => x + y) }; },
       r => { const a = r.i(3, 9), b = r.i(4, 12); return { q: `$${a * b}\\div ${a}$`, a: b, h: `What number times ${a} gives ${a * b}?`, s: `$${a}\\cdot ${b}=${a * b}$, so the answer is ${b}.`, v: a * b / a }; },
       r => { const d = r.i(4, 9), k = r.i(3, 9), o = r.i(1, d - 1), n = d * k + o; return { q: `Find the remainder when ${n} is divided by ${d}.`, a: o, h: `Find the largest number up to ${n} that divides evenly by ${d}.`, s: `$${n}=${d}\\cdot ${k}+${o}$. The remainder is ${o}.`, v: n % d, l: 2 }; }
     ],
@@ -84,35 +84,35 @@ ${fig.area({ cols: [[5, '5'], [3, '3']], rows: [[3, '7']], in: [['35', '21']] })
       { q: 'Find an easy way to calculate: $68\\cdot 7+32\\cdot 7$', a: 700, h: 'You can factor out the 7: how many sevens are there in total?', s: '$(68+32)\\cdot 7=100\\cdot 7=700$.', v: 68 * 7 + 32 * 7, l: 2 }
     ] });
 
-  T({ id: 'poryadok', st, s, g: 3, t: 'Order of operations and brackets', need: ['umndel'], goal: 'Never get confused about what to work out first.',
+  T({ id: 'poryadok', st, s, g: 3, t: 'Order of operations and parentheses', need: ['umndel'], goal: 'Never get confused about what to work out first.',
     say: R`
 What is $2+3\cdot 4$? If you go straight from left to right, you get 20. The correct answer is 14.
 
 **Why multiplication comes first.** $3\cdot 4$ is the same as $4\cdot 3$, which is $4+4+4$. Write it out: $2+3\cdot 4=2+4+4+4=14$. You need to put the groups together first and only then add.
 
-**Brackets** are for when you want a different order. Two adults and three children bought tickets at 4 tenge each. There are $2+3$ people, so $(2+3)\cdot 4=20$.
+**Parentheses** are for when you want a different order. Two adults and three children bought tickets at 4 tenge each. There are $2+3$ people, so $(2+3)\cdot 4=20$.
 
 Here’s the order:
-- first, whatever is in brackets;
+- first, whatever is in parentheses;
 - then powers ($3^2$ is $3\cdot 3=9$);
 - then multiplication and division, **from left to right**;
 - then addition and subtraction, **from left to right**.
 
 Division doesn’t outrank multiplication; they’re equal. So $24\div 6\cdot 2=4\cdot 2=8$, not $24\div 12$. In the same way, $10-4+3=6+3=9$, not $10-7$.`,
-    rule: R`Brackets → powers → $\cdot$ and $\div$ from left to right → $+$ and $-$ from left to right.`,
-    ex: [{ q: 'Calculate $60-(8+4)\\cdot 3+18\\div 6$.', s: ['Brackets: $8+4=12$. Now we have $60-12\\cdot 3+18\\div 6$.', 'Multiplication and division: $12\\cdot 3=36$, $18\\div 6=3$. Now we have $60-36+3$.', 'Left to right: $60-36=24$, $24+3=27$.'], a: '27' }],
+    rule: R`Parentheses → powers → $\cdot$ and $\div$ from left to right → $+$ and $-$ from left to right.`,
+    ex: [{ q: 'Calculate $60-(8+4)\\cdot 3+18\\div 6$.', s: ['Parentheses: $8+4=12$. Now we have $60-12\\cdot 3+18\\div 6$.', 'Multiplication and division: $12\\cdot 3=36$, $18\\div 6=3$. Now we have $60-36+3$.', 'Left to right: $60-36=24$, $24+3=27$.'], a: '27' }],
     oops: ['Reading $10-4+3$ as $10-7$. The minus sign belongs only to the 4.'],
     gen: [
       r => { const a = r.i(2, 30), b = r.i(2, 9), c = r.i(2, 9); return { q: R`$${a}+${b}\cdot ${c}$`, a: a + b * c, h: 'Multiplication first.', s: R`$${b}\cdot ${c}=${b * c}$, then $${a}+${b * c}=${a + b * c}$.`, v: eval(`${a}+${b}*${c}`) }; },
-      r => { const b = r.i(2, 9), c = r.i(2, 9), d = r.i(2, 6), a = r.i((b + c) * d, 120); return { q: R`$${a}-(${b}+${c})\cdot ${d}$`, a: a - (b + c) * d, h: 'Brackets, then multiplication, then subtraction.', s: R`$${b}+${c}=${b + c}$; $${b + c}\cdot ${d}=${(b + c) * d}$; $${a}-${(b + c) * d}=${a - (b + c) * d}$.`, v: eval(`${a}-(${b}+${c})*${d}`), l: 2 }; },
+      r => { const b = r.i(2, 9), c = r.i(2, 9), d = r.i(2, 6), a = r.i((b + c) * d, 120); return { q: R`$${a}-(${b}+${c})\cdot ${d}$`, a: a - (b + c) * d, h: 'Parentheses, then multiplication, then subtraction.', s: R`$${b}+${c}=${b + c}$; $${b + c}\cdot ${d}=${(b + c) * d}$; $${a}-${(b + c) * d}=${a - (b + c) * d}$.`, v: eval(`${a}-(${b}+${c})*${d}`), l: 2 }; },
       r => { const c = r.i(2, 6), b = r.i(2, 6), k = r.i(2, 9), a = b * k; return { q: R`$${a}\div ${b}\cdot ${c}$`, a: k * c, h: 'Division and multiplication have equal rank. Go from left to right.', s: R`$${a}\div ${b}=${k}$, $${k}\cdot ${c}=${k * c}$.`, v: eval(`${a}/${b}*${c}`), l: 2 }; }
     ],
     tasks: [
-      { q: '$(15+9)\\div(11-5)$', a: 4, h: 'Both brackets first, then divide.', s: '$24\\div 6=4$.', v: (15 + 9) / (11 - 5) },
+      { q: '$(15+9)\\div(11-5)$', a: 4, h: 'Both parentheses first, then divide.', s: '$24\\div 6=4$.', v: (15 + 9) / (11 - 5) },
       { q: '$100-20\\cdot 3+8\\div 4$', a: 42, h: 'Start with $20\\cdot 3$ and $8\\div 4$.', s: '$100-60+2=42$.', v: 100 - 20 * 3 + 8 / 4, l: 2 },
-      { q: 'Which expression matches? “You buy 3 notebooks at 120 tenge each and a pen for 200. How much change do you get from 1,000?”', opts: ['$1000-(3\\cdot 120+200)$', '$1000-3\\cdot 120+200$', '$(1000-3)\\cdot 120+200$', '$1000-3\\cdot(120+200)$'], h: 'Find the whole cost first. It goes in brackets.', s: 'The purchase costs $3\\cdot 120+200=560$. All of it is subtracted from 1,000. Without brackets, the price of the pen would be added to your change.', v: 1000 - (360 + 200) === 440, l: 2 },
-      { q: '$((7+5)\\cdot 2-4)\\div 5$', a: 4, h: 'Start with the innermost brackets.', s: '$12\\cdot 2=24$, $24-4=20$, $20\\div 5=4$.', v: ((7 + 5) * 2 - 4) / 5, l: 2 },
-      { q: 'Adding just one pair of brackets to $6+4\\cdot 5-2$ gives 48. Where do they go?', opts: ['$(6+4)\\cdot 5-2$', '$6+4\\cdot(5-2)$', '$6+(4\\cdot 5)-2$'], h: 'Check each option.', s: '$(6+4)\\cdot 5-2=50-2=48$.', v: (6 + 4) * 5 - 2 === 48, l: 3 }
+      { q: 'Which expression matches? “You buy 3 notebooks at 120 tenge each and a pen for 200. How much change do you get from 1,000?”', opts: ['$1000-(3\\cdot 120+200)$', '$1000-3\\cdot 120+200$', '$(1000-3)\\cdot 120+200$', '$1000-3\\cdot(120+200)$'], h: 'Find the whole cost first. It goes in parentheses.', s: 'The purchase costs $3\\cdot 120+200=560$. All of it is subtracted from 1,000. Without parentheses, the price of the pen would be added to your change.', v: 1000 - (360 + 200) === 440, l: 2 },
+      { q: '$((7+5)\\cdot 2-4)\\div 5$', a: 4, h: 'Start with the innermost parentheses.', s: '$12\\cdot 2=24$, $24-4=20$, $20\\div 5=4$.', v: ((7 + 5) * 2 - 4) / 5, l: 2 },
+      { q: 'Adding just one pair of parentheses to $6+4\\cdot 5-2$ gives 48. Where do they go?', opts: ['$(6+4)\\cdot 5-2$', '$6+4\\cdot(5-2)$', '$6+(4\\cdot 5)-2$'], h: 'Check each option.', s: '$(6+4)\\cdot 5-2=50-2=48$.', v: (6 + 4) * 5 - 2 === 48, l: 3 }
     ] });
 
   T({ id: 'stolbik', st, s, g: 4, t: 'Long multiplication and division', need: ['poryadok'], goal: 'Multiply and divide big numbers without a calculator.',
@@ -179,11 +179,11 @@ All three formulas come from this. Don’t memorize them separately: if you know
 - speed: $v=S\div t$
 - time: $t=S\div v$
 
-**Shopping** works in exactly the same way: cost = price · quantity. So does **work**: amount done = amount per hour · hours. There’s always “per one”, “how many” and “total”.
+**Shopping** works in exactly the same way: cost = price · quantity. So does **work**: amount done = amount per hour · hours. There’s always “per unit,” “how many” and “total.”
 
 **Toward each other and catching up.** If two cars drive toward each other at 60 and 80 km/h, the distance between them shrinks by $60+80=140$ km every hour. This is their closing speed. If one car is catching up with the other, the gap shrinks only by the difference: $80-60=20$ km per hour.`,
     rule: R`$S=v\cdot t$. Moving toward each other or apart: add the speeds. Catching up: subtract them.`,
-    ex: [{ q: 'Two cities are 420 km apart. Two cars leave them at the same time and drive toward each other at 65 and 75 km/h. After how many hours will they meet?', s: ['Every hour they get $65+75=140$ km closer.', 'They have to “eat up” 420 km: $420\\div 140=3$.', 'Check: $65\\cdot 3+75\\cdot 3=195+225=420$.'], a: '3 hours' }],
+    ex: [{ q: 'Two cities are 420 km apart. Two cars leave them at the same time and drive toward each other at 65 and 75 km/h. After how many hours will they meet?', s: ['Every hour they get $65+75=140$ km closer.', 'Together they have to cover 420 km: $420\\div 140=3$.', 'Check: $65\\cdot 3+75\\cdot 3=195+225=420$.'], a: '3 hours' }],
     oops: ['Adding the speeds when one car is catching up with the other.', 'Mixing minutes with km/h. Convert everything to hours first.'],
     gen: [
       r => { const v = r.i(5, 11) * 10, t = r.i(2, 7); return { q: `A car is going ${v} km/h. How far will it go in ${t} h?`, a: v * t, u: 'km', h: 'It covers the same distance every hour.', s: `$${v}\\cdot ${t}=${v * t}$.`, v: v * t }; },
@@ -194,7 +194,7 @@ All three formulas come from this. Don’t memorize them separately: if you know
     tasks: [
       { q: '6 liters of gas cost 1,230 tenge. How much do 40 liters cost?', a: 8200, u: '₸', h: 'Find the price of one liter.', s: '$1230\\div 6=205$, $205\\cdot 40=8200$.', v: 1230 / 6 * 40 },
       { q: 'Someone walked 3 km in 45 minutes. How many kilometers will they walk in 2 hours at the same speed?', a: 8, u: 'km', h: 'How far do they get in 15 minutes?', s: '1 km in 15 min, 4 km in an hour, 8 km in 2 hours.', v: 3 / 45 * 120, l: 2 },
-      { q: 'A master makes 12 parts an hour, and an apprentice makes 8. How many hours will it take them to make 100 parts together?', a: 5, u: 'h', h: 'How many do they make together in an hour?', s: '$12+8=20$, $100\\div 20=5$.', v: 100 / (12 + 8), l: 2 },
+      { q: 'A skilled worker makes 12 parts an hour, and a trainee makes 8. How many hours will it take them to make 100 parts together?', a: 5, u: 'h', h: 'How many do they make together in an hour?', s: '$12+8=20$, $100\\div 20=5$.', v: 100 / (12 + 8), l: 2 },
       { q: 'A car drove at 90 km/h for the first 2 hours and at 60 km/h for the next 3 hours. How far did it go?', a: 360, u: 'km', h: 'Work out the two parts separately.', s: '$180+180=360$.', v: 90 * 2 + 60 * 3, l: 2 }
     ] });
 
@@ -219,7 +219,7 @@ The same perimeter doesn’t mean the same area. The 1×9 and 5×5 rectangles bo
     ],
     tasks: [
       { q: 'A 2 m by 3 m rug lies in a 4 m by 5 m room. How many square meters of the floor are uncovered?', a: 14, u: 'm²', h: 'The whole area minus the rug.', s: '$20-6=14$.', v: 4 * 5 - 2 * 3 },
-      { q: 'You’re painting a wall that’s 6 m by 3 m. Each 1 m² takes 200 g of paint. How many kilograms do you need?', a: 3.6, u: 'kg', h: 'Find the area, then the grams, then convert.', s: '$18\\cdot 200=3600$ g $=3.6$ kg.', v: 6 * 3 * .2, l: 2 },
+      { q: 'You’re painting a wall that’s 6 m by 3 m. Each square meter takes 200 g of paint. How many kilograms do you need?', a: 3.6, u: 'kg', h: 'Find the area, then the grams, then convert.', s: '$18\\cdot 200=3600$ g $=3.6$ kg.', v: 6 * 3 * .2, l: 2 },
       { q: 'The side of a square is made 3 times longer. How many times larger does the area get?', a: 9, h: 'Draw a 1×1 square and a 3×3 square.', s: 'The big square has 3 rows of 3 small ones, so its area is 9 times larger.', v: 3 * 3, l: 2 },
       { q: 'How many 20 cm × 20 cm tiles do you need for a 2 m × 3 m floor?', a: 150, h: 'How many tiles fit along each side?', s: '$200\\div 20=10$, $300\\div 20=15$, $10\\cdot 15=150$.', v: 200 * 300 / 400, l: 3 }
     ] });

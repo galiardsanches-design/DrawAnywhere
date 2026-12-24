@@ -85,7 +85,7 @@
   let DEG = 1; // в физике углы вводят в градусах
   const FN = { sin: x => Math.sin(x * DEG), cos: x => Math.cos(x * DEG), tg: x => Math.tan(x * DEG), tan: x => Math.tan(x * DEG), ctg: x => 1 / Math.tan(x * DEG), cot: x => 1 / Math.tan(x * DEG), log: Math.log10, ln: Math.log, lg: Math.log10, abs: Math.abs, sqrt: Math.sqrt, arcsin: x => Math.asin(x) / DEG, arccos: x => Math.acos(x) / DEG, arctg: x => Math.atan(x) / DEG, arctan: x => Math.atan(x) / DEG };
   function lex(s) {
-    if (SEP === '.') s = s.replace(/(\d),(?=\d{3}(?!\d))/g, '$1'); // 12,000 в английской записи
+    if (SEP === '.') s = s.replace(/\d+(,\d{3})+(?!\d)/g, m => m[0] === '0' ? m : m.replace(/,/g, '')); // 12,000 в английской записи
     s = s.toLowerCase().replace(/[−–—]/g, '-').replace(/[·×∙⋅]/g, '*').replace(/[:÷]/g, '/').replace(/²/g, '^2').replace(/³/g, '^3').replace(/°|%/g, '')
       .replace(/х/g, 'x').replace(/у/g, 'y').replace(/а/g, 'a').replace(/с/g, 'c').replace(/е/g, 'e').replace(/(\d)\s*[,.]\s*(?=\d)/g, '$1.').replace(/пи|pi/g, 'π');
     const mix = s.match(/^\s*(-?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)\s*$/);
