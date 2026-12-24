@@ -159,7 +159,7 @@ body[data-v=zadachi] #nav,body[data-v=tema] #nav{display:none}
 .hero.top{--hero:#10183a}
 .subs{padding:0}
 .subs h2{margin-top:30px;margin-bottom:12px}
-.find{margin-top:22px}.find ol{list-style:none;padding:0;margin:8px 0 0}.find li{margin:0;border-bottom:1px solid var(--line)}.find li a{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 0;color:var(--ink);text-decoration:none}.find li span:not(.vh){flex:1}.find li small{color:var(--mut);font-size:13px;text-align:right}
+.find{margin-top:22px}.tot{color:var(--mut);font-size:15px;margin:10px 0 0}.find ol{list-style:none;padding:0;margin:8px 0 0}.find li{margin:0;border-bottom:1px solid var(--line)}.find li a{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 0;color:var(--ink);text-decoration:none}.find li span:not(.vh){flex:1}.find li small{color:var(--mut);font-size:13px;text-align:right}
 .sub{display:block;background:var(--hero);color:#fff;text-decoration:none;padding:20px 0;border-top:2px solid var(--bg)}
 .sub .in{display:flex;gap:18px;align-items:center}
 .sub svg{flex:0 0 78px;width:78px}.sub svg,.pic{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}

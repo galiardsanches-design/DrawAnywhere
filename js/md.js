@@ -6,7 +6,7 @@
   const bars = x => { let n = 0; return x.replace(/(\\left|\\right|\\)?\|(-)?/g, (m, p, mi) => { if (p) return m; n++; return n % 2 && mi ? '|{-}' : m; }); };
   const tex = (x, d) => { try { return G.katex.renderToString(bars(x).replace(/(\d),(\d)/g, '$1{,}$2'), { displayMode: !!d, throwOnError: false, strict: false, macros: { ...G.MACROS } }); } catch (e) { return esc(x); } };
   function inline(s) {
-    s = s.replace(/\[\[([^\]]+)\]\]/g, (_, c) => { CODE.push(c); return '\u0001' + (CODE.length - 1) + '\u0002'; }); return raw(s).replace(/\u0001(\d+)\u0002/g, (_, i) => `<code>${esc(CODE[i])}</code>`);
+    s = s.replace(/\[\[(.+?)\]\](?!\])/g, (_, c) => { CODE.push(c); return '\u0001' + (CODE.length - 1) + '\u0002'; }); return raw(s).replace(/\u0001(\d+)\u0002/g, (_, i) => `<code>${esc(CODE[i])}</code>`);
   }
   const CODE = []; // [[код]] внутри строки
   function raw(s) {

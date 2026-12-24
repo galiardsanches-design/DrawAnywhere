@@ -38,6 +38,8 @@
   };
   const cnt = a => a.filter(t => good(t.id)).length, tm = n => pl(n, 'тема', 'темы', 'тем');
   const band = q => { const a = inSub(q.id), k = cnt(a); return `<a class="sub" data-s="${q.id}" href="#${q.h}"><span class="in"><svg viewBox="0 0 96 82" aria-hidden="true">${PIC[q.id]}</svg><span class="sx"><b>${q.t}</b><small>${q.d}</small><span class="pb"><i style="width:${(k / a.length * 100).toFixed(1)}%"></i></span><small>${k ? `${k} из ${a.length} ${pl(a.length, 'темы', 'тем', 'тем')} освоено` : `${a.length} ${tm(a.length)}`}</small></span></span></a>`; };
+  // Направления: каждая тема энциклопедии и каждый прежний раздел
+  const dirs = () => { const n = STAGES.reduce((k, x) => { const m = of(x.id).length; return k + (x.enc ? m : m ? 1 : 0); }, 0); return n + ' ' + pl(n, 'направление', 'направления', 'направлений'); };
   // Поиск по названию, цели, разделу и области; сначала совпадения в названии
   const low = s => s.toLowerCase().replace(/ё/g, 'е');
   function hits(z) {
@@ -48,7 +50,7 @@
   function home() {
     const last = P.sub && subj(P.sub) && inSub(P.sub).length ? P.sub : null, n = last && next(last), cur = P.s.cur && BY[P.s.cur.id] && P.s.cur.k === 'z' ? P.s.cur : null;
     app.innerHTML = `<header class="hero top"><div class="in"><h1>Физика-математика</h1>${n ? `<p class="nx">${esc(subj(last).t)}, ${P.status(n.id) === 'go' ? 'продолжаем' : 'дальше'}: <strong>${esc(n.t)}</strong></p><div class="row"><a class="btn inv" href="#${cur ? 'zadachi-' + cur.id : 'tema-' + n.id}">${cur ? `К задачам: ${cur.i + 1} из ${cur.q.length}` : P.status(n.id) === 'go' ? 'Продолжить урок' : 'Начать урок'}</a></div>` : '<p>Простыми словами, с примерами из жизни и разбором каждого шага. Выбери, с чего начать.</p>'}</div></header>
-      <div class="in find"><label class="vh" for="all">Поиск по всему учебнику</label><input id="all" type="search" autocomplete="off" placeholder="Поиск: гамма, DDoS, память, Марс"><div id="hits"></div></div>
+      <div class="in find"><label class="vh" for="all">Поиск по всему учебнику</label><input id="all" type="search" autocomplete="off" placeholder="Поиск: гамма, DDoS, память, Марс"><p class="tot">${dirs()} и ${TOPICS.length} ${pl(TOPICS.length, 'урок', 'урока', 'уроков')}</p><div id="hits"></div></div>
       <main class="subs">${GROUPS.map(([g, ids]) => { const L = LIVE.filter(q => ids.includes(q.id)); return L.length ? `<h2 class="in">${g}</h2>${L.map(band).join('')}` : ''; }).join('')}</main>
       <div class="in"><details class="set"><summary>Перенести или сбросить прогресс</summary><p>${APK ? 'Прогресс хранится на этом телефоне, внутри приложения. При обновлении он остаётся, а если удалить приложение, пропадёт.' : `Прогресс хранится в этом браузере${window.claude ? ' и в твоём личном хранилище страницы' : ''}.`} Чтобы перенести его в другое место, скопируй код и вставь там.</p>
         <div class="row"><button class="btn soft" id="exp">Скопировать код</button></div><label for="code">Код прогресса</label><textarea id="code" rows="3" spellcheck="false"></textarea><div class="row"><button class="btn soft" id="imp">Загрузить из кода</button><button class="btn soft" id="rst">Сбросить всё</button></div><p id="msg" role="status"></p></details></div>`;
@@ -81,7 +83,7 @@
   /* ---------- Урок ---------- */
   function lesson(t) {
     const calc = 'fm'.includes(t.sub), PARTS = [...(t.life ? [['life', 'В жизни']] : []), ['ex', 'Разборы'], ...(t.tog.length ? [['tog', 'Вместе']] : []), ...(t.teach ? [['teach', 'Объясни другому']] : [])];
-    const need = t.need.map(id => BY[id]).filter(x => !good(x.id)), all = t.gen.length ? 'задачи не кончаются, числа каждый раз новые' : '';
+    const need = t.need.map(id => BY[id]).filter(x => x && !good(x.id)), all = t.gen.length ? 'задачи не кончаются, числа каждый раз новые' : '';
     app.innerHTML = `<header class="bar"><div class="in"><a class="back" href="#${subj(t.sub).h}" aria-label="К списку тем">←</a><span>${NUMG(stage(t.st).g) ? stage(t.st).g : subj(t.sub).t} · ${esc(t.s)}</span></div></header>
       <main class="in read"><h1>${esc(t.t)}</h1><p class="goal">${H(t.goal)}</p>
       ${need.length ? `<p class="need">Опирается на: ${need.map(x => `<a href="#tema-${x.id}">${esc(x.t)}</a>`).join(', ')}</p>` : ''}

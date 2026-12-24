@@ -6,7 +6,7 @@ class Disk extends ResourceLoader { fetch(url) { const f = path.join(root, new U
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<link[^>]*>/g, '').replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>${fs.readFileSync(path.join(root, f), 'utf8').replace(/<\/script/g, '<\\/script')}</script>`);
 const tick = () => new Promise(r => setTimeout(r, 25));
 function open(store) {
-  const errs = [], d = new JSDOM(html, { runScripts: 'dangerously', resources: new Disk(), pretendToBeVisual: true, url: 'https://x.test/', beforeParse(w) { w.matchMedia = () => ({ matches: false }); w.scrollTo = () => { }; w.Element.prototype.scrollIntoView = () => { }; w.addEventListener('error', e => errs.push(e.error || e.message)); if (store) w.localStorage.setItem('math-1-11', store); } });
+  const errs = [], d = new JSDOM(html, { runScripts: 'dangerously', resources: new Disk(), pretendToBeVisual: true, url: 'https://x.test/', beforeParse(w) { w.TextDecoder = TextDecoder; w.TextEncoder = TextEncoder; w.matchMedia = () => ({ matches: false }); w.scrollTo = () => { }; w.Element.prototype.scrollIntoView = () => { }; w.addEventListener('error', e => errs.push(e.error || e.message)); if (store) w.localStorage.setItem('math-1-11', store); } });
   const w = d.window, $ = q => w.document.querySelector(q), G = n => w.eval(n);
   const str = require('./str.js');
   return { w, $, G, errs, nav: async h => { w.location.hash = h; await tick(); for (let i = 0; i < 400 && w.document.querySelector('.wait'); i++) await tick(); },

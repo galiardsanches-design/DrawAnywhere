@@ -1,7 +1,7 @@
-// Открывает каждую тему, все разборы и все шаги «решаем вместе». PART=0..3
+// Открывает каждую тему, все разборы и все шаги «решаем вместе». PART=0..7
 const test = require('node:test'), assert = require('node:assert'), { open, clean } = require('./dom.js');
 // темы делятся на части, чтобы тесты шли параллельно
-const PART = 4, part = +(process.env.PART || 0);
+const PART = 8, part = +(process.env.PART || 0);
 test('темы открываются, рисунки и формулы без ошибок, часть ' + (part + 1), async () => {
   const x = open(), errs = []; for (const t of x.G('TOPICS').filter((_, i) => i % PART === part)) try {
     await x.nav('tema-' + t.id); assert.equal(x.$('h1').textContent, t.t); assert.ok(!x.$('.katex-error'), (x.$('.katex-error') || {}).textContent); clean(x);

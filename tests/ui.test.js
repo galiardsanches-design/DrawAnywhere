@@ -31,3 +31,9 @@ test('прогресс из «Математики 1–11» открываетс
 test('клавиатура на экране вводит ответ', async () => {
   const x = open(); await x.nav('zadachi-drobplus'); let g = 0; while (!x.$('.pad') && g++ < 10) { x.$('[data-a=sol]').click(); x.$('#nxt').click(); } for (const k of ['3', '/', '4']) x.w.document.querySelector(`[data-k="${k}"]`).click(); assert.equal(x.$('#inp').value, '3/4'); assert.match(x.$('#pre').textContent, /Читаю как/); x.$('[data-k="⌫"]').click(); assert.equal(x.$('#inp').value, '3/');
 });
+test('поиск на главной и темы энциклопедии по одному файлу', async () => {
+  const x = open(), q = async z => { x.$('#all').value = z; x.$('#all').dispatchEvent(new x.w.Event('input')); return [...x.w.document.querySelectorAll('#hits a')].map(a => a.textContent); };
+  assert.match((await q('sql'))[0], /SQL/); assert.match((await q('мультивсел')).join(), /Мультивселенная/); assert.equal((await q('щщщщ')).length, 0); assert.match(x.$('#hits').textContent, /пока нет/); assert.equal((await q('')).length, 0);
+  assert.match(x.$('.tot').textContent, /\d+ направлени/); assert.equal(x.G('TOPICS').filter(t => !t.lite).length, 0);
+  await x.nav('tema-zsqli'); assert.equal(x.$('h1').textContent, 'SQL-инъекция'); const n = x.G('TOPICS').filter(t => !t.lite).length; assert.ok(n > 0 && n < 30, 'загружено лишнее: ' + n); assert.deepEqual(x.errs, []);
+});

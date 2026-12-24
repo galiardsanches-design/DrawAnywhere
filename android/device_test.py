@@ -203,20 +203,25 @@ shot('temnaya-urok-fizika')
 adb('shell', 'cmd', 'uimode', 'night', 'no')
 
 # 5. Направления с текстами: по теме из каждого, с рисунками
-for name, stage, topic, n in [('Как работать с агентами', 'Агенты и инструменты', 'Один агент или несколько', 6), ('Громкие взломы', 'Дыры в программах', 'SQL-инъекция', 6), ('Как отвечать на давление', 'Приёмы давления', 'Подколка', 5),
-                              ('От единиц измерения', 'Квантов', 'Две щели', 5), ('От счёта до высшей', 'Пределы, ряды', 'Градиент и градиентный спуск', 5)]:
+def seek(pat, k=14):
+    """Листает вниз, пока надпись не появится целиком"""
+    for _ in range(k):
+        if [q for q in nodes() if re.search(pat, q[0]) and q[1][3] < 2050]:
+            return
+        adb('shell', 'input', 'swipe', '500', '1500', '500', '700', '500')
+        time.sleep(.7)
+
+
+for name, stage, topic, n in [('Планеты, звёзды', 'Вселенная и мультивселенная', 'Мультивселенная: какие бывают', 6), ('Алгоритмы, сайты', 'Ремесло', 'Отладка', 5), ('Громкие взломы', 'Дыры в программах', 'SQL-инъекция', 4),
+                              ('От единиц измерения', 'Квантовый мир', 'Две щели', 3)]:
     adb('shell', 'am', 'force-stop', PKG)
     start()
     find('От единиц измерения', 60)
-    if not [q for q in nodes() if re.search(name, q[0]) and q[1][3] < 2050]:
-        swipe(k=1)
+    seek(name)
     tap(name)
     time.sleep(1)
     shot('napravlenie')
-    for _ in range(6):
-        if [q for q in nodes() if re.search(stage, q[0]) and q[1][3] < 2050]:
-            break
-        swipe(k=1)
+    seek(stage)
     tap(stage)
     time.sleep(1)
     exact = f'^{topic}( ?\\(.*\\))?$'

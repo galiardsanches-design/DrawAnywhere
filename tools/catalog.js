@@ -2,7 +2,7 @@
 // Файлы, которые дополняют одни и те же темы, попадают в одну группу и грузятся вместе.
 const fs = require('fs'), path = require('path'), vm = require('vm'), root = path.join(__dirname, '..');
 function build() {
-  const c = vm.createContext({ console }); c.window = c; const run = f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
+  const c = vm.createContext({ console, TextDecoder, TextEncoder }); c.window = c; const run = f => vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), c, { filename: f });
   ['js/core.js', 'js/fig.js', 'js/figp.js', 'js/phys.js', 'js/areas.js'].forEach(run);
   const size = t => [t.say.length, t.rule.length, t.ex.length, t.tog.length, (t.cmp || '').length, (t.life || []).length, t.teach ? 1 : 0, (t.oops || []).length, t.gen.length, t.tasks.length].join(), was = {}, own = {}, up = {};
   const top = f => up[f] === f ? f : (up[f] = top(up[f]));
