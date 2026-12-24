@@ -1,0 +1,74 @@
+Performing Streamed Install
+Success
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1351
+WaitTime: 1372
+Complete
+
+Serving...
+Performing Incremental Install
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+Performing Streamed Install
+All files should be loaded. Notifying the device.
+adb: failed to install build/test.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+
+
+ПРОПУСК: обновление поверх проверяется только с настоящей подписью
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 307 ms
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1086
+WaitTime: 1093
+Complete
+
+ОК: запускается
+ОК: клавиатура, счёт выражения и проверка ответа работают
+ОК: кнопка «Назад» возвращает к уроку
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1077
+WaitTime: 1108
+Complete
+
+ОК: прогресс сохранился после закрытия
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1061
+WaitTime: 1065
+Complete
+
+ОК: прогресс переносится кодом
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1006
+WaitTime: 1020
+Complete
+
+ОК: открывается тема: Мультивселенная: какие бывают
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 860
+WaitTime: 864
+Complete
+
+НЕТ НА ЭКРАНЕ: ^Телепатия( ?\(.*\))?$
+видно: ['Физика-математика', '← Все направления', '← Все направления', 'Парапсихология и загадки', 'Телепатия, вещие сны, призраки, НЛО: что говорят и что показала проверка.', 'Начать с первой темы', 'Начать с первой темы', '0 из 20 тем освоено', 'Что утверждали и что проверили Телепатия, дальновидение, предвидение, медиумы, честный опыт. 0/10', 'Странное рядом Астрология, призраки, вещие сны, гипноз, НЛО, совпадения. 0/10', 'Разделы', 'Учёба', 'Учёба', 'Повторение', 'Повторение', 'Справочник', 'Справочник', 'Проверка', 'Проверка']
