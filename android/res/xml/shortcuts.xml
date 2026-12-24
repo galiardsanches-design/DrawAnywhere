@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="povtor" android:enabled="true" android:icon="@drawable/go_review" android:shortcutShortLabel="@string/go_review">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.matematika" android:targetClass="app.matematika.MainActivity">
+            <extra android:name="go" android:value="povtor" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="formuly" android:enabled="true" android:icon="@drawable/go_sheet" android:shortcutShortLabel="@string/go_sheet">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.matematika" android:targetClass="app.matematika.MainActivity">
+            <extra android:name="go" android:value="formuly" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="proverka" android:enabled="true" android:icon="@drawable/go_check" android:shortcutShortLabel="@string/go_check">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.matematika" android:targetClass="app.matematika.MainActivity">
+            <extra android:name="go" android:value="proverka" />
+        </intent>
+    </shortcut>
+</shortcuts>

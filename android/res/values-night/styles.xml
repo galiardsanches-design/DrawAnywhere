@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bar">#10183a</color>
-    <color name="bg">#0b0f22</color>
+    <color name="bg">#0c0d11</color>
     <style name="App" parent="android:Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">@color/bar</item>
-        <item name="android:colorAccent">#8ea4ff</item>
-        <item name="android:windowBackground">@color/bg</item>
-        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:colorAccent">#2347d9</item>
+        <item name="android:windowBackground">@drawable/splash_old</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

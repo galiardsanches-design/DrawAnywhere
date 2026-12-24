@@ -3,8 +3,8 @@
 (function (G) {
   'use strict';
   const D = G.fig.draw, esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), r = x => Math.round(x * 100) / 100;
-  const nm = x => String(Math.round(x * 1000) / 1000).replace('.', ',').replace('-', '−');
-  const svg = (w, h, b, cap) => `<figure><svg viewBox="0 0 ${r(w)} ${r(h)}" style="max-width:${Math.round(w)}px" role="img" aria-label="${esc(cap || 'Рисунок к объяснению').replace(/"/g, '&quot;')}">${b}</svg>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
+  const nm = x => String(Math.round(x * 1000) / 1000).replace('.', M.sep()).replace('-', '−');
+  const svg = (w, h, b, cap) => `<figure><svg viewBox="0 0 ${r(w)} ${r(h)}" style="max-width:${Math.round(w)}px" role="img" aria-label="${esc(cap || (G.L || String)('Рисунок к объяснению')).replace(/"/g, '&quot;')}">${b}</svg>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ''}</figure>`;
   const idx = s => esc(s).replace(/_\{([^}]*)\}|_([^\s,=]+)/g, (_, a, b) => `<tspan dy="4" font-size="70%">${a || b}</tspan><tspan dy="-4">​</tspan>`);
   const len = s => { let n = 0; String(s).replace(/_\{([^}]*)\}|_([^\s,=]+)/g, (_, a, b) => { n += (a || b).length * .7; return ''; }).replace(/./g, () => n++); return n; };
   const T = (x, y, s, a = 'middle', c = 'lb') => s === undefined || s === '' ? '' : `<text x="${r(x)}" y="${r(y)}" text-anchor="${a}" class="${c}">${idx(s)}</text>`;
@@ -86,7 +86,7 @@
     return svg(330, H, s, o.cap);
   };
   // Плоское зеркало
-  D.mirror = o => { const s = hatch(165, 12, 165, 150, 1), eye = [60, 128]; const O = [70, 60], I = [260, 60], m = [165, 60 + (128 - 60) * (260 - 165) / (260 - 60)]; return svg(330, 166, s + vec(O[0], 100, O[0], 48, '', 1) + T(O[0], 40, 'предмет') + L(I[0], 100, I[0], 56, 'ar k2 da') + head(I[0], 48, -Math.PI / 2, 'k2') + T(I[0], 40, 'изображение') + L(O[0], 48, m[0], m[1], 'ry') + L(m[0], m[1], eye[0], eye[1], 'ry') + L(m[0], m[1], I[0], 48, 'ry da') + `<circle cx="${eye[0]}" cy="${eye[1]}" r="6" class="bf"/>` + T(eye[0], 152, 'глаз') + dim(74, 112, 161, 112, 'd') + dim(169, 112, 256, 112, 'd'), o.cap); };
+  D.mirror = o => { const s = hatch(165, 12, 165, 150, 1), eye = [60, 128]; const O = [70, 60], I = [260, 60], m = [165, 60 + (128 - 60) * (260 - 165) / (260 - 60)]; return svg(330, 166, s + vec(O[0], 100, O[0], 48, '', 1) + T(O[0], 40, (G.L || String)('предмет')) + L(I[0], 100, I[0], 56, 'ar k2 da') + head(I[0], 48, -Math.PI / 2, 'k2') + T(I[0], 40, (G.L || String)('изображение')) + L(O[0], 48, m[0], m[1], 'ry') + L(m[0], m[1], eye[0], eye[1], 'ry') + L(m[0], m[1], I[0], 48, 'ry da') + `<circle cx="${eye[0]}" cy="${eye[1]}" r="6" class="bf"/>` + T(eye[0], 152, (G.L || String)('глаз')) + dim(74, 112, 161, 112, 'd') + dim(169, 112, 256, 112, 'd'), o.cap); };
   // Отражение и преломление: a — угол падения, b — преломления (null — полного отражения нет/не рисуем), rf — отражённый луч
   D.refr = o => { const c = [165, 100], P = (d, R, dn) => [c[0] + R * Math.sin(d * Math.PI / 180), c[1] + (dn ? R : -R) * Math.cos(d * Math.PI / 180)], i = P(-o.a, 92); let s = `<rect x="10" y="100" width="310" height="${o.b === undefined && o.rf ? 14 : 92}" class="area"/>` + L(10, 100, 320, 100) + L(165, 8, 165, o.b === undefined && o.rf ? 100 : 192, 'ds') + T(18, 90, o.top || '', 'start', 'tkb') + T(18, 184, o.bot || '', 'start', 'tkb'); const ar = (p, q, cl) => L(p[0], p[1], q[0], q[1], cl) + head((p[0] + q[0] * 1.2) / 2.2, (p[1] + q[1] * 1.2) / 2.2, Math.atan2(q[1] - p[1], q[0] - p[0]), 'k2'); s += ar(i, c, 'ry') + arc(c[0], c[1], 36, 90, 90 + o.a, o.la || 'α'); if (o.rf) { s += ar(c, P(o.a, 92), 'ry') + arc(c[0], c[1], 36, 90, 90 - o.a, o.lr || 'β'); } if (o.b !== undefined && o.b !== null) s += ar(c, P(o.b, 92, 1), 'ry') + arc(c[0], c[1], 36, 270, 270 + o.b, o.lb || 'γ'); return svg(330, o.b === undefined && o.rf ? 120 : 198, s, o.cap); };
   // Рычаг: l1,l2 — плечи (числа), a,b — подписи плеч, F1,F2 — подписи сил, k1,k2 — длины стрелок
@@ -118,7 +118,7 @@
   // Разговор: a, b — кто говорит слева и справа, m: [['a'|'b'|'n', 'реплика']], n — пояснение посередине
   D.chat = o => `<figure class="ch">${o.m.map(([w, t]) => w === 'n' ? `<p class="cn">${I(t)}</p>` : `<div class="c${w}"><small>${esc(o[w])}</small><p>${I(t)}</p></div>`).join('')}${cap(o)}</figure>`;
   // Плохо и хорошо рядом: bad, ok — текст или {c:'код'}; tb, to — заголовки
-  D.vs = o => { const c = x => x && x.c ? `<pre>${esc(x.c)}</pre>` : `<p>${I(x)}</p>`; return `<figure class="vs"><div class="bad"><b>${esc(o.tb || 'Плохо')}</b>${c(o.bad)}</div><div class="good"><b>${esc(o.to || 'Хорошо')}</b>${c(o.ok)}</div>${cap(o)}</figure>`; };
+  D.vs = o => { const c = x => x && x.c ? `<pre>${esc(x.c)}</pre>` : `<p>${I(x)}</p>`; return `<figure class="vs"><div class="bad"><b>${esc(o.tb || (G.L || String)('Плохо'))}</b>${c(o.bad)}</div><div class="good"><b>${esc(o.to || (G.L || String)('Хорошо'))}</b>${c(o.ok)}</div>${cap(o)}</figure>`; };
   // Лента событий: r: [['когда', 'что случилось']]
   D.time = o => `<figure class="tl"><ol>${o.r.map(([d, t]) => `<li><b>${esc(d)}</b><span>${I(t)}</span></li>`).join('')}</ol>${cap(o)}</figure>`;
   // Кто с чем связан: c — центр, n: [['название', 'пояснение']]

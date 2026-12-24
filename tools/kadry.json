@@ -1,0 +1,98 @@
+[
+{
+"name": "01-home-ru",
+"hash": ""
+},
+{
+"name": "02-home-ru-dark",
+"hash": "",
+"theme": "dark"
+},
+{
+"name": "03-home-en-full",
+"hash": "",
+"lang": "en",
+"full": true
+},
+{
+"name": "04-home-fresh",
+"hash": "",
+"fresh": true,
+"theme": "dark"
+},
+{
+"name": "05-sub-f",
+"hash": "fizika"
+},
+{
+"name": "06-sub-k-en-dark",
+"hash": "kosmos",
+"lang": "en",
+"theme": "dark"
+},
+{
+"name": "07-sub-z-y",
+"hash": "zashita",
+"y": 430
+},
+{
+"name": "08-les",
+"hash": "tema-k3multi",
+"lang": "en"
+},
+{
+"name": "09-les-full",
+"hash": "tema-f11gamma",
+"full": true
+},
+{
+"name": "10-les-dark-full",
+"hash": "tema-k3multi",
+"theme": "dark",
+"full": true,
+"lang": "en"
+},
+{
+"name": "11-zad",
+"hash": "zadachi-fskorost"
+},
+{
+"name": "12-zad-opt",
+"hash": "zadachi-zsqli",
+"theme": "dark",
+"run": "document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.i=='0')b.click()})"
+},
+{
+"name": "13-zad-ok",
+"hash": "zadachi-kvur",
+"run": "[...document.querySelectorAll('[data-k]')].filter(b=>'25'.includes(b.dataset.k)).forEach(b=>b.click())"
+},
+{
+"name": "14-povtor",
+"hash": "povtor"
+},
+{
+"name": "15-form",
+"hash": "formuly-fizika",
+"lang": "en"
+},
+{
+"name": "16-prov",
+"hash": "proverka-matematika"
+},
+{
+"name": "17-set",
+"hash": "nastroyki"
+},
+{
+"name": "18-set-en-dark",
+"hash": "nastroyki",
+"lang": "en",
+"theme": "dark"
+},
+{
+"name": "19-vmeste",
+"hash": "vmeste-zsqli",
+"lang": "en"
+}
+]

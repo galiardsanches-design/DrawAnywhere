@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Физика-математика</string>
+    <string name="go_review">Повторение</string>
+    <string name="go_sheet">Справочник</string>
+    <string name="go_check">Проверка</string>
+</resources>

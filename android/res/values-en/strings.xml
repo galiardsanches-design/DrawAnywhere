@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Physics &amp; Math</string>
+    <string name="go_review">Review</string>
+    <string name="go_sheet">Formulas</string>
+    <string name="go_check">Test</string>
+</resources>
