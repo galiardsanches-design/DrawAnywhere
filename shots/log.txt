@@ -1,0 +1,48 @@
+Performing Streamed Install
+Success
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 1152
+WaitTime: 1159
+Complete
+
+Serving...
+Performing Incremental Install
+Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+Performing Streamed Install
+All files should be loaded. Notifying the device.
+adb: failed to install build/test.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package app.matematika signatures do not match newer version; ignoring!]
+
+
+ПРОПУСК: обновление поверх проверяется только с настоящей подписью
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 253 ms
+All files should be loaded. Notifying the device.
+
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 971
+WaitTime: 976
+Complete
+
+ОК: запускается
+ОК: клавиатура, счёт выражения и проверка ответа работают
+ОК: кнопка «Назад» возвращает к уроку
+Starting: Intent { cmp=app.matematika/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.matematika/.MainActivity
+TotalTime: 849
+WaitTime: 853
+Complete
+
+ОК: прогресс сохранился после закрытия
+НЕТ НА ЭКРАНЕ: Перенести или сбросить
+видно: ['Физика-математика', 'не начата не начата Мотивация', 'не начата', 'не начата не начата Привычки', 'не начата', 'не начата', 'Привычки', 'не начата не начата Быстрое и медленное мышление', 'не начата', 'не начата', 'Быстрое и медленное мышление', 'не начата не начата Стресс', 'не начата', 'не начата', 'Стресс', 'не начата не начата Как мозг учится', 'не начата', 'не начата', 'Как мозг учится', 'не начата не начата Личность и темперамент', 'не начата', 'не начата', 'Личность и темперамент', 'Ловушки мышления Якорь, невозвратные затраты, ошибка выжившего, плацебо. 0/8', 'Люди рядом Толпа, подчинение, убеждение, стереотипы, конфликт. 0/7', 'Дети и забота о себе Привязанность, возраст, похвала, выгорание, помощь. 0/5', 'Психология на каждый день Откладывание, злость, страх, решения, отношения, радость. 0/12', 'Разделы', 'Учёба', 'Учёба', 'Повторение', 'Повторение', 'Справочник', 'Справочник', 'Проверка', 'Проверка']
