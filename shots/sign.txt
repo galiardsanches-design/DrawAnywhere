@@ -1,0 +1,25 @@
+apk/fizika-matematika.apk
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=matematika
+V2 Signer: certificate SHA-256 digest: de7d6d6d0a0367809483ef3f56985fb9bd972b104c0a29d03c5662ad195be886
+V2 Signer: certificate SHA-1 digest: a30255be10c3719724c71807c0a63cb3f6ab3c17
+V2 Signer: certificate MD5 digest: c602c3f77627a682f3a7831109de50b8
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 3072
+V2 Signer: public key SHA-256 digest: 19dd6ac44b935c1bd7a2f69bd1f789bd4fc2aeaba2c0f8d154a388e4c5dacf80
+V2 Signer: public key SHA-1 digest: cad6119c3cff7ec7245b9ded895cf3b3872dc014
+V2 Signer: public key MD5 digest: 38e4c6cd08e3beb10f60b4d61b9b5ee2
+aligned
+package: name='app.matematika' versionCode='8' versionName='8.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'26'
+targetSdkVersion:'34'
+application-label:'Физика-математика'
+на эмулятор идёт apk/fizika-matematika.apk
