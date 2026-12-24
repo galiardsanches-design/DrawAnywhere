@@ -274,7 +274,7 @@ The list of requests usually looks like a list of addresses. An address is calle
 ${fig.code({ t: 'A booking in JSON', c: J('{', '  "id": 7,', '  "name": "Asan",', '  "wheels": 4,', '  "paid": false,', '  "comment": null,', '  "services": ["removal", "balancing"]', '}') })}
 Curly braces are a card with fields. Square brackets are a list. [[null]] means “empty, and we know it.” There are only six kinds of values: text, number, yes/no, empty, list, card.
 
-**Dates aren’t among them.** A date travels as ordinary text, and you have to turn it back into a date when it arrives. There’s no “undefined” value either: a field like that silently disappears during packing.
+**Dates aren’t among them.** A date travels as ordinary text, and you have to turn it back into a date when it arrives. There’s no [[undefined]] value either: a field like that silently disappears during packing.
 
 **Let’s make a real request.** The browser has [[fetch]] for this, “go and bring it back”:
 ${fig.code({ t: 'loadSlots.js', c: J('async function loadSlots() {', "  const res = await fetch('/api/slots');", '  if (!res.ok) {', '    throw new Error(', "      'Server answered ' + res.status);", '  }', '  return res.json();', '}') })}

@@ -1,5 +1,5 @@
 // Сделано командой node tools/catalog.js, руками не править
-if (window.LANG === 'en') { window.EN_PACKS = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,15,17,18,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,51,52,53,54,56,57,58,59,60,61,62,63,64,65,66,69,71,72]; window.CAT_EN = {
+if (window.LANG === 'en') { window.EN_PACKS = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72]; window.CAT_EN = {
 "razryady":["Arithmetic","Numbers and place value","See why the same digit means different things in different places."],
 "plusminus":["Arithmetic","Addition and subtraction","Add and subtract in your head and on paper, and understand carrying."],
 "umndel":["Arithmetic","Multiplication and division","See multiplication as area and division as its reverse."],
@@ -792,7 +792,7 @@ if (window.LANG === 'en') { window.EN_PACKS = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,1
 "z9byudzhet":["Costs","A watchdog for your costs","Put four barriers between a bug in your code and your bank card."],
 "z9kopiya":["Backup","A backup you’ve really restored","Run a practice database restore, time it, and write the steps on a single sheet."],
 "z9zavis":["Code","Clean up your dependencies","Take half an hour to see whose parts are in your project, remove the extras, and update the vulnerable ones without breaking anything."],
-"z9zhurnal":["Costs","Logs and alerts","Log an access denial, find it, and get a real alert email that you triggered yourself."],
+"z9zhurnal":["Costs","Your own log and alert","Log an access denial, find it, and get a real alert email that you triggered yourself."],
 "z9uchenie":["Alarm","Emergency drill","Run a 45-minute drill on paper and find out where you’ll get stuck before real trouble hits."],
 "z9ii":["Code","Reviewing AI-written code","Take twenty minutes to read someone else’s work with seven questions, and catch what “works but has holes”."],
 "n5prokr":["Handling yourself","Why we procrastinate","See what we’re really running from when we put things off, and learn to start without waiting for the right mood."],
