@@ -39,7 +39,7 @@
   const cnt = a => a.filter(t => good(t.id)).length, tm = n => pl(n, 'тема', 'темы', 'тем');
   const band = q => { const a = inSub(q.id), k = cnt(a); return `<a class="sub" data-s="${q.id}" href="#${q.h}"><span class="in"><svg viewBox="0 0 96 82" aria-hidden="true">${PIC[q.id]}</svg><span class="sx"><b>${q.t}</b><small>${q.d}</small><span class="pb"><i style="width:${(k / a.length * 100).toFixed(1)}%"></i></span><small>${k ? `${k} из ${a.length} ${pl(a.length, 'темы', 'тем', 'тем')} освоено` : `${a.length} ${tm(a.length)}`}</small></span></span></a>`; };
   // Направления: каждая тема энциклопедии и каждый прежний раздел
-  const dirs = () => { const n = STAGES.reduce((k, x) => { const m = of(x.id).length; return k + (x.enc ? m : m ? 1 : 0); }, 0); return n + ' ' + pl(n, 'направление', 'направления', 'направлений'); };
+  const dirs = () => { const n = STAGES.reduce((k, x) => { const m = of(x.id).length; return k + (x.deep ? 0 : x.enc ? m : m ? 1 : 0); }, 0); return n + ' ' + pl(n, 'направление', 'направления', 'направлений'); };
   // Поиск по названию, цели, разделу и области; сначала совпадения в названии
   const low = s => s.toLowerCase().replace(/ё/g, 'е');
   function hits(z) {
@@ -69,7 +69,7 @@
     const path = (a, b) => { let d = ''; for (let k = 0; k <= 120; k++) { const i = a + (b - a) * k / 120; d += (k ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(i).toFixed(1); } return d; };
     return `<svg class="curve" viewBox="0 0 ${W} 200" role="img" aria-label="Путь по ступеням"><path d="${path(0, N - 1)}" class="way"/><path d="${path(0, Math.max(.001, pos))}" class="gone"/>${SG.map((s, i) => `<circle cx="${X(i)}" cy="${Y(i)}" r="${done[i] === 1 ? 6 : 4.5}" class="${done[i] === 1 ? 'on' : 'off'}"/><text x="${X(i)}" y="194" text-anchor="middle">${i && SG[i - 1].g === s.g && s.g === 'ВУЗ' ? '' : s.g === 'С нуля' ? '0' : s.g.replace(' класс', '')}</text>`).join('')}<circle cx="${X(pos)}" cy="${Y(pos)}" r="9" class="me"/></svg>`;
   }
-  const NUMG = g => /класс|нуля|ВУЗ/.test(g);
+  const NUMG = g => /класс|нуля|ВУЗ|ЕНТ/.test(g);
   function subject(q) {
     const TT = inSub(q.id), SG = STAGES.filter(s => (s.sub || 'm') === q.id && of(s.id).length), n = next(q.id), dn = cnt(TT), fresh = !P.tested(q.id) && !TT.some(t => P.s.t[t.id]), cur = P.s.cur, open = n ? n.st : SG[SG.length - 1].id;
     app.innerHTML = `<header class="hero"><div class="in"><p class="up"><a href="#">← Все направления</a></p><h1>${q.t2}</h1>${SG.every(s => NUMG(s.g)) ? curve(q.id) : `<svg class="pic" viewBox="0 0 96 82" aria-hidden="true">${PIC[q.id]}</svg>`}
@@ -178,7 +178,7 @@
       const main = $('#box').parentNode, big = document.createElement('div'); big.className = 'tz'; big.innerHTML = `<div class="q">${B(z.q)}</div>${log.length ? `<ol class="lg">${log.map(x => `<li class="${x.ok ? 'ok' : 'no'}">${H(x.q.replace(/\n*@@\d+@@\n*/g, ' '))} <strong>${H(x.a)}</strong></li>`).join('')}</ol>` : ''}`; main.insertBefore(big, $('#box'));
       if (i >= z.st.length) {
         P.put(t.id, { tg: Math.max(P.topic(t.id).tg || 0, g + 1), st: P.topic(t.id).st || 'go' });
-        $('#box').innerHTML = `<div class="res"><h1>${log.every(x => x.ok) ? 'Решено, каждый шаг твой' : 'Решено вместе'}</h1><p>${H(z.end)}</p><div class="row">${t.tog[g + 1] ? '<button class="btn big" id="more">Следующая задача</button>' : `<a class="btn big" href="#zadachi-${t.id}">${'fm'.includes(t.sub) ? 'Теперь сам: задачи' : 'Проверить себя'}</a>`}<a class="btn soft" href="#tema-${t.id}">К объяснению</a></div></div>`; if ($('#more')) $('#more').onclick = () => together(t, g + 1); return;
+        $('#box').innerHTML = `<div class="res"><h1>${log.every(x => x.ok) ? 'Решено, каждый шаг твой' : 'Решено вместе'}</h1>${/@@\d+@@/.test(z.end) ? md.block(z.end) : `<p>${H(z.end)}</p>`}<div class="row">${t.tog[g + 1] ? '<button class="btn big" id="more">Следующая задача</button>' : `<a class="btn big" href="#zadachi-${t.id}">${'fm'.includes(t.sub) ? 'Теперь сам: задачи' : 'Проверить себя'}</a>`}<a class="btn soft" href="#tema-${t.id}">К объяснению</a></div></div>`; if ($('#more')) $('#more').onclick = () => together(t, g + 1); return;
       }
       const h = document.createElement('p'); h.className = 'stp'; h.textContent = `Шаг ${i + 1} из ${z.st.length}`; big.after(h); const p = z.st[i];
       problem($('#box'), p, { t, seed: i * 31 + g + 5, done: ok => { log.push({ ok, q: p.q, a: M.show(p) + (p.u && !p.opts ? ' ' + esc(p.u) : '') }); i++; step(); } });
