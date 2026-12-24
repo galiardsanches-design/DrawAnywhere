@@ -5,7 +5,8 @@
 "lang": "en",
 "theme": "light",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "01-home-dark",
@@ -13,7 +14,8 @@
 "lang": "en",
 "theme": "dark",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "02-home-subjects-light",
@@ -22,7 +24,8 @@
 "theme": "light",
 "k": 3,
 "in": "34,22",
-"y": 560
+"y": 560,
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "02-home-subjects-dark",
@@ -31,7 +34,8 @@
 "theme": "dark",
 "k": 3,
 "in": "34,22",
-"y": 560
+"y": 560,
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "03-home-more-light",
@@ -40,7 +44,8 @@
 "theme": "light",
 "k": 3,
 "in": "34,22",
-"y": 1240
+"y": 1240,
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "03-home-more-dark",
@@ -49,7 +54,8 @@
 "theme": "dark",
 "k": 3,
 "in": "34,22",
-"y": 1240
+"y": 1240,
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "04-start-light",
@@ -58,7 +64,8 @@
 "theme": "light",
 "k": 3,
 "in": "34,22",
-"fresh": true
+"fresh": true,
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "04-start-dark",
@@ -67,7 +74,8 @@
 "theme": "dark",
 "k": 3,
 "in": "34,22",
-"fresh": true
+"fresh": true,
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "05-physics-light",
@@ -75,7 +83,8 @@
 "lang": "en",
 "theme": "light",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "05-physics-dark",
@@ -83,7 +92,8 @@
 "lang": "en",
 "theme": "dark",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "06-math-light",
@@ -91,7 +101,8 @@
 "lang": "en",
 "theme": "light",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "06-math-dark",
@@ -99,7 +110,8 @@
 "lang": "en",
 "theme": "dark",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "07-space-light",
@@ -107,7 +119,8 @@
 "lang": "en",
 "theme": "light",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "07-space-dark",
@@ -115,23 +128,26 @@
 "lang": "en",
 "theme": "dark",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "08-security-light",
-"hash": "zashita",
+"hash": "zashchita",
 "lang": "en",
 "theme": "light",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "08-security-dark",
-"hash": "zashita",
+"hash": "zashchita",
 "lang": "en",
 "theme": "dark",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "09-lesson-multiverse-light",
@@ -139,7 +155,8 @@
 "lang": "en",
 "theme": "light",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "09-lesson-multiverse-dark",
@@ -147,7 +164,8 @@
 "lang": "en",
 "theme": "dark",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "10-lesson-heisenberg-light",
@@ -156,7 +174,8 @@
 "theme": "light",
 "k": 3,
 "in": "34,22",
-"y": 900
+"y": 900,
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "10-lesson-heisenberg-dark",
@@ -165,7 +184,8 @@
 "theme": "dark",
 "k": 3,
 "in": "34,22",
-"y": 900
+"y": 900,
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "11-lesson-gamma-example-light",
@@ -175,7 +195,7 @@
 "k": 3,
 "in": "34,22",
 "y": "#p-ex",
-"run": "(async()=>{document.querySelectorAll('.ex .btn')[0].click();await 0;document.querySelectorAll('.ex .btn')[0].click()})()"
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();(async()=>{document.querySelectorAll('.ex .btn')[0].click();await 0;document.querySelectorAll('.ex .btn')[0].click()})()"
 },
 {
 "name": "11-lesson-gamma-example-dark",
@@ -185,23 +205,27 @@
 "k": 3,
 "in": "34,22",
 "y": "#p-ex",
-"run": "(async()=>{document.querySelectorAll('.ex .btn')[0].click();await 0;document.querySelectorAll('.ex .btn')[0].click()})()"
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();(async()=>{document.querySelectorAll('.ex .btn')[0].click();await 0;document.querySelectorAll('.ex .btn')[0].click()})()"
 },
 {
-"name": "12-lesson-pulsars-light",
-"hash": "tema-k2neitron",
+"name": "12-lesson-security-light",
+"hash": "tema-zsqli",
 "lang": "en",
 "theme": "light",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"y": 1100,
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
-"name": "12-lesson-pulsars-dark",
-"hash": "tema-k2neitron",
+"name": "12-lesson-security-dark",
+"hash": "tema-zsqli",
 "lang": "en",
 "theme": "dark",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"y": 1100,
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "13-problem-keypad-light",
@@ -210,7 +234,7 @@
 "theme": "light",
 "k": 3,
 "in": "34,22",
-"run": "(async()=>{for(let i=0;i<9&&!document.querySelector('.pad');i++){document.querySelector('[data-a=sol]').click();await 0;document.querySelector('#nxt').click()}P.s.cur.r=P.s.cur.r.map(()=>1);document.querySelectorAll('.dots i').forEach(x=>{if(x.className=='no')x.className='ok'})})()"
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();(async()=>{for(let i=0;i<9&&!document.querySelector('.pad');i++){document.querySelector('[data-a=sol]').click();await 0;document.querySelector('#nxt').click()}P.s.cur.r=P.s.cur.r.map(()=>1);document.querySelectorAll('.dots i').forEach(x=>{if(x.className=='no')x.className='ok'})})()"
 },
 {
 "name": "13-problem-keypad-dark",
@@ -219,7 +243,7 @@
 "theme": "dark",
 "k": 3,
 "in": "34,22",
-"run": "(async()=>{for(let i=0;i<9&&!document.querySelector('.pad');i++){document.querySelector('[data-a=sol]').click();await 0;document.querySelector('#nxt').click()}P.s.cur.r=P.s.cur.r.map(()=>1);document.querySelectorAll('.dots i').forEach(x=>{if(x.className=='no')x.className='ok'})})()"
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();(async()=>{for(let i=0;i<9&&!document.querySelector('.pad');i++){document.querySelector('[data-a=sol]').click();await 0;document.querySelector('#nxt').click()}P.s.cur.r=P.s.cur.r.map(()=>1);document.querySelectorAll('.dots i').forEach(x=>{if(x.className=='no')x.className='ok'})})()"
 },
 {
 "name": "14-problem-options-light",
@@ -228,7 +252,7 @@
 "theme": "light",
 "k": 3,
 "in": "34,22",
-"run": "document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.i=='0')b.click()})"
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.i=='0')b.click()})"
 },
 {
 "name": "14-problem-options-dark",
@@ -237,7 +261,7 @@
 "theme": "dark",
 "k": 3,
 "in": "34,22",
-"run": "document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.i=='0')b.click()})"
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.i=='0')b.click()})"
 },
 {
 "name": "15-result-light",
@@ -246,8 +270,8 @@
 "theme": "light",
 "k": 3,
 "in": "34,22",
-"run": "(async()=>{for(let i=0;i<12&&!document.querySelector('.res');i++){const c=P.s.cur,p=M.make(BY[c.id],c.q[c.i]);if(p.opts)document.querySelector('.opt[data-i=\"0\"]').click();else{document.querySelector('#inp').value=typeof p.a==='number'?String(p.a):M.show(p).replace(/[^\\d.,−-]/g,'').replace('−','-');document.querySelector('form').requestSubmit()}await 0;const n=document.querySelector('#nxt');if(n)n.click();else{document.querySelector('[data-a=sol]').click();document.querySelector('#nxt').click()}}})()",
-"wait": 560
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();(async()=>{for(let i=0;i<12&&!document.querySelector('.res');i++){const c=P.s.cur,p=M.make(BY[c.id],c.q[c.i]);if(p.opts)document.querySelector('.opt[data-i=\"0\"]').click();else{document.querySelector('#inp').value=typeof p.a==='number'?String(p.a):M.show(p).replace(/[^\\d.,−-]/g,'').replace('−','-');document.querySelector('form').requestSubmit()}await 0;const n=document.querySelector('#nxt');if(n)n.click();else{document.querySelector('[data-a=sol]').click();document.querySelector('#nxt').click()}}})()",
+"wait": 680
 },
 {
 "name": "15-result-dark",
@@ -256,8 +280,8 @@
 "theme": "dark",
 "k": 3,
 "in": "34,22",
-"run": "(async()=>{for(let i=0;i<12&&!document.querySelector('.res');i++){const c=P.s.cur,p=M.make(BY[c.id],c.q[c.i]);if(p.opts)document.querySelector('.opt[data-i=\"0\"]').click();else{document.querySelector('#inp').value=typeof p.a==='number'?String(p.a):M.show(p).replace(/[^\\d.,−-]/g,'').replace('−','-');document.querySelector('form').requestSubmit()}await 0;const n=document.querySelector('#nxt');if(n)n.click();else{document.querySelector('[data-a=sol]').click();document.querySelector('#nxt').click()}}})()",
-"wait": 560
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();(async()=>{for(let i=0;i<12&&!document.querySelector('.res');i++){const c=P.s.cur,p=M.make(BY[c.id],c.q[c.i]);if(p.opts)document.querySelector('.opt[data-i=\"0\"]').click();else{document.querySelector('#inp').value=typeof p.a==='number'?String(p.a):M.show(p).replace(/[^\\d.,−-]/g,'').replace('−','-');document.querySelector('form').requestSubmit()}await 0;const n=document.querySelector('#nxt');if(n)n.click();else{document.querySelector('[data-a=sol]').click();document.querySelector('#nxt').click()}}})()",
+"wait": 680
 },
 {
 "name": "16-formulas-light",
@@ -265,7 +289,8 @@
 "lang": "en",
 "theme": "light",
 "k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 },
 {
 "name": "16-formulas-dark",
@@ -273,22 +298,7 @@
 "lang": "en",
 "theme": "dark",
 "k": 3,
-"in": "34,22"
-},
-{
-"name": "17-settings-light",
-"hash": "nastroyki",
-"lang": "en",
-"theme": "light",
-"k": 3,
-"in": "34,22"
-},
-{
-"name": "17-settings-dark",
-"hash": "nastroyki",
-"lang": "en",
-"theme": "dark",
-"k": 3,
-"in": "34,22"
+"in": "34,22",
+"run": "(()=>{const e=document.createElement('style');e.textContent=':focus-visible{outline:0!important}';document.head.append(e)})();"
 }
 ]
