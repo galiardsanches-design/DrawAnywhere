@@ -120,8 +120,8 @@ std::string Fast::settle(const float * pcm, int n, const std::string & cand, flo
     if (l == "en" && *p >= 0.5f) return l;
     int m = 0; const float k = kazakh(once("kk", pcm, n, 1), &m);
     if (m < 8) return l;
-    if (k >= 0.05f) { *p = std::max(*p, 0.95f); return "kk"; }
-    if (k <= 0.02f && l != "en") { *p = std::max(*p, 0.95f); return "ru"; }
+    if (k >= 0.03f) { *p = std::max(*p, 0.95f); return "kk"; }
+    if (k <= 0.006f && l != "en") { *p = std::max(*p, 0.95f); return "ru"; }
     return l;
 }
 
