@@ -18,12 +18,13 @@ int main(int argc, char ** v) {
     fprintf(stderr, "load %.0f ms\n%s\n", soz::now_ms() - t0, whisper_print_system_info());
     soz::Opts o; o.threads = atoi(v[4]); o.ctx_margin = atoi(v[5]); o.beam = atoi(v[6]);
     bool au = !strcmp(v[7], "auto"); int lim = argc > 8 ? atoi(v[8]) : 1 << 30;
-    std::ifstream f(v[2]); std::ofstream out(v[3]); std::string line; std::string last; int k = 0;
+    std::ifstream f(v[2]); std::ofstream out(v[3]); std::string line, last, dir = std::string(v[2]); dir = dir.substr(0, dir.rfind('/') + 1); int k = 0;
     while (std::getline(f, line)) {
         std::istringstream is(line); std::string id, lang, path; is >> id >> lang >> path;
-        if (lang != last) { last = lang; k = 0; }
+        std::string set = id.substr(0, id.find('_'));
+        if (set != last) { last = set; k = 0; }
         if (k++ >= lim) continue;
-        auto pcm = wav(path);
+        auto pcm = wav(dir + path);
         o.langs = au ? std::vector<std::string>{"ru", "kk", "en"} : std::vector<std::string>{lang};
         t0 = soz::now_ms(); auto r = soz::run(c, pcm.data(), pcm.size(), o); double t = soz::now_ms() - t0;
         out << id << '\t' << lang << '\t' << r.lang << '\t' << r.lang_p << '\t' << pcm.size() / 16000.0 << '\t' << r.enc_ms << '\t' << t << '\t' << r.avg_p << '\t' << r.text << '\n';

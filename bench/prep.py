@@ -13,7 +13,7 @@ if k[0] == 'mix':
     m.load_state_dict({n: (a[n] * (1 - w) + b[n] * w) if a[n].is_floating_point() else a[n] for n in a})
 d = '/tmp/hf'; shutil.rmtree(d, ignore_errors=True); m.save_pretrained(d)
 large = m.config.num_mel_bins == 128
-tok = {'whisper-large-v3-turbo': 'openai/whisper-large-v3-turbo'}.get('whisper-large-v3-turbo') if large else 'openai/whisper-small'
+tok = 'openai/whisper-large-v3-turbo' if large else 'openai/whisper-small'
 for f in ('vocab.json', 'added_tokens.json'): shutil.copy(hf_hub_download(tok, f), d + '/' + f)
 subprocess.run([sys.executable, 'w/models/convert-h5-to-ggml.py', d, 'openai-whisper', '/tmp'], check=True, stdout=subprocess.DEVNULL)
 shutil.move('/tmp/ggml-model.bin', out)
