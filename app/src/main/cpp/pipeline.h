@@ -1,0 +1,104 @@
+// Söz: быстрый движок (TinyASR), язык, паузы. Без Android, чтобы проверять на компьютере
+#pragma once
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+#include <vector>
+#include "engine.h"
+#include "tinyasr.h"
+#include "tinylid.h"
+
+namespace soz {
+
+struct Fast {                              // модели из APK, грузятся по мере надобности
+    std::string dir, err;
+    std::string vad_bytes;
+    TinylidModel * lid = nullptr;
+    std::map<std::string, tinyasr_models *> m;   // пакет -> модель
+    std::mutex mu;
+    int threads = 1;
+    bool init(const std::string & d, int thr);
+    tinyasr_models * get(const std::string & lang);
+    // Какой из языков звучит; "" если речи нет
+    std::string detect(const float * pcm, int n, const std::string & cand, float * p);
+    ~Fast();
+};
+
+// Режет поток на куски речи по паузам
+struct Chunker {
+    whisper_vad_context * v;
+    float min_s, max_s;
+    std::vector<float> rest;               // неполный кадр VAD
+    long pos = 0;                          // обработано отсчётов
+    bool speech = false;
+    long start = -1, last_voice = -1, from = 0;
+    long best_cut = -1; float best_p = 2;  // самое тихое место во второй половине длинного куска
+    explicit Chunker(whisper_vad_context * c, float mn, float mx) : v(c), min_s(mn), max_s(mx) { whisper_vad_reset_state(v); }
+    void push(const float * x, int n, std::vector<Span> & out);
+    void finish(std::vector<Span> & out);
+private:
+    void frame(float p, std::vector<Span> & out);
+    void emit(long a, long b, std::vector<Span> & out);
+};
+
+struct Piece { long a, b; std::string lang, text; float p = 1; bool dirty = true, done = false; };
+
+// Расшифровка записи по мере поступления звука
+struct FilePass {
+    Fast & f; std::string mode;            // "auto" или код языка
+    Chunker ch;
+    std::vector<float> buf; long buf0 = 0; // звук, который ещё понадобится
+    std::vector<Piece> pieces;
+    tinyasr_file * t = nullptr; std::string cur; long t0 = 0, fed = 0; size_t first = 0, routed = 0;
+    std::string cand;
+    int beam = 4;
+    FilePass(Fast & f, whisper_vad_context * v, const std::string & mode, const std::string & cand);
+    ~FilePass() { if (t) tinyasr_file_free(t); }
+    void push(const float * x, int n);
+    void finish();
+    std::string events();                  // JSON изменившихся кусков
+private:
+    void route(const std::vector<Span> & s, bool last);
+    void drain();
+    void close();
+};
+
+// Живая диктовка
+struct Live {
+    Fast & f; whisper_vad_context * v; std::string mode, cand, lang;
+    tinyasr_session * s = nullptr;
+    std::vector<float> turn; long turn0 = 0, sess0 = 0, now = 0;  // звук, ещё не ставший готовым текстом
+    std::string commit, partial;
+    float level = 0, lang_p = 0;
+    bool low;
+    // Реплика: речь между паузами длиннее 0,6 с
+    std::vector<float> rest; bool talk = false; long utt = -1, voice = -1; int spoken = 0, checked = 0;
+    Live(Fast & f, whisper_vad_context * v, const std::string & mode, const std::string & cand, const std::string & first, bool low);
+    ~Live() { if (s) tinyasr_session_free(s); }
+    void push(const float * x, int n);
+    void finish();
+    std::string events();
+private:
+    void open(long at);
+    void take(const char * json);
+    void add(const std::string & w);
+    void hear(const float * x, int n);
+    void check();
+    std::string whole(const std::string & lang, long a, long b);
+};
+
+std::string esc(const std::string & s);
+int pin_big();                             // закрепляет поток за быстрыми ядрами, возвращает их число
+void unpin();
+}
+
+namespace soz {
+// Любая частота и число каналов -> 16 кГц моно, потоком
+struct Resampler {
+    int in, ch, half; double step, pos; std::vector<float> h, tab; static const int PH = 256;
+    Resampler(int rate, int channels);
+    void push(const short * x, int frames, std::vector<float> & out);
+    void finish(std::vector<float> & out);
+};
+}

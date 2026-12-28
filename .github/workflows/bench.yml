@@ -10,60 +10,38 @@ jobs:
       - run: pip install --break-system-packages -q numpy scipy soundfile && python3 bench/data.py 100 d && du -sh d && wc -l d/*.tsv
       - uses: actions/upload-artifact@v4
         with: { name: data, path: d, compression-level: 1 }
-  b:
+  mix:
     needs: data
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { n: turbo, m: "ggml:large-v3-turbo" }
-          - { n: ksc2, m: "hf:abilmansplus/whisper-turbo-ksc2" }
-          - { n: mix50, m: "mix:openai/whisper-large-v3-turbo:abilmansplus/whisper-turbo-ksc2:0.5" }
-          - { n: mix70, m: "mix:openai/whisper-large-v3-turbo:abilmansplus/whisper-turbo-ksc2:0.7" }
-          - { n: small, m: "ggml:small", ctx: 1 }
-          - { n: base, m: "ggml:base", ctx: 1 }
-          - { n: krasr-small, m: "hf:KRASR/kazakh-russian-asr-whisper-small-full-ft", ctx: 1 }
-    name: ${{ matrix.n }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Сборка
-        run: |
-          git clone -q --depth 1 -b v1.9.6 https://github.com/ggml-org/whisper.cpp w
-          git clone -q --depth 1 https://github.com/openai/whisper openai-whisper
-          python3 app/src/main/cpp/patch_whisper.py w
-          # Как на телефоне с Cortex-A78/A55: есть dotprod и fp16, нет i8mm и SVE
-          A="-DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_SERVER=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DGGML_OPENMP=OFF -DGGML_CPU_KLEIDIAI=ON"
-          cmake -S w -B b0 $A > /dev/null && cmake --build b0 -j4 > /dev/null
-          I="-Iw/include -Iw/ggml/include -Iapp/src/main/cpp"
-          clang++ -O2 -std=c++17 $I bench/main.cpp app/src/main/cpp/engine.cpp $(find b0 -name '*.a' | grep -v common) -Wl,--start-group $(find b0 -name 'lib*.a' | grep -E 'whisper|ggml|kleidi') -Wl,--end-group -lpthread -o bench0
-          if [ -n "${{ matrix.speed }}" ]; then
-            cmake -S w -B b1 $A -DGGML_CPU_KLEIDIAI=ON > /dev/null && cmake --build b1 -j4 > /dev/null
-            clang++ -O2 -std=c++17 $I bench/main.cpp app/src/main/cpp/engine.cpp -Wl,--start-group $(find b1 -name 'lib*.a' | grep -E 'whisper|ggml|kleidi') -Wl,--end-group -lpthread -o bench1
-          fi
-          lscpu | grep -E 'Model name|^CPU\(s\)'; find b0 -name '*quantize*' -type f -executable
       - uses: actions/download-artifact@v4
         with: { name: data, path: d }
-      - name: Модель
-        run: |
-          pip install --break-system-packages -q numpy torch transformers huggingface_hub --extra-index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
-          python3 bench/prep.py "${{ matrix.m }}" f16.bin; ls -l f16.bin
-      - name: Замер
-        run: |
-          Q=$(find b0 -name 'whisper-quantize' -type f | head -1)
-          run() { "$1" "$2" d/list.tsv "o-$3.tsv" $4 $5 $6 $7 $8 2> e.txt || tail -5 e.txt; grep load e.txt; python3 bench/score.py d/ref.tsv "$3=o-$3.tsv"; }
-          if [ -n "${{ matrix.speed }}" ]; then
-            for q in q4_0 q4_k q5_0 q5_k q6_k q8_0; do $Q f16.bin $q.bin $q > /dev/null 2>&1 || { echo "нет $q"; continue; }; ls -l $q.bin | awk '{print $5,$9}'
-              run ./bench0 $q.bin $q-repack 4 -1 1 given 4; run ./bench1 $q.bin $q-kleidi 4 -1 1 given 4; done
-            run ./bench0 q8_0.bin q8-t2 2 -1 1 given 4; run ./bench0 q8_0.bin q8-ctx 4 128 1 given 4; grep -i neon e.txt
-          else
-            $Q f16.bin q8.bin q8_0 > /dev/null 2>&1; ls -l q8.bin
-            run ./bench0 q8.bin q8-ctx128-auto 4 128 1 auto 50
-            run ./bench0 q8.bin q8-full 4 -1 1 given 50
-            run ./bench0 q8.bin q8-beam5 4 128 5 given 50
-            for l in fleurs-ru fleurs-kk ksc-kk farabi-kk golos-ru far-ru; do echo "== $l"; grep -P "^${l}_" o-q8-ctx128-auto.tsv | head -4 | cut -f1,3,9; done
-          fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "out-${{ matrix.n }}", path: "o-*.tsv" }
+      - run: |
+          pip install --break-system-packages -q numpy soundfile
+          git clone -q --depth 1 -b v1.9.6 https://github.com/ggml-org/whisper.cpp w; python3 app/src/main/cpp/patch_whisper.py w
+          git clone -q https://github.com/dkaraush/tinyasr t && git -C t checkout -q 39021c5372df3d311c9968583c60331e03ab097b
+          mkdir m; for f in en-ru-uk.tzf kk-ky.tzf silero_vad.onnx tinylid.bin; do gzip -dc t/models/$f.gz > m/$f; done; cp w/models/for-tests-silero-v6.2.0-ggml.bin m/vad.bin
+          sed -i 's/std::arch::is_aarch64_feature_detected!("i8mm")/false/g' t/src/*.rs t/src/lid/*.rs
+          (cd t && cargo build --release --features c-api 2>&1 | tail -1) &
+          cmake -S w -B b0 -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF > /dev/null && cmake --build b0 -j3 > /dev/null; wait
+          clang++ -O2 -std=c++17 -Iw/include -Iw/ggml/include -It/include -Iapp/src/main/cpp bench/pipe.cpp app/src/main/cpp/engine.cpp app/src/main/cpp/pipeline.cpp -Wl,--start-group $(find b0 -name 'lib*.a') t/target/release/libtinyasr.a -Wl,--end-group -lpthread -ldl -lm -o pipe
+          python3 bench/mix.py d 12
+  tiny:
+    needs: data
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: data, path: d }
+      - run: |
+          git clone -q https://github.com/dkaraush/tinyasr t && git -C t checkout -q 39021c5372df3d311c9968583c60331e03ab097b
+          mkdir m; for f in en-ru-uk.tzf kk-ky.tzf silero_vad.onnx tinylid.bin; do gzip -dc t/models/$f.gz > m/$f; done
+          sed -i 's/std::arch::is_aarch64_feature_detected!("i8mm")/false/g' t/src/*.rs t/src/lid/*.rs
+          (cd t && cargo build --release --features c-api 2>&1 | tail -1)
+          clang++ -O2 -std=c++17 -It/include bench/tiny.cpp t/target/release/libtinyasr.a -lpthread -ldl -lm -o tiny
+          r() { ./tiny m d/list.tsv o-$1.tsv $2 $3 $4 $5 $6 && python3 bench/score.py d/ref.tsv $1=o-$1.tsv; }
+          r file50-t1 file 1 4 given 50; r file100-auto file 2 4 auto; r live50-t2 live 2 4 given 50
+          for l in ksc-kk far-ru; do grep "^${l}_" o-file100-auto.tsv | head -5 | cut -f1,3,9; done; grep -E "^(ksc-kk|far-ru)_" d/ref.tsv | awk -F'[-_]' '{c[$1]++} c[$1]<=5'
