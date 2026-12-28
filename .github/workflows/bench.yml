@@ -12,6 +12,7 @@ jobs:
         with: { name: data, path: d, compression-level: 1 }
   mix:
     needs: data
+    strategy: { fail-fast: false, matrix: { a: [file, live 0, live 1] } }
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 40
     steps:
@@ -27,21 +28,4 @@ jobs:
           (cd t && cargo build --release --features c-api 2>&1 | tail -1) &
           cmake -S w -B b0 -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF > /dev/null && cmake --build b0 -j3 > /dev/null; wait
           clang++ -O2 -std=c++17 -Iw/include -Iw/ggml/include -It/include -Iapp/src/main/cpp bench/pipe.cpp app/src/main/cpp/engine.cpp app/src/main/cpp/pipeline.cpp -Wl,--start-group $(find b0 -name 'lib*.a') t/target/release/libtinyasr.a -Wl,--end-group -lpthread -ldl -lm -o pipe
-          python3 bench/mix.py d 12
-  tiny:
-    needs: data
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: data, path: d }
-      - run: |
-          git clone -q https://github.com/dkaraush/tinyasr t && git -C t checkout -q 39021c5372df3d311c9968583c60331e03ab097b
-          mkdir m; for f in en-ru-uk.tzf kk-ky.tzf silero_vad.onnx tinylid.bin; do gzip -dc t/models/$f.gz > m/$f; done
-          sed -i 's/std::arch::is_aarch64_feature_detected!("i8mm")/false/g' t/src/*.rs t/src/lid/*.rs
-          (cd t && cargo build --release --features c-api 2>&1 | tail -1)
-          clang++ -O2 -std=c++17 -It/include bench/tiny.cpp t/target/release/libtinyasr.a -lpthread -ldl -lm -o tiny
-          r() { ./tiny m d/list.tsv o-$1.tsv $2 $3 $4 $5 $6 && python3 bench/score.py d/ref.tsv $1=o-$1.tsv; }
-          r file50-t1 file 1 4 given 50; r file100-auto file 2 4 auto; r live50-t2 live 2 4 given 50
-          for l in ksc-kk far-ru; do grep "^${l}_" o-file100-auto.tsv | head -5 | cut -f1,3,9; done; grep -E "^(ksc-kk|far-ru)_" d/ref.tsv | awk -F'[-_]' '{c[$1]++} c[$1]<=5'
+          python3 bench/mix.py d 12 ${{ matrix.a }}

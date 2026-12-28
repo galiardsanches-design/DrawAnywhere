@@ -10,6 +10,7 @@
 namespace soz {
 
 static const int SR = 16000, FR = 512;
+Tune tune;
 
 std::string esc(const std::string & s) {
     std::string o;
@@ -136,7 +137,7 @@ void Chunker::finish(std::vector<Span> & out) {
 // ---------- запись
 
 FilePass::FilePass(Fast & f, whisper_vad_context * v, const std::string & md, const std::string & cn)
-    : f(f), mode(md), ch(v, 7.f, 24.f), cand(cn) {}
+    : f(f), mode(md), ch(v, tune.min_s, 24.f), cand(cn) {}
 
 void FilePass::push(const float * x, int n) {
     buf.insert(buf.end(), x, x + n);
@@ -195,7 +196,7 @@ void FilePass::route(const std::vector<Span> & s, bool last) {
             float p = 0; std::string l = f.detect(a, n, cand, &p);
             const bool shrt = n < 2 * SR;
             // Короткое или неуверенное продолжает прежний язык
-            if (!cur.empty() && (l.empty() || (l != cur && p < (shrt ? 0.9f : 0.6f)))) l = cur;
+            if (!cur.empty() && (l.empty() || (l != cur && p < (shrt ? tune.keep_short : tune.keep)))) l = cur;
             if (l.empty()) continue;             // речи нет
             q.lang = l; q.p = p;
         } else q.lang = mode;
@@ -205,7 +206,10 @@ void FilePass::route(const std::vector<Span> & s, bool last) {
             if (!m || !(t = tinyasr_file_new(m, q.lang.c_str(), beam, e, sizeof e))) { f.err = e; return; }
             cur = q.lang; t0 = fed = q.a; first = pieces.size();
         }
-        pieces.push_back(q); routed = pieces.size();
+        Piece * l = pieces.size() > first ? &pieces.back() : nullptr;
+        if (l && q.lang == l->lang && q.b - l->a <= tune.merge_s * SR && q.a - l->b < SR * 6 / 5) { l->b = q.b; l->p = std::min(l->p, q.p); l->done = false; l->dirty = true; }
+        else pieces.push_back(q);
+        routed = pieces.size();
         // длинную тишину между кусками укорачивать нельзя: по ней движок ставит точку, но больше 3 с ему не нужно
         tinyasr_file_push(t, buf.data() + (fed - buf0), q.b - fed);
         fed = q.b;
@@ -295,7 +299,7 @@ void Live::take(const char * js) {
     const long n = cut - turn0;
     if (mode == "auto" && n > SR * 8 / 10) {
         float pr = 0; std::string l = f.detect(turn.data(), (int) n, cand, &pr);
-        if (!l.empty() && l != lang && pr >= (n < 2 * SR ? 0.9f : 0.75f)) {
+        if (!l.empty() && l != lang && pr >= (n < 2 * SR ? 0.9f : tune.commit)) {
             std::string w = whole(l, turn0, cut);
             if (!w.empty()) got = w;
         }
@@ -321,12 +325,12 @@ void Live::hear(const float * x, int n) {
 }
 
 void Live::check() {
-    if (mode != "auto" || utt < 0 || checked > 1 || spoken < (checked ? 4 * SR : SR * 17 / 10)) return;
+    if (mode != "auto" || utt < 0 || checked > 1 || spoken < (checked ? 4 * SR : tune.first * SR)) return;
     checked++;
     const long a = std::max(utt, turn0), b = turn0 + (long) turn.size();
     if (b - a < SR) return;
     std::string l = f.detect(turn.data() + (a - turn0), (int) (b - a), cand, &lang_p);
-    if (l.empty() || l == lang || lang_p < 0.65f) return;
+    if (l.empty() || l == lang || lang_p < tune.live) return;
     // Сказанное до паузы дописываем на прежнем языке, реплику начинаем на новом
     if (a - turn0 > SR / 2 && !partial.empty()) add(whole(lang, turn0, a));
     partial.clear();
