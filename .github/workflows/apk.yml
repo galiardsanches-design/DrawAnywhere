@@ -29,7 +29,7 @@ jobs:
         run: |
           N=$(ls $ANDROID_HOME/ndk | sort -V | tail -1); X=$ANDROID_HOME/ndk/$N/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++
           D=$(dirname $(find app/.cxx -name 'libwhisper.a' | head -1)); D=$(echo $D | sed 's#/whisper/src$##'); L=$(find $D -name 'lib*.a' | tr '\n' ' '); echo $L
-          for t in pipe main; do $X -static -O2 -std=c++17 -Ithird_party/whisper/include -Ithird_party/whisper/ggml/include -Ithird_party/tinyasr/include -Iapp/src/main/cpp bench/$t.cpp bench/log.cpp app/src/main/cpp/engine.cpp app/src/main/cpp/pipeline.cpp -Wl,--start-group $L third_party/tinyasr/target/aarch64-linux-android/release/libtinyasr.a -Wl,--end-group -o arm-$t 2>&1 | tail -5; done || true; ls -l arm-*
+          for t in pipe main; do $X -static -O2 -std=c++17 -Ithird_party/whisper/include -Ithird_party/whisper/ggml/include -Ithird_party/tinyasr/include -Iapp/src/main/cpp bench/$t.cpp bench/log.cpp app/src/main/cpp/engine.cpp app/src/main/cpp/pipeline.cpp -Wl,--start-group $L third_party/tinyasr/target/aarch64-linux-android/release/libtinyasr.a -Wl,--end-group -Wl,--allow-multiple-definition -o arm-$t 2>&1 | tail -5; done || true; ls -l arm-*
       - uses: actions/upload-artifact@v4
         with: { name: arm, path: "arm-*" }
   armrun:

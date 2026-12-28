@@ -49,8 +49,10 @@ class App : Application() {
             get() = prefs.getString("last", "ru")!!
             set(v) { prefs.edit().putString("last", v).apply() }
         var lowCpu: Boolean
-            get() = prefs.getBoolean("low", false)
+            // Средние процессоры (быстрое ядро ниже 2,8 ГГц) сразу считают экономнее: черновик обновляется раз в 0,6 с вместо 0,3
+            get() = prefs.getBoolean("low", slowCpu)
             set(v) { prefs.edit().putBoolean("low", v).apply() }
+        private val slowCpu by lazy { ((0..15).mapNotNull { runCatching { File("/sys/devices/system/cpu/cpu$it/cpufreq/cpuinfo_max_freq").readText().trim().toLong() }.getOrNull() }.maxOrNull() ?: 0L) < 2_800_000L }
         /** Сколько секунд работы уходит на секунду звука: замерено на этом телефоне */
         fun speed(key: String, work: Double, audio: Double) {
             if (audio < 3) return
