@@ -26,6 +26,7 @@ class Growing(private val f: File) : MediaDataSource() {
         } catch (e: Throwable) { fail = e }
         synchronized(lock) { full = true; lock.notifyAll() }
     }
+    fun lose(e: Throwable) { fail = e; synchronized(lock) { full = true; lock.notifyAll() } }
     fun ready() = apply { have = f.length(); full = true }
     fun check() { fail?.let { throw it } }
     val done get() = full

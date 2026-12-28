@@ -63,8 +63,8 @@ class FlowTest {
 
     @Test fun e_dictate() {
         DictIme.source = { wav("mix.wav") }
-        home(); dev.findObject(By.desc("Начать диктовку")).click(); Thread.sleep(6000); shot("04-dictate"); Thread.sleep(33000); shot("05-dictate-end")
-        dev.findObject(By.desc("Закончить диктовку")).click()
+        home(); dev.wait(Until.findObject(By.desc("Начать диктовку")), 8000).click(); Thread.sleep(6000); shot("04-dictate"); Thread.sleep(33000); shot("05-dictate-end")
+        dev.wait(Until.findObject(By.desc("Закончить диктовку")), 8000).click()
         val n = wait(60) { Repo.notes.value.firstOrNull { it.kind == "dict" && it.st == St.DONE } }; assertNotNull(n); say("диктовка: ${n!!.draft}"); say("после полного прохода: ${n.text}"); say("живой проход: ${App.rtf("live")} с на секунду")
         val t = norm(n.draft); assertTrue(t, "атмосфер" in t && "кемпірқосақ" in t && "phenomen" in t)
         Thread.sleep(800); shot("06-dictated")
@@ -94,5 +94,5 @@ class FlowTest {
         assertTrue(n.pieces.any { it.whisper }); assertTrue(n.pieces.all { it.text.isNotBlank() })
     }
 
-    @Test fun h_screens() { home(); Thread.sleep(900); shot("11-home"); dev.findObject(By.desc("Настройки")).click(); Thread.sleep(900); shot("12-settings"); sh("cmd uimode night yes"); Thread.sleep(1500); shot("13-settings-dark"); dev.pressBack(); Thread.sleep(1200); shot("14-home-dark"); sh("cmd uimode night no") }
+    @Test fun h_screens() { home(); Thread.sleep(900); shot("11-home"); dev.wait(Until.findObject(By.desc("Настройки")), 8000).click(); Thread.sleep(900); shot("12-settings"); sh("cmd uimode night yes"); Thread.sleep(1500); shot("13-settings-dark"); dev.pressBack(); Thread.sleep(1200); shot("14-home-dark"); sh("cmd uimode night no") }
 }

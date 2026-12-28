@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
     private val pick = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { l -> l.forEachIndexed { i, u -> val id = Engine.open(u); if (i == 0) screen = "note:$id" } }
 
     override fun onCreate(b: Bundle?) {
-        super.onCreate(b); enableEdgeToEdge()
+        super.onCreate(b); enableEdgeToEdge(); window.isNavigationBarContrastEnforced = false
         if (b == null) { take(intent); Engine.resume() }
         setContent { Theme { Root() } }
     }

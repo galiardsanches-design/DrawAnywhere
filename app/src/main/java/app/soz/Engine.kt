@@ -34,16 +34,18 @@ object Engine {
 
     fun open(uri: Uri): String {
         val r = App.ctx.contentResolver
-        var name = ""
-        runCatching { r.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) name = it.getString(0) ?: "" } }
         val id = java.lang.Long.toString(System.currentTimeMillis(), 36) + "%02d".format((0..99).random())
-        val voice = name.startsWith("PTT") || name.startsWith("AUD-") || name.endsWith(".opus") || (r.getType(uri) ?: "").contains("ogg")
-        Repo.add(Note(id, System.currentTimeMillis(), name, if (voice) "voice" else "file", "$id.a", mode = App.lang))
+        Repo.add(Note(id, System.currentTimeMillis(), "", "file", "$id.a", mode = App.lang))
         val g = Growing(File(Repo.dir, "$id.a"))
-        // Поток открываем сразу: право на чужой файл живёт недолго
-        val s = try { r.openInputStream(uri) } catch (e: Exception) { null }
-        if (s == null) { Repo.edit(id, true) { it.copy(st = St.ERROR, err = "Файл не открылся. Поделись им ещё раз.") }; return id }
-        thread(name = "copy") { g.fill(s) }
+        // Всё, что зависит от чужого приложения, в стороне от экрана: оно может отвечать долго
+        thread(name = "copy") {
+            var name = ""; var type = ""
+            runCatching { type = r.getType(uri) ?: "" }
+            runCatching { r.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) name = it.getString(0) ?: "" } }
+            if (name.startsWith("PTT") || name.startsWith("AUD-") || name.endsWith(".opus") || "ogg" in type) Repo.edit(id) { it.copy(name = name, kind = "voice") } else Repo.edit(id) { it.copy(name = name) }
+            val s = try { r.openInputStream(uri) } catch (e: Exception) { null }
+            if (s == null) g.lose(NoAudio("Файл не открылся. Поделись им ещё раз.")) else g.fill(s)
+        }
         submit(id, g)
         return id
     }
