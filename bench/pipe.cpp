@@ -9,7 +9,7 @@ int main(int argc, char ** v) {
     std::ifstream f(v[3], std::ios::binary); std::string s((std::istreambuf_iterator<char>(f)), {});
     size_t d = s.find("data"); const int16_t * x = (const int16_t *) (s.data() + d + 8); size_t n = (s.size() - d - 8) / 2;
     std::vector<float> pcm(n); for (size_t i = 0; i < n; i++) pcm[i] = x[i] / 32768.f;
-    if (const char * t = getenv("TUNE")) sscanf(t, "%f,%f,%f,%f,%f,%f,%f", &soz::tune.min_s, &soz::tune.merge_s, &soz::tune.keep, &soz::tune.keep_short, &soz::tune.live, &soz::tune.commit, &soz::tune.first);
+    if (const char * t = getenv("TUNE")) sscanf(t, "%f,%f,%f,%f,%f,%f,%f,%f", &soz::tune.min_s, &soz::tune.merge_s, &soz::tune.keep, &soz::tune.keep_short, &soz::tune.live, &soz::tune.commit, &soz::tune.first, &soz::tune.sure);
     soz::Fast F; if (!F.init(v[1], argc > 6 ? atoi(v[6]) : 1)) { puts(F.err.c_str()); return 1; }
     auto vp = whisper_vad_default_context_params(); vp.n_threads = 1; auto * vad = whisper_vad_init_from_file_with_params(v[2], vp);
     double t0 = soz::now_ms();

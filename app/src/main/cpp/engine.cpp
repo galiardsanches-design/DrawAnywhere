@@ -77,6 +77,7 @@ Result run(whisper_context * c, const float * pcm, int n, const Opts & o) {
     double sp = 0; int nt = 0;
     for (int i = 0; i < k; i++) {
         r.text += whisper_full_get_segment_text(c, i);
+        r.segs.push_back({(int) whisper_full_get_segment_t0(c, i), (int) whisper_full_get_segment_t1(c, i), whisper_full_get_segment_text(c, i)});
         r.no_speech = std::max(r.no_speech, whisper_full_get_segment_no_speech_prob(c, i));
         for (int j = 0; j < whisper_full_n_tokens(c, i); j++) { sp += whisper_full_get_token_p(c, i, j); nt++; }
     }

@@ -88,6 +88,43 @@ std::string Fast::detect(const float * pcm, int n, const std::string & cand, flo
     return tinylid_detect(lid, pcm, n, cand.c_str(), b, sizeof b, p) == 1 ? b : "";
 }
 
+static void words(const char * p, const char * end, std::string & out, double * last);
+
+std::string Fast::once(const std::string & lang, const float * pcm, int n, int beam) {
+    std::string o; char e[512] = "";
+    auto * m = get(lang);
+    tinyasr_file * t = m ? tinyasr_file_new(m, lang.c_str(), beam, e, sizeof e) : nullptr;
+    if (!t) return o;
+    tinyasr_file_push(t, pcm, n); tinyasr_file_finish(t);
+    while (const char * j = tinyasr_file_next(t)) words(j, j + strlen(j), o, nullptr);
+    tinyasr_file_free(t);
+    return o;
+}
+
+// Доля казахских букв среди всех кириллических
+static float kazakh(const std::string & s, int * letters) {
+    int k = 0, all = 0;
+    for (size_t i = 0; i + 1 < s.size(); i++) {
+        const int a = (unsigned char) s[i], b = (unsigned char) s[i + 1];
+        if (a < 0xD0 || a > 0xD3) continue;
+        const int u = (a & 31) << 6 | (b & 63); i++; all++;
+        for (int c : {0x4D8, 0x4D9, 0x492, 0x493, 0x49A, 0x49B, 0x4A2, 0x4A3, 0x4E8, 0x4E9, 0x4B0, 0x4B1, 0x4AE, 0x4AF, 0x4BA, 0x4BB, 0x406, 0x456}) if (u == c) { k++; break; }
+    }
+    *letters = all;
+    return all ? (float) k / all : 0;
+}
+
+std::string Fast::settle(const float * pcm, int n, const std::string & cand, float * p) {
+    std::string l = detect(pcm, n, cand, p);
+    if (l.empty() || *p >= tune.sure || cand.find("kk") == std::string::npos || cand.find("ru") == std::string::npos) return l;
+    if (l == "en" && *p >= 0.5f) return l;
+    int m = 0; const float k = kazakh(once("kk", pcm, n, 1), &m);
+    if (m < 8) return l;
+    if (k >= 0.05f) { *p = std::max(*p, 0.95f); return "kk"; }
+    if (k <= 0.02f && l != "en") { *p = std::max(*p, 0.95f); return "ru"; }
+    return l;
+}
+
 Fast::~Fast() { for (auto & x : m) tinyasr_free(x.second); if (lid) tinylid_free(lid); }
 
 // ---------- паузы
@@ -193,7 +230,7 @@ void FilePass::route(const std::vector<Span> & s, bool last) {
         const int n = (int) std::min<long>(x.b - x.a, (long) buf.size() - (x.a - buf0));
         if (n <= 0) continue;
         if (mode == "auto") {
-            float p = 0; std::string l = f.detect(a, n, cand, &p);
+            float p = 0; std::string l = f.settle(a, n, cand, &p);
             const bool shrt = n < 2 * SR;
             // Короткое или неуверенное продолжает прежний язык
             if (!cur.empty() && (l.empty() || (l != cur && p < (shrt ? tune.keep_short : tune.keep)))) l = cur;
@@ -263,16 +300,8 @@ static void words(const char * p, const char * end, std::string & out, double * 
 }
 
 std::string Live::whole(const std::string & l, long a, long b) {
-    std::string o; char e[512] = "";
     a = std::max(a, turn0); b = std::min(b, turn0 + (long) turn.size());
-    auto * m = b - a > SR / 5 ? f.get(l) : nullptr;
-    tinyasr_file * t = m ? tinyasr_file_new(m, l.c_str(), 4, e, sizeof e) : nullptr;
-    if (!t) return o;
-    tinyasr_file_push(t, turn.data() + (a - turn0), b - a);
-    tinyasr_file_finish(t);
-    while (const char * j = tinyasr_file_next(t)) words(j, j + strlen(j), o, nullptr);
-    tinyasr_file_free(t);
-    return o;
+    return b - a > SR / 5 ? f.once(l, turn.data() + (a - turn0), (int) (b - a), 4) : "";
 }
 
 void Live::add(const std::string & w) {
@@ -298,7 +327,7 @@ void Live::take(const char * js) {
     // Фраза закончена: перепроверяем язык на ней целиком, при ошибке пишем заново на верном
     const long n = cut - turn0;
     if (mode == "auto" && n > SR * 8 / 10) {
-        float pr = 0; std::string l = f.detect(turn.data(), (int) n, cand, &pr);
+        float pr = 0; std::string l = f.settle(turn.data(), (int) n, cand, &pr);
         if (!l.empty() && l != lang && pr >= (n < 2 * SR ? 0.9f : tune.commit)) {
             std::string w = whole(l, turn0, cut);
             if (!w.empty()) got = w;
@@ -329,7 +358,7 @@ void Live::check() {
     checked++;
     const long a = std::max(utt, turn0), b = turn0 + (long) turn.size();
     if (b - a < SR) return;
-    std::string l = f.detect(turn.data() + (a - turn0), (int) (b - a), cand, &lang_p);
+    std::string l = f.settle(turn.data() + (a - turn0), (int) (b - a), cand, &lang_p);
     if (l.empty() || l == lang || lang_p < tune.live) return;
     // Сказанное до паузы дописываем на прежнем языке, реплику начинаем на новом
     if (a - turn0 > SR / 2 && !partial.empty()) add(whole(lang, turn0, a));

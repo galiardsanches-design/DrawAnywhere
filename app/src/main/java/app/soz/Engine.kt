@@ -113,6 +113,17 @@ object Engine {
     /** Whisper берёт те языки, где он точнее (см. замеры в README) */
     private fun wants(x: Piece) = x.lang in Whisper.LANGS
 
+    /** Whisper всегда слушает окно в 30 секунд, поэтому собираем соседние куски одного языка почти до полного окна */
+    private fun groups(l: List<Piece>): List<IntRange> {
+        val o = ArrayList<IntRange>(); var i = 0
+        while (i < l.size) {
+            if (!wants(l[i])) { i++; continue }
+            var k = i; while (k + 1 < l.size && l[k + 1].lang == l[i].lang && l[k + 1].b - l[i].a <= 27 * 16000 && l[k + 1].a - l[k].b < 4 * 16000) k++
+            o += i..k; i = k + 1
+        }
+        return o
+    }
+
     private fun refine(id: String) {
         waiting.incrementAndGet(); WorkService.poke()
         slow.execute {
@@ -123,18 +134,22 @@ object Engine {
                 val need = all.filter { wants(it) }.sumOf { it.b - it.a }.coerceAtLeast(1); var got = 0L
                 Repo.edit(id) { it.copy(st = St.WHISPER, p = 0f) }
                 RandomAccessFile(pcm(id), "r").use { f ->
-                    all.forEachIndexed { i, x ->
+                    for (g in groups(all)) {
                         if (id in stop || Repo.get(id) == null) return@use
-                        if (!wants(x)) return@forEachIndexed
-                        val a = (x.a - 1600).coerceAtLeast(if (i > 0) all[i - 1].b else 0); val n = (minOf(x.b + 1600, f.length() / 2) - a).toInt(); if (n < 1600) return@forEachIndexed
+                        val i = g.first; val k = g.last
+                        val a = (all[i].a - 1600).coerceAtLeast(if (i > 0) all[i - 1].b else 0); val n = (minOf(all[k].b + 1600, f.length() / 2) - a).toInt(); if (n < 1600) continue
                         val b = ByteArray(n * 2); f.seek(a * 2); f.readFully(b)
                         val s = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer(); val fl = FloatArray(n) { s.get(it) / 32768f }
-                        val r = JSONObject(String(w.run(fl, x.lang))); if (r.getInt("code") != 0) return@forEachIndexed
-                        work += r.getDouble("ms") / 1000; audio += n / 16000.0; got += x.b - x.a
+                        val was = (i..k).joinToString(" ") { all[it].text }
+                        val r = w.run(fl, all[i].lang, was); if (r.getInt("code") != 0) continue
+                        work += r.getDouble("ms") / 1000; audio += n / 16000.0; got += (i..k).sumOf { all[it].b - all[it].a }
                         val t = r.getString("text").trim()
                         // Пустой или подозрительно раздутый ответ не заменяет то, что уже есть
-                        val ok = t.isNotEmpty() && !(x.text.isNotEmpty() && t.length > x.text.length * 2 + 60)
-                        Repo.edit(id) { q -> q.copy(p = got.toFloat() / need, pieces = q.pieces.mapIndexed { k, y -> if (k == i && ok) y.copy(text = t, whisper = true) else y }) }
+                        val ok = t.isNotEmpty() && !(was.isNotBlank() && t.length > was.length * 2 + 60)
+                        // Фразы Whisper раскладываем по кускам, которым они принадлежат по времени
+                        val txt = HashMap<Int, StringBuilder>(); val sg = r.getJSONArray("segs")
+                        for (q in 0 until sg.length()) sg.getJSONObject(q).run { val mid = a + (getLong("a") + getLong("b")) * 80; val j = (i..k).minByOrNull { x -> maxOf(all[x].a - mid, mid - all[x].b, 0L) }!!; txt.getOrPut(j) { StringBuilder() }.append(getString("t")) }
+                        Repo.edit(id) { q -> q.copy(p = got.toFloat() / need, pieces = if (!ok) q.pieces else q.pieces.mapIndexed { x, y -> if (x in g) y.copy(text = txt[x]?.toString()?.trim() ?: "", whisper = true) else y }) }
                     }
                 }
                 App.speed("whisper", work, audio)
@@ -205,7 +220,26 @@ object Whisper {
     private var h = 0L; private var thr = 0; private var idle = 0
     fun ready() = Store.state.value is Store.S.Have && App.prefs.getBoolean("whisper", true)
 
-    class Run(private val h: Long, private val thr: Int) { fun run(x: FloatArray, lang: String) = Native.wRun(h, x, lang, thr, 128, 1) }
+    /** Короткую речь пробуем в укороченном окне: вдвое быстрее. Turbo в нём иногда сбивается, поэтому ответ сверяем с быстрым текстом и при расхождении слушаем заново целиком. */
+    private const val CROP = 384; private const val NEAR = .4
+    class Run(private val h: Long, private val thr: Int) {
+        fun run(x: FloatArray, lang: String, was: String): JSONObject {
+            var ms = 0.0
+            if (x.size < 14 * 16000 && was.length > 12) {
+                val r = JSONObject(String(Native.wRun(h, x, lang, thr, CROP, 1))); ms = r.optDouble("ms", 0.0)
+                if (r.getInt("code") != 0 || far(was, r.getString("text")) <= NEAR) return r
+            }
+            return JSONObject(String(Native.wRun(h, x, lang, thr, -1, 1))).apply { put("ms", optDouble("ms", 0.0) + ms) }
+        }
+    }
+    /** Насколько разошлись два текста: доля правок от длины первого */
+    fun far(a: String, b: String): Double {
+        val x = a.lowercase().filter { it.isLetterOrDigit() }.replace('ё', 'е'); val y = b.lowercase().filter { it.isLetterOrDigit() }.replace('ё', 'е')
+        if (x.isEmpty()) return if (y.isEmpty()) 0.0 else 1.0
+        var p = IntArray(y.length + 1) { it }
+        for (i in 1..x.length) { val q = IntArray(y.length + 1); q[0] = i; for (j in 1..y.length) q[j] = minOf(p[j] + 1, q[j - 1] + 1, p[j - 1] + if (x[i - 1] == y[j - 1]) 0 else 1); p = q }
+        return p[y.length].toDouble() / x.length
+    }
 
     @Synchronized fun take(): Run? {
         idle++
