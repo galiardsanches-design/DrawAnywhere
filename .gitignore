@@ -1,0 +1,7 @@
+third_party/
+app/src/main/assets/m/
+build/
+.gradle/
+.cxx/
+local.properties
+*.pem

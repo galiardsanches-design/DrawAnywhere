@@ -1,0 +1,98 @@
+package app.soz
+
+import android.graphics.Bitmap
+import android.util.Log
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import org.junit.Assert.*
+import org.junit.FixMethodOrder
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.junit.runners.MethodSorters
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+@RunWith(AndroidJUnit4::class)
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+class FlowTest {
+    private val ins = InstrumentationRegistry.getInstrumentation()
+    private val dev = UiDevice.getInstance(ins)
+    private fun sh(s: String) = dev.executeShellCommand(s)
+    private fun say(s: String) { Log.i("SOZTEST", s) }
+    private fun shot(n: String) { val b = ins.uiAutomation.takeScreenshot(); val f = File(App.ctx.getExternalFilesDir(null), "$n.png"); f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
+    private fun <X> wait(sec: Int, f: () -> X?): X? { val e = System.currentTimeMillis() + sec * 1000; while (System.currentTimeMillis() < e) { f()?.let { return it }; Thread.sleep(50) }; return null }
+    private fun home() { sh("am start -W -n app.soz/.MainActivity"); dev.wait(Until.hasObject(By.text("Сөз")), 10000) }
+    private fun share(p: String) = sh("am start -W -n app.soz.test/app.soz.FieldActivity --es share $p")
+
+    /** Микрофон, который «слышит» запись в настоящем темпе */
+    private fun wav(n: String) = Source { alive, out ->
+        val b = ins.context.assets.open(n).readBytes(); val s = ByteBuffer.wrap(b, 44, b.size - 44).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer(); val t0 = System.nanoTime(); var k = 0L
+        while (alive()) { val x = ShortArray(1600); val m = minOf(1600, s.remaining()); s.get(x, 0, m); out(x); k += 100; val w = k - (System.nanoTime() - t0) / 1_000_000; if (w > 0) Thread.sleep(w) }
+    }
+    private fun norm(s: String) = s.lowercase()
+
+    @Test fun a_first() {
+        sh("pm grant app.soz android.permission.RECORD_AUDIO"); sh("pm grant app.soz android.permission.POST_NOTIFICATIONS")
+        home(); val t = System.nanoTime(); App.engine(); say("движок готов через ${(System.nanoTime() - t) / 1_000_000} мс после экрана"); Thread.sleep(700); shot("01-home-empty")
+        assertNull(App.fault)
+    }
+
+    @Test fun b_voice() {
+        share("0/PTT-mix.ogg")
+        val n = wait(90) { Repo.notes.value.firstOrNull()?.takeIf { it.st == St.DONE } }; assertNotNull("не закончил: ${Repo.notes.value.firstOrNull()}", n)
+        n!!.pieces.forEach { say("${it.a / 16000}–${it.b / 16000} ${it.lang} ${it.text}") }; say("быстрый проход: ${App.rtf("fast")} с на секунду")
+        assertEquals("voice", n.kind); val t = norm(n.text); assertTrue(t, "атмосфер" in t && "кемпірқосақ" in t && "meteorological" in t); assertEquals(setOf("ru", "kk", "en"), n.pieces.map { it.lang }.toSet())
+        Thread.sleep(700); shot("02-voice")
+    }
+
+    /** Файл приходит 20 секунд, текст обязан появиться раньше */
+    @Test fun c_slow() {
+        for (f in listOf("long.ogg")) {
+            share("20/$f"); val id = wait(10) { Repo.notes.value.firstOrNull { it.name == f }?.id }!!
+            val t0 = System.currentTimeMillis(); val early = wait(19) { Repo.get(id)?.takeIf { it.st == St.LOAD && it.pieces.any { p -> p.text.length > 20 } } }
+            say("$f: первый текст через ${System.currentTimeMillis() - t0} мс, файл ещё загружался: ${early != null}"); assertNotNull(early); Thread.sleep(3500); shot("03-loading"); val mid = Repo.get(id)!!.text.length
+            val n = wait(120) { Repo.get(id)?.takeIf { it.st == St.DONE } }!!; say("$f: по ходу $mid знаков, всего ${n.text.length}, ${n.ms} мс"); assertTrue(n.text.length > mid)
+        }
+    }
+
+    @Test fun d_m4a() { share("0/mix.m4a"); val n = wait(90) { Repo.notes.value.firstOrNull { it.name == "mix.m4a" && it.st == St.DONE } }; assertNotNull(n); assertTrue("кемпірқосақ" in norm(n!!.text)) }
+
+    @Test fun e_dictate() {
+        DictIme.source = { wav("mix.wav") }
+        home(); dev.findObject(By.desc("Начать диктовку")).click(); Thread.sleep(6000); shot("04-dictate"); Thread.sleep(33000); shot("05-dictate-end")
+        dev.findObject(By.desc("Закончить диктовку")).click()
+        val n = wait(60) { Repo.notes.value.firstOrNull { it.kind == "dict" && it.st == St.DONE } }; assertNotNull(n); say("диктовка: ${n!!.draft}"); say("после полного прохода: ${n.text}"); say("живой проход: ${App.rtf("live")} с на секунду")
+        val t = norm(n.draft); assertTrue(t, "атмосфер" in t && "кемпірқосақ" in t && "phenomen" in t)
+        Thread.sleep(800); shot("06-dictated")
+    }
+
+    @Test fun f_ime() {
+        DictIme.source = { wav("mix.wav") }
+        say(sh("ime enable app.soz/.DictIme")); say(sh("ime set app.soz/.DictIme"))
+        sh("am start -W -n app.soz.test/app.soz.FieldActivity"); val f = dev.wait(Until.findObject(By.desc("field")), 8000); assertNotNull(f)
+        val t0 = System.currentTimeMillis(); var last = ""; val at = ArrayList<Pair<Long, String>>()
+        while (System.currentTimeMillis() - t0 < 44000) { val s = runCatching { dev.findObject(By.desc("field")).text ?: "" }.getOrDefault(""); if (s != last) { last = s; at += System.currentTimeMillis() - t0 to s }; if (at.size == 4) shot("07-ime"); Thread.sleep(150) }
+        at.take(14).forEach { say("${it.first} мс: ${it.second.takeLast(70)}") }; say("поле менялось ${at.size} раз; итог: $last"); shot("08-ime-end")
+        val t = norm(last); assertTrue(t, "атмосфер" in t && "кемпірқосақ" in t && "phenomen" in t)
+        dev.wait(Until.findObject(By.desc("Стереть слово")), 3000).click(); Thread.sleep(600); val less = dev.findObject(By.desc("field")).text; say("после «стереть слово»: …${less.takeLast(30)}"); assertTrue(less.length < last.length)
+        sh("ime reset")
+    }
+
+    /** Скачивание с обрывом, проверка суммы, загрузка модели и уточнение. Модель маленькая: проверяется путь, а не точность */
+    @Test fun g_whisper() {
+        val a = InstrumentationRegistry.getArguments(); val url = a.getString("url")!!; val size = a.getString("size")!!.toLong(); val sha = a.getString("sha")!!
+        home(); Store.start(url, size, sha); wait(60) { (Store.state.value as? Store.S.Down)?.takeIf { it.have > size / 4 } }; shot("09-download"); Store.stop(); Thread.sleep(700)
+        val f = Store.state.value as Store.S.Fail; say("остановлено на ${f.have}"); assertTrue(f.have in 1 until size); Store.start(url, size, sha)
+        assertNotNull("${Store.state.value}", wait(180) { Store.state.value as? Store.S.Have }); say("модель скачана и сошлась по сумме")
+        share("0/PTT-mix.ogg"); val id = wait(5) { Repo.notes.value.firstOrNull()?.takeIf { it.busy }?.id }!!
+        wait(120) { Repo.get(id)?.takeIf { it.st == St.WHISPER && it.pieces.any { p -> p.whisper } } }; shot("10-refine")
+        val n = wait(240) { Repo.get(id)?.takeIf { it.st == St.DONE } }!!; n.pieces.forEach { say("whisper=${it.whisper} ${it.lang} ${it.text}") }; say("потоков: ${App.prefs.getInt("threads", 0)}, whisper: ${App.rtf("whisper")} с на секунду")
+        assertTrue(n.pieces.any { it.whisper }); assertTrue(n.pieces.all { it.text.isNotBlank() })
+    }
+
+    @Test fun h_screens() { home(); Thread.sleep(900); shot("11-home"); dev.findObject(By.desc("Настройки")).click(); Thread.sleep(900); shot("12-settings"); sh("cmd uimode night yes"); Thread.sleep(1500); shot("13-settings-dark"); dev.pressBack(); Thread.sleep(1200); shot("14-home-dark"); sh("cmd uimode night no") }
+}

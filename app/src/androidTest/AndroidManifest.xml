@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider android:name="app.soz.SlowProvider" android:authorities="app.soz.slow" android:exported="false" android:grantUriPermissions="true"/>
+        <activity android:name="app.soz.FieldActivity" android:exported="true" android:theme="@android:style/Theme.Material.Light"/>
+    </application>
+</manifest>

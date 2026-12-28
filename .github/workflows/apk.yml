@@ -1,0 +1,47 @@
+name: Сборка и проверка
+on: { push: { branches: [soz] } }
+permissions: { contents: write }
+jobs:
+  arm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+      - name: Адрес и сумма модели
+        run: |
+          P=$(curl -sSfL https://huggingface.co/ggerganov/whisper.cpp/raw/main/ggml-large-v3-turbo-q8_0.bin); echo "$P"
+          S=$(echo "$P" | grep -oP 'sha256:\K\w+'); N=$(echo "$P" | grep -oP '^size \K\d+')
+          grep -q "SHA = \"$S\"" app/src/main/java/app/soz/Store.kt && grep -q "SIZE = ${N}L" app/src/main/java/app/soz/Store.kt || { echo "::error::в Store.kt другие числа: $S $N"; sed -i "s/SHA = \".*\"/SHA = \"$S\"/; s/SIZE = [0-9]*L/SIZE = ${N}L/" app/src/main/java/app/soz/Store.kt; }
+      - run: bash fetch.sh aarch64-linux-android
+      - run: |
+          N=$(ls $ANDROID_HOME/ndk | sort -V | tail -1); echo "ndk $N"; ls $ANDROID_HOME/platforms | tail -3
+          gradle --no-daemon -q -Pabi=arm64-v8a -Pndk=$N :app:assembleRelease 2>&1 | grep -v "^w:" | tail -60; ls -l app/build/outputs/apk/release
+          test -f app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Отдать APK частями во временную ветку
+        run: |
+          mkdir /tmp/o && split -b 45m -d app/build/outputs/apk/release/app-release-unsigned.apk /tmp/o/apk. && sha256sum app/build/outputs/apk/release/app-release-unsigned.apk | tee /tmp/o/sum.txt && ls -l /tmp/o
+          cd /tmp/o && git init -q -b soz-out && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Сборка ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+      - run: bash fetch.sh x86_64-linux-android
+      - run: |
+          N=$(ls $ANDROID_HOME/ndk | sort -V | tail -1)
+          gradle --no-daemon -q -Pabi=x86_64 -Pndk=$N :app:assembleRelease :app:assembleCheck :app:assembleCheckAndroidTest 2>&1 | grep -v "^w:" | tail -60; find app/build/outputs -name '*.apk' | xargs ls -l
+          test -f app/build/outputs/apk/check/app-check.apk
+      - name: Виртуальный телефон
+        run: bash emu.sh
+      - name: Отдать снимки
+        if: always()
+        run: |
+          mkdir -p shots && cd shots && git init -q -b soz-shots && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Снимки ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
