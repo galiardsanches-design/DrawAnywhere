@@ -14,13 +14,13 @@ adb install -g -t $O/check/app-check.apk && adb install -g -t $(find $O/androidT
 P=$(curl -sSfL https://huggingface.co/ggerganov/whisper.cpp/raw/main/ggml-base-q8_0.bin); SHA=$(echo "$P" | grep -oP 'sha256:\K\w+'); SZ=$(echo "$P" | grep -oP '^size \K\d+')
 timeout 1500 adb shell am instrument -w -r -e class app.soz.FlowTest -e url https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q8_0.bin -e size $SZ -e sha $SHA app.soz.test/androidx.test.runner.AndroidJUnitRunner > /tmp/ins.txt 2>&1
 adb logcat -d -v raw -s SOZTEST | tee shots/log.txt
-grep -aE "INSTRUMENTATION_STATUS: (test|stack)=|STATUS_CODE: -|^OK|FAILURES|AssertionError|Exception" /tmp/ins.txt | sort -u | head -40 | tee shots/result.txt
+grep -aE "INSTRUMENTATION_STATUS: (test|stack)=|STATUS_CODE: (0|-)|^OK|FAILURES|FlowTest.kt" /tmp/ins.txt | sed 's/INSTRUMENTATION_STATUS//' | uniq | head -80 | tee shots/result.txt
 adb logcat -d | grep -aE "AndroidRuntime|FATAL|DEBUG  |libsoz|SIG" | tail -60 > shots/crash.txt
 adb pull /sdcard/Android/data/app.soz/files /tmp/s > /dev/null 2>&1; for f in /tmp/s/*.png; do ffmpeg -v error -y -i $f -vf scale=540:-1 shots/$(basename $f) 2>/dev/null || cp $f shots/; done
 # Та же программа, но сжатая сборка, как в готовом файле
 adb uninstall app.soz > /dev/null; K=$HOME/.android/debug.keystore; BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
 $BT/apksigner sign --ks $K --ks-pass pass:android --out /tmp/rel.apk $O/release/app-release-unsigned.apk && adb install -g /tmp/rel.apk; adb logcat -c
-adb shell am start -W -n app.soz.test/app.soz.FieldActivity --es share 0/PTT-mix.ogg; sleep 25; adb exec-out screencap -p > /tmp/r1.png
+adb shell am force-stop app.soz.test; adb shell am start -W -f 0x10008000 -n app.soz.test/app.soz.FieldActivity --es share 0/PTT-mix.ogg; sleep 25; adb exec-out screencap -p > /tmp/r1.png
 adb shell input keyevent 4; sleep 2; adb exec-out screencap -p > /tmp/r2.png; adb shell input tap 540 2160; sleep 6; adb exec-out screencap -p > /tmp/r3.png; adb shell input tap 540 2090; sleep 5; adb exec-out screencap -p > /tmp/r4.png
 for i in 1 2 3 4; do ffmpeg -v error -y -i /tmp/r$i.png -vf scale=540:-1 shots/r$i.png 2>/dev/null || cp /tmp/r$i.png shots/; done
 adb logcat -d | grep -aE "AndroidRuntime|FATAL|SIGSEGV|SIGABRT" | tail -40 | tee shots/crash-release.txt; adb shell pidof app.soz && echo "сжатая сборка жива" | tee -a shots/result.txt

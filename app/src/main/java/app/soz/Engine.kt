@@ -153,7 +153,9 @@ object Engine {
         Repo.add(Note(id, System.currentTimeMillis(), "", "dict", wav.name, ms, mode, draft = draft))
         submit(id, Growing(wav).ready()); return id
     }
-    fun resume() { Repo.notes.value.filter { it.busy }.forEach { if (Repo.audio(it).exists()) { val n = it; Repo.edit(n.id) { x -> x.copy(pieces = emptyList()) }; submit(n.id, Growing(Repo.audio(n)).ready()) } } }
+    /** Недоделанное после перезапуска телефона или приложения; один раз на запуск */
+    private var resumed = false
+    fun resume() { if (resumed) return; resumed = true; Repo.notes.value.filter { it.busy }.forEach { if (Repo.audio(it).exists()) { val n = it; Repo.edit(n.id) { x -> x.copy(pieces = emptyList()) }; submit(n.id, Growing(Repo.audio(n)).ready()) } } }
 }
 
 /** Держит приложение живым, пока идёт расшифровка, загрузка модели или запись. */

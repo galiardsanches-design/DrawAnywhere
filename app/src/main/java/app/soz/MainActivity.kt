@@ -71,10 +71,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); enableEdgeToEdge(); window.isNavigationBarContrastEnforced = false
-        if (b == null) { take(intent); Engine.resume() }
+        Engine.resume(); if (b == null) take(intent)
         setContent { Theme { Root() } }
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); take(i) }
+    override fun onConfigurationChanged(c: android.content.res.Configuration) { super.onConfigurationChanged(c); enableEdgeToEdge() }
     override fun onResume() { super.onResume(); tick++ }
 
     @Suppress("DEPRECATION")

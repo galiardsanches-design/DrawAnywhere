@@ -11,6 +11,16 @@
 
 namespace soz {
 
+// Подобрано на склеенных живых записях трёх языков (bench/mix.py)
+struct Tune {
+    float min_s = 2.5f;      // короче этого кусок не режем: язык по нему слышен плохо
+    float merge_s = 14.f;    // соседние куски одного языка склеиваем до этой длины
+    float keep = 0.6f, keep_short = 0.9f;   // увереннее этого — меняем язык записи
+    float live = 0.65f, commit = 0.75f;     // то же в диктовке: в начале реплики и на готовой фразе
+    float first = 1.7f;      // столько секунд речи ждём до первой проверки
+};
+extern Tune tune;
+
 struct Fast {                              // модели из APK, грузятся по мере надобности
     std::string dir, err;
     std::string vad_bytes;

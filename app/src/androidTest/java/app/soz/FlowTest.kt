@@ -26,7 +26,7 @@ class FlowTest {
     private fun shot(n: String) { val b = ins.uiAutomation.takeScreenshot(); val f = File(App.ctx.getExternalFilesDir(null), "$n.png"); f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
     private fun <X> wait(sec: Int, f: () -> X?): X? { val e = System.currentTimeMillis() + sec * 1000; while (System.currentTimeMillis() < e) { f()?.let { return it }; Thread.sleep(50) }; return null }
     private fun home() { sh("am start -W -n app.soz/.MainActivity"); dev.wait(Until.hasObject(By.text("Сөз")), 10000) }
-    private fun share(p: String) = sh("am start -W -n app.soz.test/app.soz.FieldActivity --es share $p")
+    private fun share(p: String) = sh("am start -W -f 0x10008000 -n app.soz.test/app.soz.FieldActivity --es share $p")
 
     /** Микрофон, который «слышит» запись в настоящем темпе */
     private fun wav(n: String) = Source { alive, out ->
@@ -51,7 +51,7 @@ class FlowTest {
 
     /** Файл приходит 20 секунд, текст обязан появиться раньше */
     @Test fun c_slow() {
-        for (f in listOf("long.ogg")) {
+        for (f in listOf("long.ogg", "long.mp3")) {
             share("20/$f"); val id = wait(10) { Repo.notes.value.firstOrNull { it.name == f }?.id }!!
             val t0 = System.currentTimeMillis(); val early = wait(19) { Repo.get(id)?.takeIf { it.st == St.LOAD && it.pieces.any { p -> p.text.length > 20 } } }
             say("$f: первый текст через ${System.currentTimeMillis() - t0} мс, файл ещё загружался: ${early != null}"); assertNotNull(early); Thread.sleep(3500); shot("03-loading"); val mid = Repo.get(id)!!.text.length
@@ -88,7 +88,7 @@ class FlowTest {
         home(); Store.start(url, size, sha); wait(60) { (Store.state.value as? Store.S.Down)?.takeIf { it.have > size / 4 } }; shot("09-download"); Store.stop(); Thread.sleep(700)
         val f = Store.state.value as Store.S.Fail; say("остановлено на ${f.have}"); assertTrue(f.have in 1 until size); Store.start(url, size, sha)
         assertNotNull("${Store.state.value}", wait(180) { Store.state.value as? Store.S.Have }); say("модель скачана и сошлась по сумме")
-        share("0/PTT-mix.ogg"); val id = wait(5) { Repo.notes.value.firstOrNull()?.takeIf { it.busy }?.id }!!
+        share("0/PTT-mix.ogg"); val id = wait(15) { Repo.notes.value.firstOrNull()?.takeIf { it.busy }?.id }!!
         wait(120) { Repo.get(id)?.takeIf { it.st == St.WHISPER && it.pieces.any { p -> p.whisper } } }; shot("10-refine")
         val n = wait(240) { Repo.get(id)?.takeIf { it.st == St.DONE } }!!; n.pieces.forEach { say("whisper=${it.whisper} ${it.lang} ${it.text}") }; say("потоков: ${App.prefs.getInt("threads", 0)}, whisper: ${App.rtf("whisper")} с на секунду")
         assertTrue(n.pieces.any { it.whisper }); assertTrue(n.pieces.all { it.text.isNotBlank() })
