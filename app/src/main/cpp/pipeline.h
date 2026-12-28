@@ -17,6 +17,7 @@ struct Tune {
     float merge_s = 14.f;    // соседние куски одного языка склеиваем до этой длины
     float keep = 0.6f, keep_short = 0.9f;   // увереннее этого — меняем язык записи
     float live = 0.65f, commit = 0.75f;     // то же в диктовке: в начале реплики и на готовой фразе
+    float sure = 0.9f;       // ниже этой уверенности язык перепроверяем по тексту
     float first = 1.7f;      // столько секунд речи ждём до первой проверки
 };
 extern Tune tune;
@@ -32,6 +33,10 @@ struct Fast {                              // модели из APK, грузя�
     tinyasr_models * get(const std::string & lang);
     // Какой из языков звучит; "" если речи нет
     std::string detect(const float * pcm, int n, const std::string & cand, float * p);
+    // То же, но спорные случаи между казахским и русским решает сам текст: казахский пакет понимает оба языка,
+    // и в казахской речи он пишет ә, ғ, қ, ң, ө, ұ, ү, і, а в русской нет
+    std::string settle(const float * pcm, int n, const std::string & cand, float * p);
+    std::string once(const std::string & lang, const float * pcm, int n, int beam);
     ~Fast();
 };
 
