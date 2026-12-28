@@ -17,7 +17,10 @@ struct Opts {
     std::atomic<bool> * cancel = nullptr;
 };
 
+struct Seg { int a, b; std::string text; };   // сотые доли секунды
+
 struct Result {
+    std::vector<Seg> segs;
     int code = 0;
     std::string text, lang;
     float lang_p = 1.f, no_speech = 0.f, avg_p = 0.f;

@@ -28,7 +28,7 @@ def go(order, mode, tune='', given=False):
     print('RES', '+'.join(order), mode, tune, f'WER {100*E/W:.2f}', f'язык верен {100*ok/tot:.1f}% времени' if tot else '', f'RTF {T/S:.2f}', flush=True)
 O = [['fleurs-ru', 'fleurs-kk', 'fleurs-ru', 'fleurs-kk'], ['fleurs-ru', 'fleurs-kk', 'fleurs-en']]
 if A[3] == 'file':
-    for o in O:
-        for t in ('', '2.5,14,0.6,0.9,0.65,0.75,1.7,0', '4,14,0.6,0.9,0.65,0.75,1.7,0.9', '7,14,0.6,0.9,0.65,0.75,1.7,0.9', '2.5,14,0.5,0.6,0.65,0.75,1.7,0.97'): go(o, 'file', t)
-else:
-    for t in ('', '2.5,14,0.6,0.9,0.65,0.75,1.2,0.9', '2.5,14,0.6,0.9,0.65,0.75,1.7,0'): go(O[int(A[4])], 'live', t)
+    N = 30
+    for o in O: go(o, 'file')
+    go(['far-ru'] * 4, 'file'); go(['ksc-kk'] * 4, 'file'); go(['ksc-kk', 'fleurs-ru'] * 2, 'file')
+else: go(O[int(A[4])], 'live')

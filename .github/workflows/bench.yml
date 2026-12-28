@@ -10,23 +10,22 @@ jobs:
       - run: pip install --break-system-packages -q numpy scipy soundfile && python3 bench/data.py 100 d && du -sh d && wc -l d/*.tsv
       - uses: actions/upload-artifact@v4
         with: { name: data, path: d, compression-level: 1 }
-  combo:
+  mix:
     needs: data
+    strategy: { fail-fast: false, matrix: { a: [file, live 0, live 1] } }
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 80
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: data, path: d }
       - run: |
+          pip install --break-system-packages -q numpy soundfile
           git clone -q --depth 1 -b v1.9.6 https://github.com/ggml-org/whisper.cpp w; python3 app/src/main/cpp/patch_whisper.py w
           git clone -q https://github.com/dkaraush/tinyasr t && git -C t checkout -q 39021c5372df3d311c9968583c60331e03ab097b
-          mkdir m; for f in en-ru-uk.tzf kk-ky.tzf silero_vad.onnx tinylid.bin; do gzip -dc t/models/$f.gz > m/$f; done
+          mkdir m; for f in en-ru-uk.tzf kk-ky.tzf silero_vad.onnx tinylid.bin; do gzip -dc t/models/$f.gz > m/$f; done; cp w/models/for-tests-silero-v6.2.0-ggml.bin m/vad.bin
+          sed -i 's/std::arch::is_aarch64_feature_detected!("i8mm")/false/g' t/src/*.rs t/src/lid/*.rs
           (cd t && cargo build --release --features c-api 2>&1 | tail -1) &
-          cmake -S w -B b0 -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DGGML_CPU_KLEIDIAI=ON -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF > /dev/null 2>&1 && cmake --build b0 -j3 > /dev/null 2>&1; wait
-          clang++ -O2 -std=c++17 -Iw/include -Iw/ggml/include -Iapp/src/main/cpp bench/main.cpp app/src/main/cpp/engine.cpp -Wl,--start-group $(find b0 -name 'lib*.a') -Wl,--end-group -lpthread -ldl -lm -o bench0
-          clang++ -O2 -std=c++17 -It/include bench/tiny.cpp t/target/release/libtinyasr.a -lpthread -ldl -lm -o tiny
-          curl -sSfLo q8.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin
-          grep -E '^(fleurs-ru|fleurs-en|far-ru)_' d/list.tsv > d/l2.tsv
-          ./tiny m d/l2.tsv o-tiny.tsv file 2 4 given 40; for c in 128 384; do ./bench0 q8.bin d/l2.tsv o-c$c.tsv 4 $c 1 given 40; done; ./bench0 q8.bin d/l2.tsv o-full.tsv 4 -1 1 given 40
-          PYTHONPATH=bench python3 bench/combo.py; paste <(cut -f1,9 o-c128.tsv) <(cut -f9 o-full.tsv) | awk -F'\t' 'length($2)>1.4*length($3)' | cut -c1-500 | head -8
+          cmake -S w -B b0 -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF > /dev/null && cmake --build b0 -j3 > /dev/null; wait
+          clang++ -O2 -std=c++17 -Iw/include -Iw/ggml/include -It/include -Iapp/src/main/cpp bench/pipe.cpp app/src/main/cpp/engine.cpp app/src/main/cpp/pipeline.cpp -Wl,--start-group $(find b0 -name 'lib*.a') t/target/release/libtinyasr.a -Wl,--end-group -lpthread -ldl -lm -o pipe
+          python3 bench/mix.py d 12 ${{ matrix.a }}
