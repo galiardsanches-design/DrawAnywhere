@@ -141,7 +141,7 @@ object Engine {
                         val b = ByteArray(n * 2); f.seek(a * 2); f.readFully(b)
                         val s = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer(); val fl = FloatArray(n) { s.get(it) / 32768f }
                         val was = (i..k).joinToString(" ") { all[it].text }
-                        val r = w.run(fl, all[i].lang, was); if (r.getInt("code") != 0) continue
+                        val r = w.run(fl, all[i].lang); if (r.getInt("code") != 0) continue
                         work += r.getDouble("ms") / 1000; audio += n / 16000.0; got += (i..k).sumOf { all[it].b - all[it].a }
                         val t = r.getString("text").trim()
                         // Пустой или подозрительно раздутый ответ не заменяет то, что уже есть
@@ -220,26 +220,8 @@ object Whisper {
     private var h = 0L; private var thr = 0; private var idle = 0
     fun ready() = Store.state.value is Store.S.Have && App.prefs.getBoolean("whisper", true)
 
-    /** Короткую речь пробуем в укороченном окне: вдвое быстрее. Turbo в нём иногда сбивается, поэтому ответ сверяем с быстрым текстом и при расхождении слушаем заново целиком. */
-    private const val CROP = 384; private const val NEAR = .4
-    class Run(private val h: Long, private val thr: Int) {
-        fun run(x: FloatArray, lang: String, was: String): JSONObject {
-            var ms = 0.0
-            if (x.size < 14 * 16000 && was.length > 12) {
-                val r = JSONObject(String(Native.wRun(h, x, lang, thr, CROP, 1))); ms = r.optDouble("ms", 0.0)
-                if (r.getInt("code") != 0 || far(was, r.getString("text")) <= NEAR) return r
-            }
-            return JSONObject(String(Native.wRun(h, x, lang, thr, -1, 1))).apply { put("ms", optDouble("ms", 0.0) + ms) }
-        }
-    }
-    /** Насколько разошлись два текста: доля правок от длины первого */
-    fun far(a: String, b: String): Double {
-        val x = a.lowercase().filter { it.isLetterOrDigit() }.replace('ё', 'е'); val y = b.lowercase().filter { it.isLetterOrDigit() }.replace('ё', 'е')
-        if (x.isEmpty()) return if (y.isEmpty()) 0.0 else 1.0
-        var p = IntArray(y.length + 1) { it }
-        for (i in 1..x.length) { val q = IntArray(y.length + 1); q[0] = i; for (j in 1..y.length) q[j] = minOf(p[j] + 1, q[j - 1] + 1, p[j - 1] + if (x[i - 1] == y[j - 1]) 0 else 1); p = q }
-        return p[y.length].toDouble() / x.length
-    }
+    /** Окно всегда полное, 30 секунд: в укороченном turbo по-русски зацикливается, ошибок вместо 4% выходит до 50% (замер в soz-bench) */
+    class Run(private val h: Long, private val thr: Int) { fun run(x: FloatArray, lang: String) = JSONObject(String(Native.wRun(h, x, lang, thr, -1, 1))) }
 
     @Synchronized fun take(): Run? {
         idle++

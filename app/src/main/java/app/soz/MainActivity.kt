@@ -305,7 +305,7 @@ class MainActivity : ComponentActivity() {
                 else androidx.compose.foundation.text.BasicText(buildAnnotatedString { append(text); if (text.isNotEmpty() && open.isNotEmpty()) append(" "); withStyle(SpanStyle(color = c.dim)) { append(open) } },
                     style = TextStyle(color = c.ink, fontSize = 24.sp, lineHeight = 36.sp, fontFamily = Mont))
             }
-            T(if (save) "Дописываю последние слова" else when (lang) { "ru" -> "Слышу русский"; "kk" -> "Қазақша тыңдап тұрмын"; "en" -> "Listening in English"; else -> "" }, 13.sp, c = C.dim)
+            T(if (save) "Дописываю последние слова" else when (if (text.isEmpty() && open.isEmpty()) "" else lang) { "ru" -> "Слышу русский"; "kk" -> "Қазақша тыңдап тұрмын"; "en" -> "Listening in English"; else -> "" }, 13.sp, c = C.dim)
             Spacer(Modifier.height(8.dp))
             Orb(going && !save, lv, 96.dp, "Закончить диктовку") { if (err != null) screen = "home" else { save = true; d.stop() } }
             Spacer(Modifier.height(10.dp))

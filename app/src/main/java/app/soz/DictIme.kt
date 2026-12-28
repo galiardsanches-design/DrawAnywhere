@@ -68,8 +68,9 @@ class DictIme : InputMethodService(), LifecycleOwner, SavedStateRegistryOwner {
         val secret = text && (v == InputType.TYPE_TEXT_VARIATION_PASSWORD || v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD || v == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)
         if (secret) hint = "Пароль лучше набрать руками" else if (!on) begin()
     }
-    override fun onFinishInputView(f: Boolean) { halt(); life.currentState = Lifecycle.State.STARTED; super.onFinishInputView(f) }
-    override fun onDestroy() { halt(); life.currentState = Lifecycle.State.DESTROYED; super.onDestroy() }
+    override fun onFinishInputView(f: Boolean) { halt(); if (life.currentState != Lifecycle.State.DESTROYED) life.currentState = Lifecycle.State.STARTED; super.onFinishInputView(f) }
+    // Система закрывает панель уже внутри super.onDestroy(), поэтому конец отмечаем после него
+    override fun onDestroy() { halt(); super.onDestroy(); life.currentState = Lifecycle.State.DESTROYED }
 
     private fun begin() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { hint = "Разреши микрофон: коснись круга"; return }
