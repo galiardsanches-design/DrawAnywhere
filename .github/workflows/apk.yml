@@ -25,6 +25,26 @@ jobs:
         run: |
           mkdir /tmp/o && split -b 45m -d app/build/outputs/apk/release/app-release-unsigned.apk /tmp/o/apk. && sha256sum app/build/outputs/apk/release/app-release-unsigned.apk | tee /tmp/o/sum.txt && ls -l /tmp/o
           cd /tmp/o && git init -q -b soz-out && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Сборка ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
+      - name: Те же библиотеки отдельной программой, чтобы прогнать на настоящем ARM
+        run: |
+          N=$(ls $ANDROID_HOME/ndk | sort -V | tail -1); X=$ANDROID_HOME/ndk/$N/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++
+          D=$(dirname $(find app/.cxx -name 'libwhisper.a' | head -1)); D=$(echo $D | sed 's#/whisper/src$##'); L=$(find $D -name 'lib*.a' | tr '\n' ' '); echo $L
+          for t in pipe main; do $X -static -O2 -std=c++17 -Ithird_party/whisper/include -Ithird_party/whisper/ggml/include -Ithird_party/tinyasr/include -Iapp/src/main/cpp bench/$t.cpp bench/log.cpp app/src/main/cpp/engine.cpp app/src/main/cpp/pipeline.cpp -Wl,--start-group $L third_party/tinyasr/target/aarch64-linux-android/release/libtinyasr.a -Wl,--end-group -o arm-$t 2>&1 | tail -5; done || true; ls -l arm-*
+      - uses: actions/upload-artifact@v4
+        with: { name: arm, path: "arm-*" }
+  armrun:
+    needs: arm
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: arm }
+      - run: |
+          bash fetch.sh; mkdir m; for f in app/src/main/assets/m/*.z; do gzip -dc $f > m/$(basename $f .z); done; chmod +x arm-*
+          W=app/src/androidTest/assets/mix.wav; ./arm-pipe m m/vad.bin $W file auto 2; ./arm-pipe m m/vad.bin $W live auto 2 | grep -E 'commit":"[^"]|end|live' | cut -c1-260
+          curl -sSfLO https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin; mkdir d; cp $W d/x.wav; for l in ru kk en; do printf "x-$l\t$l\tx.wav\n"; done > d/list.tsv
+          /usr/bin/time -f 'память %M КБ, %e с' ./arm-main ggml-large-v3-turbo-q8_0.bin d/list.tsv o.tsv 4 128 1 given; cut -f2,5,7,9 o.tsv
   emu:
     runs-on: ubuntu-latest
     timeout-minutes: 60
