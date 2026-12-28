@@ -18,7 +18,7 @@ grep -aE "INSTRUMENTATION_STATUS: (test|stack)=|STATUS_CODE: (0|-)|^OK|FAILURES|
 adb logcat -d | grep -aE "AndroidRuntime|FATAL|DEBUG  |libsoz|SIG" | tail -60 > shots/crash.txt
 adb pull /sdcard/Android/data/app.soz/files /tmp/s > /dev/null 2>&1; for f in /tmp/s/*.png; do ffmpeg -v error -y -i $f -vf scale=540:-1 shots/$(basename $f) 2>/dev/null || cp $f shots/; done
 # Та же программа, но сжатая сборка, как в готовом файле
-adb uninstall app.soz > /dev/null; K=$HOME/.android/debug.keystore; BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
+adb uninstall app.soz > /dev/null; K=/tmp/t.jks; keytool -genkeypair -keystore $K -storepass android -keypass android -alias t -keyalg RSA -dname CN=test -validity 30 2>/dev/null; BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
 $BT/apksigner sign --ks $K --ks-pass pass:android --out /tmp/rel.apk $O/release/app-release-unsigned.apk && adb install -g /tmp/rel.apk; adb logcat -c
 adb shell am force-stop app.soz.test; adb shell am start -W -f 0x10008000 -n app.soz.test/app.soz.FieldActivity --es share 0/PTT-mix.ogg; sleep 25; adb exec-out screencap -p > /tmp/r1.png
 adb shell input keyevent 4; sleep 2; adb exec-out screencap -p > /tmp/r2.png; adb shell input tap 540 2160; sleep 6; adb exec-out screencap -p > /tmp/r3.png; adb shell input tap 540 2090; sleep 5; adb exec-out screencap -p > /tmp/r4.png

@@ -79,7 +79,7 @@ J(jbyteArray, wRun)(JNIEnv * e, jobject, jlong x, jfloatArray a, jstring lang, j
     double t = now_ms(); Result r = run((whisper_context *) x, b.data(), n, o); t = now_ms() - t; unpin();
     if (is_phantom(r.text)) { r.text.clear(); r.segs.clear(); }
     char q[200]; snprintf(q, sizeof q, "{\"code\":%d,\"lang\":\"%s\",\"p\":%.2f,\"ms\":%.0f,\"text\":\"", r.code, r.lang.c_str(), r.avg_p, t);
-    std::string o = q + esc(r.text) + "\",\"segs\":[";
-    for (size_t i = 0; i < r.segs.size(); i++) o += (i ? ",{\"a\":" : "{\"a\":") + std::to_string(r.segs[i].a) + ",\"b\":" + std::to_string(r.segs[i].b) + ",\"t\":\"" + esc(r.segs[i].text) + "\"}";
-    return out(e, o + "]}");
+    std::string js = q + esc(r.text) + "\",\"segs\":[";
+    for (size_t i = 0; i < r.segs.size(); i++) js += (i ? ",{\"a\":" : "{\"a\":") + std::to_string(r.segs[i].a) + ",\"b\":" + std::to_string(r.segs[i].b) + ",\"t\":\"" + esc(r.segs[i].text) + "\"}";
+    return out(e, js + "]}");
 }
