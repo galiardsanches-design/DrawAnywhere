@@ -1,31 +1,14 @@
-name: Замеры
+name: Подпись
 on: { push: { branches: [soz-bench] } }
 permissions: { contents: read }
 jobs:
-  data:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 30
+  sign:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install --break-system-packages -q numpy scipy soundfile && python3 bench/data.py 100 d && du -sh d && wc -l d/*.tsv
-      - uses: actions/upload-artifact@v4
-        with: { name: data, path: d, compression-level: 1 }
-  mix:
-    needs: data
-    strategy: { fail-fast: false, matrix: { a: [file, live 0, live 1] } }
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 40
-    steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: data, path: d }
+        with: { ref: soz-out, path: o }
       - run: |
-          pip install --break-system-packages -q numpy soundfile
-          git clone -q --depth 1 -b v1.9.6 https://github.com/ggml-org/whisper.cpp w; python3 app/src/main/cpp/patch_whisper.py w
-          git clone -q https://github.com/dkaraush/tinyasr t && git -C t checkout -q 39021c5372df3d311c9968583c60331e03ab097b
-          mkdir m; for f in en-ru-uk.tzf kk-ky.tzf silero_vad.onnx tinylid.bin; do gzip -dc t/models/$f.gz > m/$f; done; cp w/models/for-tests-silero-v6.2.0-ggml.bin m/vad.bin
-          sed -i 's/std::arch::is_aarch64_feature_detected!("i8mm")/false/g' t/src/*.rs t/src/lid/*.rs
-          (cd t && cargo build --release --features c-api 2>&1 | tail -1) &
-          cmake -S w -B b0 -DGGML_NATIVE=OFF -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_OPENMP=OFF > /dev/null && cmake --build b0 -j3 > /dev/null; wait
-          clang++ -O2 -std=c++17 -Iw/include -Iw/ggml/include -It/include -Iapp/src/main/cpp bench/pipe.cpp app/src/main/cpp/engine.cpp app/src/main/cpp/pipeline.cpp -Wl,--start-group $(find b0 -name 'lib*.a') t/target/release/libtinyasr.a -Wl,--end-group -lpthread -ldl -lm -o pipe
-          python3 bench/mix.py d 12 ${{ matrix.a }}
+          pip install -q cryptography --break-system-packages; cat o/apk.* > u.apk; python3 sign.py --new k.pem; python3 sign.py k.pem u.apk s.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
+          $BT/apksigner verify --verbose s.apk | head -8; $BT/zipalign -c -P 16 -v 4 s.apk | grep -E "lib/|Verif"; $BT/aapt2 dump badging s.apk | grep -E "^package|sdkVersion|native-code|application-label:"
