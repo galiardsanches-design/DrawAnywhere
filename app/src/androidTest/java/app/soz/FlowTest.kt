@@ -103,7 +103,14 @@ class FlowTest {
         share("0/PTT-mix.ogg"); val id = wait(15) { Repo.notes.value.firstOrNull()?.takeIf { it.busy }?.id }!!
         wait(300) { Repo.get(id)?.takeIf { it.st == St.WHISPER && it.pieces.any { p -> p.eng == 'g' } } }; shot("20-giga-work")
         val n = ready(id); n.pieces.forEach { p -> say("${p.eng} ${p.lang} ${p.words.joinToString(" ") { it.t + (if (it.unsure) "(?${it.alt.joinToString("/")})" else "") }}") }; say("точный: ${App.rtf("giga")} с на секунду, потоков ${App.prefs.getInt("gthreads", 0)}")
-        assertTrue(n.pieces.all { it.eng == 'g' }); assertTrue("кемпірқосақ" in norm(n.text)); Thread.sleep(700); shot("21-giga")
+        assertTrue(n.pieces.all { it.eng == 'g' }); assertTrue("аспан күмбезінде" in norm(n.text)); Thread.sleep(700); shot("21-giga")
+        val g = n.pieces.withIndex().firstNotNullOfOrNull { (i, p) -> p.words.indexOfFirst { it.unsure }.takeIf { it >= 0 }?.let { i to it } }; say("сомнительное: $g")
+    }
+
+    /** Поля ввода: программная вставка и настоящие клавиши */
+    @Test fun i_typing() {
+        home(); tap("Поиск"); val f = dev.wait(Until.findObject(By.desc("Искать в записях")), 5000); say("поле: ${f.className} включено ${f.isEnabled} текст «${f.text}»"); sh("input text rainbow"); Thread.sleep(1200); shot("28-typed")
+        say("после клавиш: «${dev.findObject(By.desc("Искать в записях")).text}»"); dev.findObject(By.desc("Искать в записях")).text = "радуга"; Thread.sleep(1200); say("после вставки: «${dev.findObject(By.desc("Искать в записях")).text}»"); shot("29-set"); tap("Закрыть поиск")
     }
 
     @Test fun i_edit() {

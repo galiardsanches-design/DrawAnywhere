@@ -78,7 +78,7 @@ import kotlin.math.roundToInt
         AnimatedContent(sel.isNotEmpty(), Modifier.align(Alignment.BottomCenter).navigationBarsPadding(), transitionSpec = { (fadeIn(tween(160)) + slideInVertically { it / 3 }) togetherWith fadeOut(tween(120)) }, label = "bar") { s ->
             if (s) Row(Modifier.fillMaxWidth().padding(20.dp, 0.dp, 20.dp, 26.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 Round(R.drawable.i_close, "Снять выбор", 52.dp) { sel = emptyList() }
-                val can = sel.size > 1; Pill(if (can) "В один текст" else "Выбери ещё", R.drawable.i_join, Modifier.weight(1f).graphicsLayer { alpha = if (can) 1f else .5f }) { if (can) { val l = notes.filter { it.id in sel }.sortedBy { it.at }.map { it.id }; sel = emptyList(); screen = "note:" + Engine.join(l) } }
+                val can = sel.size > 1; Pill("Соединить", R.drawable.i_join, Modifier.weight(1f).graphicsLayer { alpha = if (can) 1f else .5f }) { if (can) { val l = notes.filter { it.id in sel }.sortedBy { it.at }.map { it.id }; sel = emptyList(); screen = "note:" + Engine.join(l) } }
                 Round(R.drawable.i_folder, "В папку", 52.dp) { move = true }
                 Round(R.drawable.i_trash, "Удалить выбранные", 52.dp) { val l = notes.filter { it.id in sel }; sel = emptyList(); l.forEach { Engine.halt(it.id); Repo.hide(it) }; say("Удалено: ${l.size}", "Вернуть", { l.forEach { Repo.wipe(it) } }) { l.forEach { Repo.back(it); Engine.revive(it) } } }
             } else Row(Modifier.fillMaxWidth().padding(30.dp, 0.dp, 30.dp, 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {

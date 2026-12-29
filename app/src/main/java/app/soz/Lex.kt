@@ -31,7 +31,7 @@ object Lex {
     fun all() = words.value + packs.filter { it.id in on.value }.flatMap { it.words }
     fun lines() = all().joinToString("\n")
     /** Похожие на слух слова словаря */
-    fun near(w: String): List<String> { val n = Txt.norm(w); if (n.length < 3) return emptyList(); return all().map { it to Txt.far(n, it) }.filter { it.second < .34f && Txt.norm(it.first) != n }.sortedBy { it.second }.take(2).map { it.first } }
+    fun near(w: String): List<String> { val n = Txt.norm(w); if (n.length < 3) return emptyList(); return all().map { it to Txt.far(n, it) }.filter { it.second < .26f && Txt.norm(it.first) != n }.sortedBy { it.second }.take(2).map { it.first } }
 
     /** Исправленное слово идёт в словарь, если это новое слово, а не другая форма того же и не служебная мелочь */
     fun learn(was: String, now: String): String? {
