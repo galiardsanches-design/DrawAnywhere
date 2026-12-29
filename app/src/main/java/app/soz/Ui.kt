@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -135,7 +136,7 @@ val Shape = RoundedCornerShape(24.dp)
         androidx.compose.animation.AnimatedVisibility(on, Modifier.align(Alignment.BottomCenter), enter = androidx.compose.animation.slideInVertically(spring(.88f, 520f)) { it }, exit = androidx.compose.animation.slideOutVertically(tween(200)) { it }) {
             var dy by remember { mutableFloatStateOf(0f) }; val y by animateFloatAsState(dy, spring(1f, 900f), label = "dy")
             Column(Modifier.graphicsLayer { translationY = y }.fillMaxWidth().imePadding().clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)).background(c.card)
-                .pointerInput(Unit) { androidx.compose.foundation.gestures.detectVerticalDragGestures(onDragEnd = { if (dy > 180) close(); dy = 0f }, onDragCancel = { dy = 0f }) { ch, d -> ch.consume(); dy = (dy + d).coerceAtLeast(0f) } }
+                .pointerInput(Unit) { detectVerticalDragGestures(onDragEnd = { if (dy > 180) close(); dy = 0f }, onDragCancel = { dy = 0f }) { ch, d -> ch.consume(); dy = (dy + d).coerceAtLeast(0f) } }
                 .navigationBarsPadding().padding(22.dp, 10.dp, 22.dp, 18.dp)) {
                 Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp).size(38.dp, 4.dp).clip(CircleShape).background(c.line)); body()
             }
