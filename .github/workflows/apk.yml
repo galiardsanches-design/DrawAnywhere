@@ -35,7 +35,8 @@ jobs:
         run: |
           N=$(ls $ANDROID_HOME/ndk | sort -V | tail -1); X=$ANDROID_HOME/ndk/$N/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++
           D=$(dirname $(find app/.cxx -name 'libwhisper.a' | head -1)); D=$(echo $D | sed 's#/whisper/src$##'); L=$(find $D -name 'lib*.a' | tr '\n' ' '); echo $L
-          for t in pipe main; do $X -static -O2 -std=c++17 -Ithird_party/whisper/include -Ithird_party/whisper/ggml/include -Ithird_party/tinyasr/include -Iapp/src/main/cpp bench/$t.cpp bench/log.cpp app/src/main/cpp/engine.cpp app/src/main/cpp/pipeline.cpp -Wl,--start-group $L third_party/tinyasr/target/aarch64-linux-android/release/libtinyasr.a -Wl,--end-group -Wl,--allow-multiple-definition -o arm-$t 2>&1 | tail -5; done || true; ls -l arm-*
+          for t in pipe main; do $X -static -O2 -std=c++17 -Ithird_party/whisper/include -Ithird_party/whisper/ggml/include -Ithird_party/tinyasr/include -Iapp/src/main/cpp bench/$t.cpp bench/log.cpp app/src/main/cpp/engine.cpp app/src/main/cpp/pipeline.cpp -Wl,--start-group $L third_party/tinyasr/target/aarch64-linux-android/release/libtinyasr.a -Wl,--end-group -Wl,--allow-multiple-definition -o arm-$t 2>&1 | tail -5; done || true
+          L=$(find exact/.cxx -name 'lib*.a' | tr '\n' ' '); $X -static -O2 -std=c++17 -Ithird_party/transcribe/include bench/ex.cpp bench/log.cpp -Wl,--start-group $L -Wl,--end-group -o arm-ex 2>&1 | tail -5 || true; ls -l arm-*
       - uses: actions/upload-artifact@v4
         with: { name: arm, path: "arm-*" }
   armrun:
@@ -51,6 +52,7 @@ jobs:
           W=app/src/androidTest/assets/mix.wav; ./arm-pipe m m/vad.bin $W file auto 2; ./arm-pipe m m/vad.bin $W live auto 2 | grep -E 'commit":"[^"]|end|live' | cut -c1-260
           curl -sSfLO https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin; mkdir d; cp $W d/x.wav; for l in ru kk en; do printf "x-$l\t$l\tx.wav\n"; done > d/list.tsv
           /usr/bin/time -f 'память %M КБ, %e с' ./arm-main ggml-large-v3-turbo-q8_0.bin d/list.tsv o.tsv 4 128 1 given; cut -f2,5,7,9 o.tsv
+          H=https://huggingface.co/handy-computer; curl -sSfL -o g $H/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf; curl -sSfL -o v $H/Nemotron-3-Diarization-gguf/resolve/main/Nemotron-3-Diarization-Q8_0.gguf; /usr/bin/time -f 'память %M КБ, %e с' ./arm-ex g $W v
   emu:
     needs: kt
     runs-on: ubuntu-latest

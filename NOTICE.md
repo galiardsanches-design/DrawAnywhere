@@ -1,1 +1,5 @@
-Программа распространяется по GPL-3.0-or-later: внутри TinyASR (GPL-3.0). Whisper, whisper.cpp, Silero VAD: MIT. Montserrat: OFL. Значки Lucide: ISC.
+Программа распространяется по GPL-3.0-or-later: внутри TinyASR (GPL-3.0).
+
+- whisper.cpp, transcribe.cpp, ggml, Silero VAD: MIT. KleidiAI: Apache-2.0.
+- Скачиваемые модели: GigaAM Multilingual v2 (Sber, MIT), Whisper large-v3-turbo (OpenAI, MIT), Nemotron-3 Diarization (NVIDIA, OpenMDW 1.1).
+- Montserrat: OFL. Значки Lucide: ISC.

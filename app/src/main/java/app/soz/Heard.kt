@@ -2,6 +2,7 @@ package app.soz
 
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.math.pow
 
 /** Что услышали движки: сводим в слова с временем, уверенностью и вариантами */
 object Heard {
@@ -18,14 +19,19 @@ object Heard {
         return o
     }
 
-    fun words(a: JSONArray, at: Int) = List(a.length()) { a.getJSONObject(it).run { Word(getString("t"), at + getInt("a"), at + getInt("b"), getDouble("p").toFloat()) } }.filter { it.t.isNotBlank() }
+    /** «Ыыы», «эээ», «ммм» — не слова */
+    private val hum = Regex("[\\p{P}]*(ы{2,}|э{2,}|м{2,}|m{2,}|ә{3,})[\\p{P}]*", RegexOption.IGNORE_CASE)
+    fun words(a: JSONArray, at: Int) = List(a.length()) { a.getJSONObject(it).run { Word(getString("t"), at + getInt("a"), at + getInt("b"), getDouble("p").toFloat()) } }.filter { it.t.isNotBlank() && !hum.matches(it.t) }
 
     /** GigaAM: слова с точным временем и несколько прочтений всей фразы */
     fun exact(r: JSONObject, at: Int, old: List<Word>): List<Word> {
         val l = words(r.getJSONArray("words"), at); if (l.isEmpty()) return l; val v = l.map { it.alt.toMutableList() }; val al = r.optJSONArray("alts") ?: JSONArray()
         for (k in 0 until al.length()) { val x = al.getJSONObject(k); if (x.optDouble("d") > 6) continue; val t = words(x.getJSONArray("words"), 0).map { it.t }
             for ((i, j) in Txt.align(l.map { Txt.norm(it.t) }, t.map { Txt.norm(it) })) if (i >= 0 && j >= 0) v[i].offer(l[i].t, t[j]) }
-        return second(l.mapIndexed { i, w -> w.copy(alt = v[i]) }, old, .6f, .7f).map { w -> if (w.p < Lex.LIMIT) { val a = w.alt.toMutableList(); Lex.near(w.t).forEach { a.offer(w.t, it) }; w.copy(alt = a) } else w }
+        // Быстрый движок слышит хуже, поэтому на уверенность не влияет, но его слово идёт в варианты
+        if (old.isNotEmpty()) for ((i, j) in Txt.align(l.map { Txt.norm(it.t) }, old.map { Txt.norm(it.t) })) if (i >= 0 && j >= 0 && Txt.far(l[i].t, old[j].t) < .7f) v[i].offer(l[i].t, old[j].t)
+        // Этот движок почти всегда уверен больше чем на 0,95: растягиваем шкалу, чтобы порог был общий
+        return l.mapIndexed { i, w -> w.copy(p = w.p.pow(11.6f), alt = v[i]) }.map { w -> if (w.p < Lex.LIMIT) { val a = w.alt.toMutableList(); Lex.near(w.t).forEach { a.offer(w.t, it) }; w.copy(alt = a) } else w }
     }
 
     /** Whisper: своё время слов он знает плохо, берём его у прежнего текста. Если точный текст уже есть, Whisper только второе мнение. */

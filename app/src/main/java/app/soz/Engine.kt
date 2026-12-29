@@ -161,7 +161,7 @@ object Engine {
         for ((k, g) in gs.withIndex()) {
             if (!alive()) return
             val i = g.first; val j = g.last; val a = (first[i].a - 2400).coerceAtLeast(if (i > 0) first[i - 1].b else 0); val x = cut(f, a, first[j].b + 2400); if (x.size < 1600) continue
-            val r = JSONObject(String(Exact.run(h, x, if (mode == "auto") "" else mode, lex, Lex.EXACT, if (App.best) 8 else 4, 3))); if (r.getInt("code") != 0) continue
+            val r = JSONObject(String(Exact.run(h, x, if (mode == "auto") "" else mode, lex, Lex.EXACT, 4, 4))); if (r.getInt("code") != 0) continue
             work += r.getDouble("ms") / 1000; audio += x.size / 16000.0
             val was = (i..j).map { first[it] }; val old = was.flatMap { it.words }; val w = Heard.exact(r, (a / 16).toInt(), old)
             // Пустой или подозрительно раздутый ответ не заменяет то, что уже есть
@@ -208,7 +208,7 @@ object Engine {
         val x = Repo.get(id)?.pieces?.getOrNull(k) ?: return; Repo.edit(id) { n -> n.copy(pieces = n.pieces.mapIndexed { i, y -> if (i == k) y.copy(done = false) else y }) }
         heavyJob(id) { f ->
             val a = (x.a - 3200).coerceAtLeast(0); val s = cut(f, a, x.b + 3200); var w: List<Word> = emptyList(); var e = 't'
-            if (Store.giga.have) Heavy.giga()?.let { h -> val r = JSONObject(String(Exact.run(h, s, if (lang == "auto") "" else lang, Lex.lines(), Lex.EXACT, 12, 4))); if (r.getInt("code") == 0) { w = Heard.exact(r, (a / 16).toInt(), x.words); e = 'g' } }
+            if (Store.giga.have) Heavy.giga()?.let { h -> val r = JSONObject(String(Exact.run(h, s, if (lang == "auto") "" else lang, Lex.lines(), Lex.EXACT, 6, 5))); if (r.getInt("code") == 0) { w = Heard.exact(r, (a / 16).toInt(), x.words); e = 'g' } }
             else if (Store.whisper.have && lang in Heavy.WHISPER) Heavy.whisper()?.let { h -> val r = JSONObject(String(Native.wRun(h, s, lang, Heavy.threads, -1, 5))); if (r.getInt("code") == 0) { w = Heard.whisper(r, x.words, false); e = 'w' } }
             if (w.isEmpty()) { App.engine(); val h = Native.fileNew(lang, Lex.lines(), Lex.FAST); try { Native.filePush(h, s, s.size); pieces(JSONArray(String(Native.fileFinish(h)))) { _, p -> w = w + p.words.map { it.copy(a = it.a + (a / 16).toInt(), b = it.b + (a / 16).toInt()) } } } finally { Native.fileFree(h) }; e = 't' }
             if (w.isNotEmpty()) { val t = w.joinToString(" ") { it.t }; val l = if (lang == "auto") Txt.lang(t, x.lang) else lang; Repo.edit(id) { n -> n.copy(pieces = n.pieces.mapIndexed { i, y -> if (i == k) y.copy(text = t, words = Num.fix(w, l), lang = l, eng = e, edited = false, orig = "").let { it.with(it.words) } else y }) } }
