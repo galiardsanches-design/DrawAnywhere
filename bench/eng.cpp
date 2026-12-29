@@ -22,7 +22,7 @@ static void go(const std::vector<float> & x, const std::string & lang, const std
     transcribe_run_params r; transcribe_run_params_init(&r); double t = now(); int e = transcribe_run(S, x.data(), x.size(), &r); double d = now() - t; if (e) { o("err", d, "{}"); return; }
     static const bool Q = getenv("QUICK"); std::string g = transcribe_full_text(S), q; for (char c : g) { if (c == '"' || c == '\\') q += '\\'; q += c; } o("greedy", d, "{\"text\":\"" + q + "\"}");
     if (Q) return;
-    for (int b : {1, 4, 10}) { t = now(); std::string j = transcribe_soz_decode(S, nullptr, 0, b, 5); o(("b" + std::to_string(b)).c_str(), now() - t, j); }
+    for (int b : getenv("ONLY4") ? std::vector<int>{4} : std::vector<int>{1, 4, 10}) { t = now(); std::string j = transcribe_soz_decode(S, nullptr, 0, b, 5); o(("b" + std::to_string(b)).c_str(), now() - t, j); }
     if (!dict.empty()) for (float w : {.6f, 1.f, 1.5f, 2.2f, 3.f}) { t = now(); std::string j = transcribe_soz_decode(S, dict.c_str(), w, 5, 3); char n[20]; snprintf(n, 20, "dict%.1f", w); o(n, now() - t, j); }
 }
 #elif defined(WHISPER)
