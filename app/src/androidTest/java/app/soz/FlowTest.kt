@@ -94,5 +94,55 @@ class FlowTest {
         assertTrue(n.pieces.any { it.whisper }); assertTrue(n.pieces.all { it.text.isNotBlank() })
     }
 
-    @Test fun h_screens() { home(); Thread.sleep(900); shot("11-home"); dev.wait(Until.findObject(By.desc("Настройки")), 8000).click(); Thread.sleep(900); shot("12-settings"); sh("cmd uimode night yes"); Thread.sleep(1500); shot("13-settings-dark"); dev.pressBack(); Thread.sleep(1200); shot("14-home-dark"); sh("cmd uimode night no") }
+    private fun tap(d: String, sec: Int = 8) { val o = dev.wait(Until.findObject(By.desc(d)), sec * 1000L); assertNotNull("нет «$d»", o); o.click(); Thread.sleep(700) }
+    private fun ready(id: String, sec: Int = 400) = wait(sec) { Repo.get(id)?.takeIf { it.st == St.DONE || it.st == St.ERROR } }.also { assertEquals("$it", St.DONE, it?.st) }!!
+
+    /** Настоящая точная модель целиком: адрес, размер, сумма, казахский и смесь языков, сомнительные слова */
+    @Test fun h_giga() {
+        home(); Store.giga.start(); assertNotNull("${Store.giga.state.value}", wait(600) { Store.giga.state.value as? Model.S.Have }); say("точная модель скачана и сошлась по сумме")
+        share("0/PTT-mix.ogg"); val id = wait(15) { Repo.notes.value.firstOrNull()?.takeIf { it.busy }?.id }!!
+        wait(300) { Repo.get(id)?.takeIf { it.st == St.WHISPER && it.pieces.any { p -> p.eng == 'g' } } }; shot("20-giga-work")
+        val n = ready(id); n.pieces.forEach { p -> say("${p.eng} ${p.lang} ${p.words.joinToString(" ") { it.t + (if (it.unsure) "(?${it.alt.joinToString("/")})" else "") }}") }; say("точный: ${App.rtf("giga")} с на секунду, потоков ${App.prefs.getInt("gthreads", 0)}")
+        assertTrue(n.pieces.all { it.eng == 'g' }); assertTrue("кемпірқосақ" in norm(n.text)); Thread.sleep(700); shot("21-giga")
+    }
+
+    @Test fun i_edit() {
+        home(); val n = Repo.notes.value.first { it.pieces.any { p -> p.eng == 'g' } }; val p = n.pieces.indexOfFirst { it.words.size > 4 }; val w = n.pieces[p].words[2]
+        val d = Edit.word(n.id, p, 2, "Дамиранов")!!; say("«${w.t}» → «${Repo.get(n.id)!!.pieces[p].words[2].t}», в словарь: ${d.learned}"); assertTrue("Дамиранов" in Repo.get(n.id)!!.text); d.undo(); assertEquals(n.text, Repo.get(n.id)!!.text)
+        dev.wait(Until.findObject(By.descStartsWith("Запись:")), 8000).click(); Thread.sleep(900); tap("Править текст"); shot("22-edit"); val f = dev.wait(Until.findObject(By.desc("Абзац 1")), 5000); assertNotNull(f); f.text = "Жаңа мәтін осында"; Thread.sleep(500); tap("Готово"); shot("23-edited")
+        val now = Repo.notes.value.first(); say("после правки: ${now.text.take(80)}"); assertTrue(now.text.startsWith("Жаңа мәтін осында")); assertTrue(now.pieces[0].edited)
+        tap("Ещё"); shot("24-menu"); dev.pressBack(); Thread.sleep(500); tap("Поделиться и сохранить"); shot("25-save"); dev.pressBack(); Thread.sleep(500)
+        for (x in listOf("docx", "txt", "srt")) { val b = when (x) { "docx" -> Export.docx(now, "Проверка", "", true); "txt" -> Export.txt(now, true); else -> Export.srt(now) }; File(App.ctx.getExternalFilesDir(null), "e.$x").writeBytes(b); say("$x: ${b.size} байт"); assertTrue(b.size > 60) }
+        dev.pressBack(); Thread.sleep(600)
+    }
+
+    @Test fun j_voices() {
+        Store.voices.start(); assertNotNull("${Store.voices.state.value}", wait(300) { Store.voices.state.value as? Model.S.Have })
+        val n = Repo.notes.value.first { it.pieces.any { p -> p.eng == 'g' } }; Engine.voices(n.id); Thread.sleep(300); val r = ready(n.id); say("голосов: ${r.voices.size}; ${r.text.take(300)}"); assertTrue(r.voices.isNotEmpty()); assertTrue(r.text.isNotBlank())
+        home(); dev.wait(Until.findObject(By.descStartsWith("Запись:")), 8000).click(); Thread.sleep(1200); shot("26-voices"); dev.pressBack(); Thread.sleep(500)
+    }
+
+    @Test fun k_join() {
+        val l = Repo.notes.value.filter { it.st == St.DONE && it.ms in 1..100000 }.take(2); val id = Engine.join(l.map { it.id }); val n = ready(id, 60); say("соединено: ${n.ms} мс из ${l.map { it.ms }}"); assertTrue(n.ms >= l.sumOf { it.ms }); assertTrue(l.all { x -> x.shown.first().text.take(12) in n.text }); assertTrue(Repo.audio(n).length() > 100000)
+    }
+
+    /** Файлы версии 1.0 читаются как есть */
+    @Test fun l_old() {
+        val j = org.json.JSONObject("""{"id":"old1","at":1767000000000,"name":"PTT-1.opus","kind":"voice","file":"old1.a","ms":4000,"mode":"auto","draft":"","st":"DONE","err":"","pieces":[{"a":0,"b":64000,"l":"ru","t":"Старая запись осталась на месте.","w":true}]}""")
+        File(Repo.dir, "old1.json").writeText(j.toString()); File(Repo.dir, "old1.a").writeBytes(ByteArray(10)); Repo.load(); val n = Repo.get("old1")!!; assertEquals("Старая запись осталась на месте.", n.text); assertTrue(n.pieces[0].whisper)
+        assertNotNull(Edit.word("old1", 0, 1, "заметка")); assertEquals("Старая заметка осталась на месте.", Repo.get("old1")!!.text); Lex.drop("заметка")
+    }
+
+    @Test fun m_notify() {
+        home(); dev.pressHome(); Thread.sleep(1500); val nm = App.ctx.getSystemService(android.app.NotificationManager::class.java); val n = Repo.notes.value.first { it.st == St.DONE && it.text.isNotBlank() }; assertFalse(MainActivity.seen); Alerts.done(n.id)
+        assertNotNull(wait(5) { nm.activeNotifications.firstOrNull { it.id == 2 } }); dev.openNotification(); Thread.sleep(1500); shot("27-ready"); dev.pressBack(); home(); Thread.sleep(500); assertTrue(nm.activeNotifications.none { it.id == 2 })
+    }
+
+    @Test fun n_screens() {
+        val l = Repo.notes.value; Repo.edit(l[0].id, true) { it.copy(title = "Урок: перекрёстки", folder = "Уроки") }; Repo.edit(l[1].id, true) { it.copy(folder = "Клиенты") }
+        home(); Thread.sleep(900); shot("11-home"); tap("Поиск"); val f = dev.wait(Until.findObject(By.desc("Искать в записях")), 5000); f.text = "атмосф"; Thread.sleep(900); shot("15-search"); assertNotNull(dev.findObject(By.descStartsWith("Запись:"))); tap("Закрыть поиск")
+        dev.wait(Until.findObject(By.descStartsWith("Запись:")), 5000).click(900); Thread.sleep(900); shot("16-select"); tap("Снять выбор")
+        tap("Словарь"); shot("17-dict"); dev.pressBack(); Thread.sleep(700); dev.pressBack(); Thread.sleep(700)
+        tap("Настройки"); shot("12-settings"); sh("cmd uimode night yes"); Thread.sleep(1500); shot("13-settings-dark"); dev.pressBack(); Thread.sleep(1200); shot("14-home-dark"); sh("cmd uimode night no")
+    }
 }

@@ -29,3 +29,4 @@ extern "C" TRANSCRIBE_API const char * transcribe_soz_decode(transcribe_session 
 }
 ''')
 print('transcribe.cpp: правка на месте')
+sub(root + '/src/CMakeLists.txt', '$<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>', '$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>')
