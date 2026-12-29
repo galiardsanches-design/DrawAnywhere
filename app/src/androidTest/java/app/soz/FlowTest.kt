@@ -136,7 +136,9 @@ class FlowTest {
     /** ИИ для слов: настоящая модель, выбор из двух услышанных вариантов */
     @Test fun k_llm() {
         Store.llm.start(); assertNotNull("${Store.llm.state.value}", wait(400) { Store.llm.state.value as? Model.S.Have }); Heavy.drop()
-        assertTrue(Llm.load(Store.llm.file.path.toByteArray(), 4)); fun b(s: String) = s.toByteArray(); val t = System.nanoTime()
+        assertTrue(Llm.load(Store.llm.file.path.toByteArray(), 4))
+        val b = { x: String -> x.toByteArray() }
+        val t = System.nanoTime()
         val s = Llm.score(b("Сам автомобиль убрали с места происшествия в тот же день примерно в 12 часов по"), arrayOf(b(" гримвичу."), b(" Гринвичу.")), b(""), false)!!; say("ИИ: гримвичу ${s[0]}, Гринвичу ${s[1]}, ${(System.nanoTime() - t) / 1_000_000} мс"); assertTrue(s[1] > s[0]); Llm.free()
         val w = Word("по", 0, 10, .3f, listOf("на"), tip = true); val n = Note("x", 0, "", "file", "x", pieces = listOf(Piece(0, 1, "ru", "по", words = listOf(w)))); assertTrue(Repo.read(Repo.write(n)).pieces[0].words[0].tip)
     }
