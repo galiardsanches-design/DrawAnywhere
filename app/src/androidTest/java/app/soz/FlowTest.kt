@@ -153,7 +153,7 @@ class FlowTest {
 
     @Test fun m_notify() {
         home(); dev.pressHome(); Thread.sleep(1500); val nm = App.ctx.getSystemService(android.app.NotificationManager::class.java); val n = Repo.notes.value.first { it.st == St.DONE && it.text.isNotBlank() }; assertFalse(MainActivity.seen); Alerts.done(n.id)
-        assertNotNull(wait(5) { nm.activeNotifications.firstOrNull { it.id == 2 } }); dev.openNotification(); Thread.sleep(1500); shot("27-ready"); dev.pressBack(); home(); Thread.sleep(500); assertTrue(nm.activeNotifications.none { it.id == 2 })
+        assertNotNull(wait(5) { nm.activeNotifications.firstOrNull { it.id == 2 } }); dev.openNotification(); val ids = { nm.activeNotifications.joinToString { "${it.id}/${it.notification.channelId}/${it.notification.extras.getString("android.title")}" } }; for (k in 1..6) { Thread.sleep(500); say("шторка $k: [${ids()}] на экране=${MainActivity.seen} заголовок=${dev.hasObject(By.text("Текст готов"))}") }; shot("27-ready"); assertTrue(dev.hasObject(By.textContains("Текст готов"))); dev.pressBack(); home(); Thread.sleep(500); assertTrue(nm.activeNotifications.none { it.id == 2 })
     }
 
     @Test fun n_screens() {
