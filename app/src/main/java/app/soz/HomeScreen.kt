@@ -63,7 +63,7 @@ import kotlin.math.roundToInt
             if (find == null) item("setup") { Setup() }
             val pk = pack.filter { p -> notes.any { it.id == p } }
             if (pk.size > 1 && find == null) item("pack") {
-                Row(Modifier.animateItem().fillMaxWidth().clip(Shape).background(C.card).padding(20.dp, 14.dp, 10.dp, 14.dp), verticalAlignment = Alignment.CenterVertically) { T("Прислано вместе: ${pk.size}", 15.sp, FontWeight.SemiBold, m = Modifier.weight(1f)); Chip("В один текст", true, R.drawable.i_join) { pack = emptyList(); screen = "note:" + Engine.join(pk.reversed()) }; Round(R.drawable.i_close, "Не надо", 40.dp, bg = Color.Transparent, tint = C.dim) { pack = emptyList() } }
+                Row(Modifier.animateItem().fillMaxWidth().clip(Shape).background(C.card).padding(20.dp, 14.dp, 10.dp, 14.dp), verticalAlignment = Alignment.CenterVertically) { T("Прислано вместе: ${pk.size}", 15.sp, FontWeight.SemiBold, m = Modifier.weight(1f)); Chip("В один текст", true, R.drawable.i_join) { pack = emptyList(); screen = "note:" + Engine.join(pk) }; Round(R.drawable.i_close, "Не надо", 40.dp, bg = Color.Transparent, tint = C.dim) { pack = emptyList() } }
             }
             items(show, { it.id }) { n -> Box(Modifier.animateItem()) { Swipe(sel.isEmpty(), { drop(n) }) { Card(n, q, n.id in sel, sel.isNotEmpty(), { if (sel.isNotEmpty()) sel = if (n.id in sel) sel - n.id else sel + n.id else screen = "note:${n.id}" + if (q.length > 1) "?${find!!.trim()}" else "" }) { sel = if (n.id in sel) sel - n.id else sel + n.id } } } }
             if (show.isEmpty() && notes.isNotEmpty() && q.length > 1) item("nothing") { T("Ничего не нашлось", 16.sp, c = C.dim, m = Modifier.padding(4.dp, 18.dp)) }
@@ -80,7 +80,7 @@ import kotlin.math.roundToInt
                 Round(R.drawable.i_close, "Снять выбор", 52.dp) { sel = emptyList() }
                 val can = sel.size > 1; Pill(if (can) "В один текст" else "Выбери ещё", R.drawable.i_join, Modifier.weight(1f).graphicsLayer { alpha = if (can) 1f else .5f }) { if (can) { val l = notes.filter { it.id in sel }.sortedBy { it.at }.map { it.id }; sel = emptyList(); screen = "note:" + Engine.join(l) } }
                 Round(R.drawable.i_folder, "В папку", 52.dp) { move = true }
-                Round(R.drawable.i_trash, "Удалить выбранные", 52.dp) { val l = notes.filter { it.id in sel }; sel = emptyList(); l.forEach { Engine.halt(it.id); Repo.hide(it) }; say("Удалено: ${l.size}", "Вернуть", { l.forEach { Repo.wipe(it) } }) { l.forEach { Repo.back(it) } } }
+                Round(R.drawable.i_trash, "Удалить выбранные", 52.dp) { val l = notes.filter { it.id in sel }; sel = emptyList(); l.forEach { Engine.halt(it.id); Repo.hide(it) }; say("Удалено: ${l.size}", "Вернуть", { l.forEach { Repo.wipe(it) } }) { l.forEach { Repo.back(it); Engine.revive(it) } } }
             } else Row(Modifier.fillMaxWidth().padding(30.dp, 0.dp, 30.dp, 6.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 Round(R.drawable.i_file, "Открыть аудиофайл", 56.dp) { files() }
                 Orb(false, 0f, 84.dp, "Начать диктовку") { mic { screen = "dict" } }

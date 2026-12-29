@@ -94,7 +94,7 @@ class MainActivity : ComponentActivity() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) go() else { then = go; ask.launch(need.toTypedArray()) }
     }
     internal fun copy(s: String) = getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Сөз", s))
-    internal fun drop(n: Note) { Engine.halt(n.id); Repo.hide(n); say("Удалено", "Вернуть", { Repo.wipe(n) }) { Repo.back(n) } }
+    internal fun drop(n: Note) { Engine.halt(n.id); Repo.hide(n); say("Удалено", "Вернуть", { Repo.wipe(n) }) { Repo.back(n); Engine.revive(n) } }
 
     // ---------- сохранение
 
