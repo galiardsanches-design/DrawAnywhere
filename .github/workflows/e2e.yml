@@ -15,7 +15,7 @@ jobs:
           g++ -O2 -std=c++17 $I bench/e1.cpp cpp/engine.cpp cpp/pipeline.cpp -Wl,--start-group $(find wb -name 'lib*.a') ty/target/release/libtinyasr.a -Wl,--end-group -lpthread -ldl -lm -o e1
           g++ -O2 -std=c++17 -It/include bench/e2.cpp -Wl,--start-group $(find b -name 'lib*.a') -Wl,--end-group -lpthread -ldl -lm -o e2
           curl -sSfL -o model https://huggingface.co/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf; curl -sSfL -o vad https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v6.2.0.bin
-          ./e1 m vad d fast-${{ matrix.part }}.tsv ${{ matrix.part }} 4; ./e2 model d fast-${{ matrix.part }}.tsv exact-${{ matrix.part }}.tsv; wc -l *.tsv
+          ./e1 m vad d fast-${{ matrix.part }}.tsv ${{ matrix.part }} 4; ./e2 model d fast-${{ matrix.part }}.tsv exact-${{ matrix.part }}.tsv; GAPS=1 ./e2 model d fast-${{ matrix.part }}.tsv gaps-${{ matrix.part }}.tsv; wc -l *.tsv
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "r-${{ matrix.part }}", path: "*.tsv" }
