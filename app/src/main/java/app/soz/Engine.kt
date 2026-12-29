@@ -92,6 +92,7 @@ object Engine {
         val list = ArrayList<Piece>()
         var total = 0L; var len = 0L; var work = 0L
         fun apply(js: ByteArray) {
+            if (!alive()) return
             pieces(JSONArray(String(js))) { i, x -> if (i < list.size) list[i] = x else list.add(x) }
             val copy = list.toList(); val ms = total / 16
             Repo.edit(id) { it.copy(pieces = copy, ms = maxOf(len, ms), st = if (g.done) St.FAST else St.LOAD, p = if (len > 0) (ms.toFloat() / len).coerceAtMost(1f) else 0f) }
@@ -153,7 +154,7 @@ object Engine {
                 if (Heavy.exact) { exact(id, f, first, n.mode, alive) { p -> Repo.edit(id) { it.copy(p = (step + p) / steps) } }; step++ }
                 if (Heavy.second && alive()) { whisper(id, f, n.mode, alive) { p -> Repo.edit(id) { it.copy(p = (step + p) / steps) } }; step++ }
                 if (Heavy.tips && alive()) { tips(id, alive) { p -> Repo.edit(id) { it.copy(p = (step + p) / steps) } }; step++ }
-                if (App.split && Store.voices.have && alive()) split(id, f)
+                if (App.split && Store.voices.have && alive()) runCatching { split(id, f) }
             }
         } finally {
             if (alive()) { Repo.edit(id, true) { it.copy(st = St.DONE, p = 0f, pieces = tidy(it.pieces)) }; Alerts.done(id); pcm(id).delete() }
@@ -220,7 +221,7 @@ object Engine {
         Repo.edit(id) { it.copy(st = St.QUEUE, p = 0f) }
         job(slow, id) { alive ->
             // Текст уже есть, поэтому неудача здесь его не портит
-            try { Repo.edit(id) { it.copy(st = St.WHISPER, p = 0f) }; RandomAccessFile(sound(id), "r").use(f) } catch (_: Exception) { }
+            try { Repo.edit(id) { it.copy(st = St.WHISPER, p = 0f) }; RandomAccessFile(sound(id), "r").use(f) } catch (_: Throwable) { }
             if (alive()) { Repo.edit(id, true) { it.copy(st = St.DONE, pieces = it.pieces.map { x -> x.copy(done = true) }) }; pcm(id).delete() }; Heavy.rest { waiting.get() <= 1 }
         }
     }
