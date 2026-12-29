@@ -36,7 +36,7 @@ object Lex {
     fun all() = words.value + packs.filter { it.id in on.value }.flatMap { it.words }
     /** Что отдаём движкам; пусто, если словарь выключен */
     fun lines() = if (Fix.doLex == 0) "" else all().joinToString("\n")
-    fun keys() = all().map { p -> p.split(' ', '-').map { Txt.norm(it) }.filter { it.isNotEmpty() } }.filter { it.isNotEmpty() }.toSet()
+    fun keys() = all().flatMap { p -> listOf(p.split(' '), p.split(' ', '-')) }.map { p -> p.map { Txt.norm(it) }.filter { it.isNotEmpty() } }.filter { it.isNotEmpty() }.toSet()
     fun soft(now: List<Word>, lex: List<Word>) = Txt.soft(now, lex, keys(), SURE)
     /** Похожие на слух слова словаря */
     fun near(w: String): List<String> { if (Fix.doLex == 0) return emptyList(); val n = Txt.norm(w); if (n.length < 3) return emptyList(); return all().map { it to Txt.far(n, it) }.filter { it.second < .26f && Txt.norm(it.first) != n }.sortedBy { it.second }.take(2).map { it.first } }

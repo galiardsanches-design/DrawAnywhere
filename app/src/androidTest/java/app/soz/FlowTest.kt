@@ -172,7 +172,7 @@ class FlowTest {
         assertEquals(norm(raw).replace(Regex("[^\\p{L} ]"), ""), norm(soft).replace(Regex("[^\\p{L} ]"), "")); assertTrue("атмосфер" in norm(raw))
         val w = "двадцать пять процентов".split(' ').map { Word(it, 0, 0) }; assertEquals("25%", Num.fix(w, "ru").joinToString(" ") { it.t })
         home(); tap("Настройки"); Thread.sleep(500); shot("40-fix-on"); tap("Словарь: Выкл"); assertEquals(0, Fix.lex); shot("41-fix-lex-off"); tap("Словарь: Сильно"); assertEquals(2, Fix.lex); tap("Словарь: Мягко"); assertEquals(1, Fix.lex)
-        tap("Числа цифрами"); assertFalse(Fix.num); tap("Числа цифрами"); assertTrue(Fix.num); tap("Отмечать сомнительные слова"); assertFalse(Fix.doMarks); assertFalse(Fix.doTips); tap("Отмечать сомнительные слова")
+        tap("Числа цифрами"); assertFalse(Fix.num); tap("Числа цифрами"); assertTrue(Fix.num); tap("Сомнительные слова"); assertFalse(Fix.doMarks); assertFalse(Fix.doTips); tap("Сомнительные слова")
         tap("Правка текста"); assertFalse(Fix.all); assertFalse(App.prefs.getBoolean("fix", true)); shot("42-fix-off"); tap("Правка текста"); assertTrue(Fix.all); val was = Fix.exact; tap("Точная расшифровка"); say("точная: $was → ${Fix.exact}"); Fix.exact = true
         dev.swipe(dev.displayWidth / 2, dev.displayHeight * 4 / 5, dev.displayWidth / 2, dev.displayHeight / 5, 30); Thread.sleep(900); shot("43-fix-more"); dev.pressBack(); Thread.sleep(600); Lex.drop("Кобальт")
     }

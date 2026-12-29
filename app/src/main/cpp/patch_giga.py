@@ -17,10 +17,11 @@ sub(G + 'decoder.h', 'namespace transcribe::gigaam {\n', 'namespace transcribe {
 s = open(G + 'decoder.h', encoding='utf-8').read()
 if 'soz_decode' not in s:
     k = s.rindex('}  // namespace transcribe::gigaam')
-    open(G + 'decoder.h', 'w', encoding='utf-8').write(s[:k] + 'std::string soz_decode(const HostDecoderWeights & host, const GigaamHParams & hp, const transcribe::Tokenizer & tk, const float * encoded, int T, const char * phrases, float bias, int beam, int n_alts);\n' + s[k:])
+    open(G + 'decoder.h', 'w', encoding='utf-8').write(s[:k] + 'std::string soz_decode(const HostDecoderWeights & host, const GigaamHParams & hp, const transcribe::Tokenizer & tk, const float * encoded, int T, const char * phrases, float bias, int beam, int n_alts);\nextern float soz_blank_cost;\n' + s[k:])
 s = open(G + 'model.cpp', encoding='utf-8').read()
 if 'transcribe_soz_decode' not in s:
     open(G + 'model.cpp', 'a', encoding='utf-8').write('''
+extern "C" TRANSCRIBE_API void transcribe_soz_blank(float x) { transcribe::gigaam::soz_blank_cost = x; }
 // Söz: ещё один проход декодера по уже закодированному звуку последнего transcribe_run. JSON живёт до следующего вызова
 extern "C" TRANSCRIBE_API const char * transcribe_soz_decode(transcribe_session * s, const char * phrases, float bias, int beam, int n_alts) {
     using namespace transcribe::gigaam; static std::string out; auto * g = static_cast<GigaamSession *>(s); auto * m = static_cast<GigaamModel *>(g->model);

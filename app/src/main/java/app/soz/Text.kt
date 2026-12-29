@@ -54,6 +54,8 @@ object Txt {
             val lo = ((0 until from).map { m[it] }.filter { it >= 0 }.maxOrNull() ?: -1) + 1; val hi = (j until b.size).firstOrNull { m[it] >= 0 }?.let { m[it] } ?: a.size
             if (hi <= lo || hi - lo > n + 1 || put.isNotEmpty() && lo < put.last().second) continue
             val was = now.subList(lo, hi); if (was.any { it.ok } || was.minOf { it.p } >= sure || far(was.joinToString("") { it.t }, b.subList(from, j).joinToString("")) > .5f) continue
+            // Другое окончание того же обычного слова: человек сказал «разметку», а не «разметка»
+            if (was.size == n && was.indices.all { k -> val s = a[lo + k]; val z = b[from + k]; s == z || !lex[from + k].t.trim { !it.isLetterOrDigit() }.first().isUpperCase() && s.commonPrefixWith(z).length >= maxOf(4, maxOf(s.length, z.length) - 3) }) continue
             // Прежние слова остаются вариантом, время и уверенность тоже прежние
             val s = was.joinToString(" ") { it.t }; val t = dress(s, lex.subList(from, j).joinToString(" ") { it.t.trim { c -> !c.isLetterOrDigit() } }).split(' '); val x = was.first().a; val y = was.last().b
             put += Triple(lo, hi, t.mapIndexed { k, w -> Word(w, x + (y - x) * k / t.size, x + (y - x) * (k + 1) / t.size, was.minOf { it.p }, if (t.size == 1 && was.size == 1) listOf(s.trim { !it.isLetterOrDigit() }) else emptyList()) })

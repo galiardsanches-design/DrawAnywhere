@@ -53,15 +53,15 @@ import kotlin.math.roundToInt
                 Rule(); T("Меняют текст", 13.sp, c = C.dim); Spacer(Modifier.height(4.dp))
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) { T("Словарь", 15.sp, FontWeight.SemiBold, m = Modifier.weight(1f)); Pick(listOf("Выкл", "Мягко", "Сильно"), Fix.lex, "Словарь") { Fix.lex = it } }
                 T(listOf("Слова из словаря никуда не подставляются.", "Слово из словаря ставится, только если движок сам сомневался и оно похоже на слух.", "Слова из словаря слышатся чаще, но могут появиться и там, где их не говорили.")[Fix.lex], 13.sp, c = C.dim, lh = 19.sp); Spacer(Modifier.height(8.dp))
+                Switch("Запоминать мои исправления", if (Fix.lex > 0) "Исправленное слово попадает в словарь." else "Работает вместе со словарём.", Fix.learn && Fix.lex > 0) { if (Fix.lex > 0) Fix.learn = !Fix.learn else say("Сначала включи словарь") }
                 Switch("Числа цифрами", "«Двадцать пять» станет «25».", Fix.num) { Fix.num = !Fix.num }
                 Rule(); T("Только подсказывают", 13.sp, c = C.dim); Spacer(Modifier.height(4.dp))
-                Switch("Отмечать сомнительные слова", "Подчёркивает места, где движок не уверен.", Fix.marks) { Fix.marks = !Fix.marks }
-                Switch("Советы ИИ", if (ai !is Model.S.Have) "Модель не скачана, советов нет." else if (Fix.marks) "Предлагает замену отмеченному слову, а ставишь её ты касанием." else "Работает вместе с отметкой слов.", Fix.doTips && ai is Model.S.Have) { if (ai !is Model.S.Have) say("Скачай «ИИ для слов» ниже") else if (Fix.marks) Fix.ai = !Fix.ai else say("Сначала включи отметку слов") }
-                Switch("Запоминать мои исправления", if (Fix.lex > 0) "Исправленное слово попадает в словарь." else "Работает вместе со словарём.", Fix.learn && Fix.lex > 0) { if (Fix.lex > 0) Fix.learn = !Fix.learn else say("Сначала включи словарь") }
+                Switch("Сомнительные слова", "Подчёркивает места, где движок не уверен.", Fix.marks) { Fix.marks = !Fix.marks }
+                Switch("Советы ИИ", if (ai !is Model.S.Have) "Модель не скачана, советов нет." else if (Fix.marks) "Предлагает замену отмеченному слову, а ставишь её ты касанием." else "Работает вместе с сомнительными словами.", Fix.doTips && ai is Model.S.Have) { if (ai !is Model.S.Have) say("Скачай «ИИ для слов» ниже") else if (Fix.marks) Fix.ai = !Fix.ai else say("Сначала включи «Сомнительные слова»") }
             } }
             Rule()
             Switch("Точная расшифровка", if (!big) "Модель не скачана, остаётся быстрый текст." else if (Fix.exact) "Сначала виден быстрый текст, потом его заменяет более точный." else "Остаётся быстрый текст, ошибок в нём больше.", Fix.exact && big) { if (big) Fix.exact = !Fix.exact else say("Скачай «Точный текст» ниже") }
-            Spacer(Modifier.height(8.dp)); T("Для готовой записи: «Ещё», «Расшифровать заново».", 13.sp, c = C.dim, lh = 19.sp)
+            Spacer(Modifier.height(8.dp)); T("Готовую запись можно пересчитать: «Ещё», «Расшифровать заново».", 13.sp, c = C.dim, lh = 19.sp)
         }
         Mod(Store.giga, "")
         Mod(Store.whisper, if (g is Model.S.Have) "Точный текст ошибается реже, поэтому Whisper можно не держать. " else "") { var on by remember { mutableStateOf(App.best) }; Switch("Максимум точности", "Whisper слушает вторым и отмечает места, где услышал иначе. Дольше, сам текст не меняет.", on) { on = !on; App.best = on } }
