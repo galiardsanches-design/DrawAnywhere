@@ -128,6 +128,12 @@ class FlowTest {
         val l = Repo.notes.value.filter { it.st == St.DONE && it.ms in 1..100000 }.take(2); val id = Engine.join(l.map { it.id }); val n = ready(id, 60); say("соединено: ${n.ms} мс из ${l.map { it.ms }}"); assertTrue(n.ms >= l.sumOf { it.ms }); assertTrue(l.all { x -> x.shown.first().text.take(12) in n.text }); assertTrue(Repo.audio(n).length() > 100000)
     }
 
+    /** Два голосовых, присланных вместе, и общий текст одним касанием */
+    @Test fun k_pack() {
+        val was = Repo.notes.value.size; App.exact = false; App.best = false; val w = Store.whisper.state.value; share("0/PTT-mix.ogg,0/mix.m4a"); assertNotNull(wait(15) { Repo.notes.value.size.takeIf { it == was + 2 } }); tap("В один текст"); shot("31-pack")
+        val id = Repo.notes.value.first { it.kind == "join" && it.from.size == 2 && it.busy }.id; val n = ready(id, 500); say("вместе: ${n.ms} мс, абзацев ${n.paragraphs().size}"); assertTrue(n.ms > 70000); shot("32-joined"); App.exact = true; say("$w"); dev.pressBack(); Thread.sleep(500)
+    }
+
     /** ИИ для слов: настоящая модель, выбор из двух услышанных вариантов */
     @Test fun k_llm() {
         Store.llm.start(); assertNotNull("${Store.llm.state.value}", wait(400) { Store.llm.state.value as? Model.S.Have }); Heavy.drop()
