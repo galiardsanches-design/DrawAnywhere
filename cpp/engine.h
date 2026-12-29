@@ -19,8 +19,11 @@ struct Opts {
 
 struct Seg { int a, b; std::string text; };   // сотые доли секунды
 
+struct Tok { std::string t; float p; };         // слово и самая слабая его часть
+
 struct Result {
     std::vector<Seg> segs;
+    std::vector<Tok> words;
     int code = 0;
     std::string text, lang;
     float lang_p = 1.f, no_speech = 0.f, avg_p = 0.f;

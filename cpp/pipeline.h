@@ -5,6 +5,7 @@
 #include <mutex>
 #include <string>
 #include <vector>
+#include "cores.h"
 #include "engine.h"
 #include "tinyasr.h"
 #include "tinylid.h"
@@ -40,6 +41,12 @@ struct Fast {                              // модели из APK, грузя�
     ~Fast();
 };
 
+// Тихую запись делаем громче по ходу дела: иначе пропадают целые фразы. Громкую не трогаем
+struct Gain {
+    float env = 0, g = 1; std::vector<float> o;
+    const float * run(const float * x, int n);
+};
+
 // Режет поток на куски речи по паузам
 struct Chunker {
     whisper_vad_context * v;
@@ -57,17 +64,19 @@ private:
     void emit(long a, long b, std::vector<Span> & out);
 };
 
-struct Piece { long a, b; std::string lang, text; float p = 1; bool dirty = true, done = false; };
+struct Wd { std::string t; int a, b; float p; };   // слово, миллисекунды от начала записи, уверенность
+struct Piece { long a, b; std::string lang, text; float p = 1; bool dirty = true, done = false; std::vector<Wd> ws; };
 
 // Расшифровка записи по мере поступления звука
 struct FilePass {
-    Fast & f; std::string mode;            // "auto" или код языка
+    Gain gain; Fast & f; std::string mode;            // "auto" или код языка
     Chunker ch;
     std::vector<float> buf; long buf0 = 0; // звук, который ещё понадобится
     std::vector<Piece> pieces;
     tinyasr_file * t = nullptr; std::string cur; long t0 = 0, fed = 0; size_t first = 0, routed = 0;
     std::string cand;
     int beam = 4;
+    std::string lex; float bias = 0;       // словарь пользователя: слово на строке
     FilePass(Fast & f, whisper_vad_context * v, const std::string & mode, const std::string & cand);
     ~FilePass() { if (t) tinyasr_file_free(t); }
     void push(const float * x, int n);
@@ -81,15 +90,16 @@ private:
 
 // Живая диктовка
 struct Live {
-    Fast & f; whisper_vad_context * v; std::string mode, cand, lang;
+    Gain gain; Fast & f; whisper_vad_context * v; std::string mode, cand, lang;
     tinyasr_session * s = nullptr;
     std::vector<float> turn; long turn0 = 0, sess0 = 0, now = 0;  // звук, ещё не ставший готовым текстом
     std::string commit, partial;
     float level = 0, lang_p = 0;
+    std::string lex; float bias = 0;
     bool low;
     // Реплика: речь между паузами длиннее 0,6 с
     std::vector<float> rest; bool talk = false; long utt = -1, voice = -1; int spoken = 0, checked = 0;
-    Live(Fast & f, whisper_vad_context * v, const std::string & mode, const std::string & cand, const std::string & first, bool low);
+    Live(Fast & f, whisper_vad_context * v, const std::string & mode, const std::string & cand, const std::string & first, bool low, const std::string & lex = "", float bias = 0);
     ~Live() { if (s) tinyasr_session_free(s); }
     void push(const float * x, int n);
     void finish();
@@ -104,8 +114,6 @@ private:
 };
 
 std::string esc(const std::string & s);
-int pin_big();                             // закрепляет поток за быстрыми ядрами, возвращает их число
-void unpin();
 }
 
 namespace soz {

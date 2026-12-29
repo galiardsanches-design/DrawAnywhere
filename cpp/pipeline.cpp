@@ -5,7 +5,6 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
-#include <sched.h>
 
 namespace soz {
 
@@ -21,39 +20,6 @@ std::string esc(const std::string & s) {
         else o += c;
     }
     return o;
-}
-
-static int cpu_caps(std::vector<long> & cap) {
-    long mx = 0;
-    for (int i = 0; i < 64; i++) {
-        char p[96]; long v = 0;
-        snprintf(p, sizeof p, "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", i);
-        FILE * h = fopen(p, "r");
-        if (!h) { snprintf(p, sizeof p, "/sys/devices/system/cpu/cpu%d/cpu_capacity", i); h = fopen(p, "r"); }
-        if (!h) break;
-        if (fscanf(h, "%ld", &v) != 1) v = 0;
-        fclose(h);
-        // ёмкость ядра точнее частоты, если доступна
-        snprintf(p, sizeof p, "/sys/devices/system/cpu/cpu%d/cpu_capacity", i);
-        if (FILE * g = fopen(p, "r")) { long q; if (fscanf(g, "%ld", &q) == 1 && q > 0) v = q; fclose(g); }
-        cap.push_back(v); mx = std::max(mx, v);
-    }
-    return (int) mx;
-}
-
-int pin_big() {
-    std::vector<long> cap; long mx = cpu_caps(cap);
-    if (mx <= 0) return 0;
-    cpu_set_t set; CPU_ZERO(&set); int big = 0;
-    for (size_t i = 0; i < cap.size(); i++) if (cap[i] * 10 >= mx * 9) { CPU_SET(i, &set); big++; }
-    if (big == 0 || big == (int) cap.size() || sched_setaffinity(0, sizeof set, &set) != 0) return 0;
-    return big;
-}
-
-void unpin() {
-    cpu_set_t set; CPU_ZERO(&set);
-    for (int i = 0; i < 64; i++) CPU_SET(i, &set);
-    sched_setaffinity(0, sizeof set, &set);
 }
 
 static std::string slurp(const std::string & p) {
@@ -176,7 +142,20 @@ void Chunker::finish(std::vector<Span> & out) {
 FilePass::FilePass(Fast & f, whisper_vad_context * v, const std::string & md, const std::string & cn)
     : f(f), mode(md), ch(v, tune.min_s, 24.f), cand(cn) {}
 
+const float * Gain::run(const float * x, int n) {
+    o.resize(n);
+    for (int a = 0; a < n; a += 160) {
+        const int m = std::min(160, n - a); float pk = 0; for (int i = 0; i < m; i++) pk = std::max(pk, std::fabs(x[a + i]));
+        env = std::max(pk, env * 0.9995f);                                  // спад вдвое примерно за 14 с
+        const float w = std::min(std::max(0.4f / std::max(env, 1e-6f), 1.f), std::min(60.f, 1 + env * 20000));   // почти полную тишину не раздуваем
+        for (int i = 0; i < m; i++) { const float q = g + (w - g) * std::min(1.f, (i + 1) / 80.f); o[a + i] = std::max(-1.f, std::min(1.f, x[a + i] * q)); }
+        g = w;
+    }
+    return o.data();
+}
+
 void FilePass::push(const float * x, int n) {
+    x = gain.run(x, n);
     buf.insert(buf.end(), x, x + n);
     std::vector<Span> s; ch.push(x, n, s);
     route(s, false);
@@ -205,9 +184,10 @@ void FilePass::drain() {
             for (; *p && *p != '"'; p++) {
                 if (*p == '\\' && p[1]) { p++; w += *p == 'n' ? ' ' : *p; } else w += *p;
             }
-            double a = 0, b = 0;
+            double a = 0, b = 0, c = 1;
             if (const char * q = strstr(p, "\"start\":")) a = atof(q + 8);
             if (const char * q = strstr(p, "\"end\":")) b = atof(q + 6);
+            if (const char * q = strstr(p, "\"p\":")) c = atof(q + 4);
             upto = b;
             const long mid = t0 + (long) ((a + b) / 2 * SR);
             size_t k = first;
@@ -216,6 +196,7 @@ void FilePass::drain() {
                 auto & x = pieces[k];
                 if (!x.text.empty()) x.text += ' ';
                 x.text += w; x.dirty = true;
+                x.ws.push_back({w, (int) (t0 / 16 + a * 1000), (int) (t0 / 16 + b * 1000), (float) c});
             }
         }
     }
@@ -241,6 +222,7 @@ void FilePass::route(const std::vector<Span> & s, bool last) {
         if (!t) {
             auto * m = f.get(q.lang); char e[512] = "";
             if (!m || !(t = tinyasr_file_new(m, q.lang.c_str(), beam, e, sizeof e))) { f.err = e; return; }
+            if (!lex.empty() && bias > 0) tinyasr_file_set_phrases(t, lex.c_str(), bias);
             cur = q.lang; t0 = fed = q.a; first = pieces.size();
         }
         Piece * l = pieces.size() > first ? &pieces.back() : nullptr;
@@ -267,7 +249,9 @@ std::string FilePass::events() {
         if (!x.dirty) continue;
         x.dirty = false;
         snprintf(b, sizeof b, "%s{\"i\":%zu,\"a\":%ld,\"b\":%ld,\"done\":%s,\"p\":%.2f,\"lang\":\"%s\",\"text\":\"", o.size() > 1 ? "," : "", i, x.a, x.b, x.done ? "true" : "false", x.p, x.lang.c_str());
-        o += b; o += esc(x.text); o += "\"}";
+        o += b; o += esc(x.text); o += "\",\"ws\":[";
+        for (size_t k = 0; k < x.ws.size(); k++) { auto & w = x.ws[k]; snprintf(b, sizeof b, "\",%d,%d,%.3f]", w.a, w.b, w.p); o += k ? ",[\"" : "[\""; o += esc(w.t); o += b; }
+        o += "]}";
     }
     return o + "]";
 }
@@ -276,8 +260,8 @@ std::string FilePass::events() {
 
 static double mono() { return now_ms() / 1000; }
 
-Live::Live(Fast & f, whisper_vad_context * v, const std::string & md, const std::string & cn, const std::string & fst, bool lw)
-    : f(f), v(v), mode(md), cand(cn), lang(md == "auto" ? fst : md), low(lw) { whisper_vad_reset_state(v); open(0); }
+Live::Live(Fast & f, whisper_vad_context * v, const std::string & md, const std::string & cn, const std::string & fst, bool lw, const std::string & lx, float bs)
+    : f(f), v(v), mode(md), cand(cn), lang(md == "auto" ? fst : md), lex(lx), bias(bs), low(lw) { whisper_vad_reset_state(v); open(0); }
 
 void Live::open(long at) {
     if (s) tinyasr_session_free(s);
@@ -285,6 +269,7 @@ void Live::open(long at) {
     auto * m = f.get(lang);
     if (m) s = tinyasr_session_new(m, lang.c_str(), mono, 0, low, e, sizeof e);
     if (!s && e[0]) f.err = e;
+    if (s && !lex.empty() && bias > 0) tinyasr_session_set_phrases(s, lex.c_str(), bias);
     sess0 = at;
 }
 
@@ -372,6 +357,7 @@ void Live::push(const float * x, int n) {
     double e = 0; for (int i = 0; i < n; i++) e += x[i] * x[i];
     level = (float) std::sqrt(e / std::max(1, n));
     if (!s) return;
+    x = gain.run(x, n);
     turn.insert(turn.end(), x, x + n); now += n;
     if (mode == "auto") hear(x, n);
     take(tinyasr_session_push(s, x, n));

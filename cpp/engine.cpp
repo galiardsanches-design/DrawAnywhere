@@ -1,6 +1,7 @@
 #include "engine.h"
 #include <algorithm>
 #include <chrono>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 
@@ -79,7 +80,16 @@ Result run(whisper_context * c, const float * pcm, int n, const Opts & o) {
         r.text += whisper_full_get_segment_text(c, i);
         r.segs.push_back({(int) whisper_full_get_segment_t0(c, i), (int) whisper_full_get_segment_t1(c, i), whisper_full_get_segment_text(c, i)});
         r.no_speech = std::max(r.no_speech, whisper_full_get_segment_no_speech_prob(c, i));
-        for (int j = 0; j < whisper_full_n_tokens(c, i); j++) { sp += whisper_full_get_token_p(c, i, j); nt++; }
+        for (int j = 0; j < whisper_full_n_tokens(c, i); j++) {
+            const float q = whisper_full_get_token_p(c, i, j); sp += q; nt++;
+            if (whisper_full_get_token_id(c, i, j) >= whisper_token_eot(c)) continue;
+            const char * t = whisper_full_get_token_text(c, i, j);
+            if (*t == ' ' || r.words.empty()) { r.words.push_back({t + (*t == ' '), 1.f}); }
+            else r.words.back().t += t;
+            // Знаки препинания в уверенность слова не идут
+            bool punct = true; for (const char * z = t; *z; z++) if ((unsigned char) *z >= 0x80 || std::isalnum((unsigned char) *z)) punct = false;
+            if (!punct) r.words.back().p = std::min(r.words.back().p, q);
+        }
     }
     r.avg_p = nt ? sp / nt : 0;
     size_t a = r.text.find_first_not_of(" \n\t"), b = r.text.find_last_not_of(" \n\t");
