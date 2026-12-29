@@ -384,7 +384,7 @@ class WorkService : Service() {
         if (Mic.active) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
         // Тип «микрофон» система разрешает не всегда. Без уведомления вообще она закрыла бы приложение, поэтому тогда показываем обычное
         try { if (Build.VERSION.SDK_INT >= 30) startForeground(1, note(), type) else startForeground(1, note()) } catch (e: Exception) { runCatching { if (Build.VERSION.SDK_INT >= 30) startForeground(1, note(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(1, note()) } }
-        if (!on()) { stopForeground(STOP_FOREGROUND_REMOVE); lock?.release(); lock = null; stopSelf(); return START_NOT_STICKY }
+        if (!on()) { stopForeground(STOP_FOREGROUND_REMOVE); lock?.release(); lock = null; /* по номеру: если уже пришёл новый запуск, служба остаётся. Иначе система считает его брошенным и закрывает приложение */ stopSelf(id); return START_NOT_STICKY }
         if (lock == null) lock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "soz:work").apply { acquire(3 * 3600_000L) }
         return START_NOT_STICKY
     }

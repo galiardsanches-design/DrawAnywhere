@@ -8,7 +8,7 @@
 #include "../../../../app/src/main/cpp/cores.h"
 #include "transcribe/diarize.h"
 extern "C" void transcribe_soz_blank(float);
-static const float BLANK = 1.0f;   // цена молчания, см. soz_giga.inc
+static const float BLANK = 0.5f;   // цена молчания, см. soz_giga.inc
 extern "C" const char * transcribe_soz_decode(transcribe_session *, const char *, float, int, int);
 static std::atomic<bool> STOP{false};
 static bool halted(void *) { return STOP.load(); }
