@@ -142,7 +142,20 @@ void Chunker::finish(std::vector<Span> & out) {
 FilePass::FilePass(Fast & f, whisper_vad_context * v, const std::string & md, const std::string & cn)
     : f(f), mode(md), ch(v, tune.min_s, 24.f), cand(cn) {}
 
+const float * Gain::run(const float * x, int n) {
+    o.resize(n);
+    for (int a = 0; a < n; a += 160) {
+        const int m = std::min(160, n - a); float pk = 0; for (int i = 0; i < m; i++) pk = std::max(pk, std::fabs(x[a + i]));
+        env = std::max(pk, env * 0.9995f);                                  // спад вдвое примерно за 14 с
+        const float w = std::min(std::max(0.4f / std::max(env, 1e-6f), 1.f), std::min(60.f, 1 + env * 20000));   // почти полную тишину не раздуваем
+        for (int i = 0; i < m; i++) { const float q = g + (w - g) * std::min(1.f, (i + 1) / 80.f); o[a + i] = std::max(-1.f, std::min(1.f, x[a + i] * q)); }
+        g = w;
+    }
+    return o.data();
+}
+
 void FilePass::push(const float * x, int n) {
+    x = gain.run(x, n);
     buf.insert(buf.end(), x, x + n);
     std::vector<Span> s; ch.push(x, n, s);
     route(s, false);
@@ -344,6 +357,7 @@ void Live::push(const float * x, int n) {
     double e = 0; for (int i = 0; i < n; i++) e += x[i] * x[i];
     level = (float) std::sqrt(e / std::max(1, n));
     if (!s) return;
+    x = gain.run(x, n);
     turn.insert(turn.end(), x, x + n); now += n;
     if (mode == "auto") hear(x, n);
     take(tinyasr_session_push(s, x, n));

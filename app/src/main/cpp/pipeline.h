@@ -41,6 +41,12 @@ struct Fast {                              // модели из APK, грузя�
     ~Fast();
 };
 
+// Тихую запись делаем громче по ходу дела: иначе пропадают целые фразы. Громкую не трогаем
+struct Gain {
+    float env = 0, g = 1; std::vector<float> o;
+    const float * run(const float * x, int n);
+};
+
 // Режет поток на куски речи по паузам
 struct Chunker {
     whisper_vad_context * v;
@@ -63,7 +69,7 @@ struct Piece { long a, b; std::string lang, text; float p = 1; bool dirty = true
 
 // Расшифровка записи по мере поступления звука
 struct FilePass {
-    Fast & f; std::string mode;            // "auto" или код языка
+    Gain gain; Fast & f; std::string mode;            // "auto" или код языка
     Chunker ch;
     std::vector<float> buf; long buf0 = 0; // звук, который ещё понадобится
     std::vector<Piece> pieces;
@@ -84,7 +90,7 @@ private:
 
 // Живая диктовка
 struct Live {
-    Fast & f; whisper_vad_context * v; std::string mode, cand, lang;
+    Gain gain; Fast & f; whisper_vad_context * v; std::string mode, cand, lang;
     tinyasr_session * s = nullptr;
     std::vector<float> turn; long turn0 = 0, sess0 = 0, now = 0;  // звук, ещё не ставший готовым текстом
     std::string commit, partial;
