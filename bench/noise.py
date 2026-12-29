@@ -18,7 +18,7 @@ def level(x, t=.07): r = np.sqrt(np.mean(x ** 2) + 1e-12); act = np.abs(x); p = 
 L = open(out + "/list.tsv", "w"); n = 0
 for l in open(src + "/list.tsv"):
     i, lang, p = l.rstrip("\n").split("\t")[:3]
-    if not any(k in i for k in ("snr", "far", "quiet", "none")) and not (i.startswith("fleurs") and int(i.split("-")[-1]) % 4 == 0): continue
+    if not any(k in i for k in ("snr", "far", "quiet", "none")) and not (i.startswith("fleurs") and int(i.split("_")[-1]) % 4 == 0): continue
     x, sr = sf.read(src + "/" + p, dtype="float32"); v = {"raw": x, "level": level(x), "hp": level(ss.sosfilt(hp, x).astype("float32"))}
     for k, d in den.items():
         y = d.run(x, sr); y = np.array(y.samples, dtype="float32"); y = y[:len(x)]; y = np.pad(y, (0, len(x) - len(y))); v[k] = y; v[k + "-half"] = .5 * y + .5 * x
