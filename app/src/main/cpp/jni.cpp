@@ -42,11 +42,16 @@ J(jbyteArray, filePush)(JNIEnv * e, jobject, jlong x, jfloatArray a, jint n) {
 J(jbyteArray, fileFinish)(JNIEnv * e, jobject, jlong x) { auto * h = (FileH *) x; h->p->finish(); return out(e, h->p->events()); }
 J(void, fileFree)(JNIEnv *, jobject, jlong x) { auto * h = (FileH *) x; delete h->p; whisper_vad_free(h->v); delete h; }
 
-J(jlong, liveNew)(JNIEnv * e, jobject, jstring mode, jstring first, jboolean low, jstring lex, jfloat bias) { if (!F) return 0; auto * h = new LiveH; h->v = vad(); if (!h->v) { delete h; return 0; } h->p = new Live(*F, h->v, str(e, mode), CAND, str(e, first), low, str(e, lex), bias); return (jlong) h; }
+J(jlong, liveNew)(JNIEnv * e, jobject, jstring mode, jstring first, jboolean low, jstring lex, jfloat bias, jboolean soft) { if (!F) return 0; auto * h = new LiveH; h->v = vad(); if (!h->v) { delete h; return 0; } h->p = new Live(*F, h->v, str(e, mode), CAND, str(e, first), low, soft ? "" : str(e, lex), bias); if (soft) { h->p->soft = str(e, lex); h->p->soft_bias = bias; } return (jlong) h; }
 J(jbyteArray, livePush)(JNIEnv * e, jobject, jlong x, jfloatArray a, jint n) {
     auto * h = (LiveH *) x; std::vector<float> b(n); e->GetFloatArrayRegion(a, 0, n, b.data()); h->p->push(b.data(), n); return out(e, h->p->events()); }
 J(jbyteArray, liveFinish)(JNIEnv * e, jobject, jlong x) { auto * h = (LiveH *) x; h->p->finish(); return out(e, h->p->events()); }
 J(void, liveFree)(JNIEnv *, jobject, jlong x) { auto * h = (LiveH *) x; delete h->p; whisper_vad_free(h->v); delete h; }
+
+// Отрезок записи ещё раз, со словарём
+J(jbyteArray, phrase)(JNIEnv * e, jobject, jstring lang, jfloatArray a, jstring lex, jfloat bias) {
+    if (!F) return out(e, "[]"); const int n = e->GetArrayLength(a); std::vector<float> x(n); e->GetFloatArrayRegion(a, 0, n, x.data()); Gain g; const float * y = g.run(x.data(), n); std::string o = "["; char b[32];
+    for (auto & w : F->once(str(e, lang), y, n, 5, str(e, lex), bias)) { snprintf(b, sizeof b, "\",%.3f]", w.p); o += (o.size() > 1 ? ",[\"" : "[\"") + esc(w.t) + b; } return out(e, o + "]"); }
 
 J(jlong, rsNew)(JNIEnv *, jobject, jint rate, jint ch) { return (jlong) new Resampler(rate, ch); }
 J(jfloatArray, rsPush)(JNIEnv * e, jobject, jlong x, jshortArray a, jint n) {

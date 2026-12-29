@@ -88,7 +88,7 @@ object Engine {
     private fun pass(id: String, g: Growing, alive: () -> Boolean) {
         val note = Repo.get(id) ?: return
         App.engine(); Native.pin()
-        val h = Native.fileNew(note.mode, Lex.lines(), Lex.FAST); if (h == 0L) throw IllegalStateException(Native.error())
+        val h = Native.fileNew(note.mode, if (Lex.soft) "" else Lex.lines(), Lex.BIAS); if (h == 0L) throw IllegalStateException(Native.error())
         val list = ArrayList<Piece>()
         var total = 0L; var len = 0L; var work = 0L
         fun apply(js: ByteArray) {
@@ -112,13 +112,20 @@ object Engine {
         } finally { Native.fileFree(h) }
         if (!alive()) return
         App.speed("fast", work / 1e9, total / 16000.0)
+        // Мягкий словарь для быстрого текста: только если точного движка не будет, и только куски, где есть сомнения
+        if (Lex.soft && !Heavy.exact && Lex.all().isNotEmpty()) RandomAccessFile(pcm(id), "r").use { f -> val lex = Lex.lines(); for (i in list.indices) { if (!alive()) return; list[i] = softly(list[i], f, lex) } }
         val more = (list.isNotEmpty() || Heavy.exact) && (Heavy.exact || Heavy.second || Heavy.tips || App.split && Store.voices.have)
         Repo.edit(id, true) { it.copy(st = if (more) St.QUEUE else St.DONE, p = 0f, ms = total / 16, pieces = if (more) list.toList() else tidy(list)) }
         if (more) refine(id) else { pcm(id).delete(); Alerts.done(id) }
     }
 
+    private fun softly(p: Piece, f: RandomAccessFile, lex: String): Piece {
+        if (p.words.none { it.p < Lex.SURE }) return p
+        val w = Lex.soft(p.words, Heard.pairs(JSONArray(String(Native.phrase(p.lang, cut(f, p.a, p.b), lex, Lex.SOFT))))); return if (w === p.words) p else p.with(w)
+    }
+
     /** Последний штрих: пустое убрать, числа записать цифрами */
-    private fun tidy(l: List<Piece>) = l.filter { it.text.isNotBlank() }.map { if (it.edited || it.words.isEmpty()) it else { val w = Num.fix(it.words, it.lang); if (w === it.words) it else it.with(w) } }
+    private fun tidy(l: List<Piece>) = l.filter { it.text.isNotBlank() }.map { if (it.edited || it.words.isEmpty()) it else { val w = if (Fix.doNum) Num.fix(it.words, it.lang) else it.words; if (w === it.words) it else it.with(w) } }
 
     /** Точный движок слышит до 25 секунд за раз, поэтому собираем соседние куски почти до полного окна */
     private fun groups(l: List<Piece>, max: Int, fit: (Piece) -> Boolean, same: Boolean): List<IntRange> {
@@ -167,9 +174,16 @@ object Engine {
         for ((k, g) in gs.withIndex()) {
             if (!alive()) return
             val i = g.first; val j = g.last; val a = (first[i].a - 2400).coerceAtLeast(if (i > 0) first[i - 1].b else 0); val x = cut(f, a, first[j].b + 2400); if (x.size < 1600) continue
-            val r = JSONObject(String(Exact.run(h, x, if (mode == "auto") "" else mode, lex, Lex.EXACT, 4, 4))); if (r.getInt("code") != 0) continue
+            val r = JSONObject(String(Exact.run(h, x, if (mode == "auto") "" else mode, lex, Lex.bias, Lex.soft, 4, 4))); if (r.getInt("code") != 0) continue
             work += r.getDouble("ms") / 1000; audio += x.size / 16000.0
-            val was = (i..j).map { first[it] }; val old = was.flatMap { it.words }; val w = Heard.exact(r, (a / 16).toInt(), old)
+            val was = (i..j).map { first[it] }; val old = was.flatMap { it.words }; var w = Heard.exact(r, (a / 16).toInt(), old)
+            // Точный движок иногда замолкает посреди записи и теряет целую фразу. Слушаем это место отдельно, а если снова молчит, оставляем быстрый текст
+            for (l in Heard.lost(w, old, (a / 16).toInt(), ((a + x.size) / 16).toInt())) {
+                if (!alive()) return
+                val c = (l.first().a * 16L - 3200).coerceAtLeast(a); val y = cut(f, c, minOf(l.last().b * 16L + 3200, a + x.size)); var got: List<Word> = emptyList()
+                if (y.size >= 1600) { val q = JSONObject(String(Exact.run(h, y, if (mode == "auto") "" else mode, lex, Lex.bias, Lex.soft, 4, 4))); if (q.getInt("code") == 0) { work += q.getDouble("ms") / 1000; got = Heard.exact(q, (c / 16).toInt(), l) } }
+                w = (w + if (got.size * 10 >= l.size * 6) got else l).sortedBy { it.a }
+            }
             // Пустой или подозрительно раздутый ответ не заменяет то, что уже есть
             val ok = w.isNotEmpty() && (old.isEmpty() || w.sumOf { it.t.length } <= old.sumOf { it.t.length } * 2 + 60)
             val now = if (ok) lay(was, w, 'g', mode) else was
@@ -231,10 +245,10 @@ object Engine {
         val x = Repo.get(id)?.pieces?.getOrNull(k) ?: return; Repo.edit(id) { n -> n.copy(pieces = n.pieces.mapIndexed { i, y -> if (i == k) y.copy(done = false) else y }) }
         heavyJob(id) { f ->
             val a = (x.a - 3200).coerceAtLeast(0); val s = cut(f, a, x.b + 3200); var w: List<Word> = emptyList(); var e = 't'
-            if (Store.giga.have) Heavy.giga()?.let { h -> val r = JSONObject(String(Exact.run(h, s, if (lang == "auto") "" else lang, Lex.lines(), Lex.EXACT, 6, 5))); if (r.getInt("code") == 0) { w = Heard.exact(r, (a / 16).toInt(), x.words); e = 'g' } }
+            if (Store.giga.have) Heavy.giga()?.let { h -> val r = JSONObject(String(Exact.run(h, s, if (lang == "auto") "" else lang, Lex.lines(), Lex.bias, Lex.soft, 6, 5))); if (r.getInt("code") == 0) { w = Heard.exact(r, (a / 16).toInt(), x.words); e = 'g' } }
             else if (Store.whisper.have && lang in Heavy.WHISPER) Heavy.whisper()?.let { h -> val r = JSONObject(String(Native.wRun(h, s, lang, Heavy.threads, -1, 5))); if (r.getInt("code") == 0) { w = Heard.whisper(r, x.words, false); e = 'w' } }
-            if (w.isEmpty()) { App.engine(); val h = Native.fileNew(lang, Lex.lines(), Lex.FAST); try { Native.filePush(h, s, s.size); pieces(JSONArray(String(Native.fileFinish(h)))) { _, p -> w = w + p.words.map { it.copy(a = it.a + (a / 16).toInt(), b = it.b + (a / 16).toInt()) } } } finally { Native.fileFree(h) }; e = 't' }
-            if (w.isNotEmpty()) { val t = w.joinToString(" ") { it.t }; val l = if (lang == "auto") Txt.lang(t, x.lang) else lang; Repo.edit(id) { n -> n.copy(pieces = n.pieces.mapIndexed { i, y -> if (i == k) y.copy(text = t, words = Num.fix(w, l), lang = l, eng = e, edited = false, orig = "").let { it.with(it.words) } else y }) } }
+            if (w.isEmpty()) { App.engine(); val h = Native.fileNew(lang, if (Lex.soft) "" else Lex.lines(), Lex.BIAS); try { Native.filePush(h, s, s.size); pieces(JSONArray(String(Native.fileFinish(h)))) { _, p -> w = w + p.words.map { it.copy(a = it.a + (a / 16).toInt(), b = it.b + (a / 16).toInt()) } } } finally { Native.fileFree(h) }; e = 't' }
+            if (w.isNotEmpty()) { val t = w.joinToString(" ") { it.t }; val l = if (lang == "auto") Txt.lang(t, x.lang) else lang; Repo.edit(id) { n -> n.copy(pieces = n.pieces.mapIndexed { i, y -> if (i == k) y.copy(text = t, words = (if (Fix.doNum) Num.fix(w, l) else w), lang = l, eng = e, edited = false, orig = "").let { it.with(it.words) } else y }) } }
         }
     }
 
@@ -293,10 +307,10 @@ object Engine {
 /** Тяжёлые модели. В памяти телефона помещается одна, поэтому перед загрузкой следующей прежняя уходит. */
 object Heavy {
     val WHISPER = setOf("ru", "en")
-    val exact get() = Store.giga.have && App.exact
+    val exact get() = Store.giga.have && Fix.exact
     /** Whisper нужен, если точнее ничего нет или просили максимум */
-    val second get() = Store.whisper.have && App.best || Store.whisper.have && !exact
-    val tips get() = Store.llm.have && App.ai
+    val second get() = Store.whisper.have && Fix.exact && (!Store.giga.have || App.best && Fix.doMarks)
+    val tips get() = Store.llm.have && Fix.doTips
     private var h = 0L; private var kind = ""; private var idle = 0
     var threads = 0; private set
 

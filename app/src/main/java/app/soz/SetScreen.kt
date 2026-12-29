@@ -26,6 +26,8 @@ import kotlin.math.roundToInt
 
 @Composable private fun Head(t: String, back: () -> Unit) = Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.offset(x = (-6).dp)) { Round(R.drawable.i_back, "Назад", bg = Color.Transparent, on = back) }; T(t, 22.sp, FontWeight.Bold) }
 
+@Composable private fun Rule() = Box(Modifier.padding(vertical = 14.dp).fillMaxWidth().height(1.dp).background(C.line))
+
 /** Модель целиком: скачать, включить, удалить */
 @Composable private fun Mod(m: Model, lead: String, extra: @Composable () -> Unit = {}) {
     val s by m.state.collectAsStateWithLifecycle(); var sure by remember { mutableStateOf(false) }
@@ -44,14 +46,30 @@ import kotlin.math.roundToInt
     val kb = remember(tick) { imm.enabledInputMethodList.any { it.packageName == packageName } }; val mc = remember(tick) { checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(20.dp, 10.dp, 20.dp, 30.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Head("Настройки", back)
-        val g by Store.giga.state.collectAsStateWithLifecycle()
-        Mod(Store.giga, "") { var on by remember { mutableStateOf(App.exact) }; Switch("Уточнять записи", "", on) { on = !on; App.exact = on } }
+        val g by Store.giga.state.collectAsStateWithLifecycle(); val ai by Store.llm.state.collectAsStateWithLifecycle(); val wh by Store.whisper.state.collectAsStateWithLifecycle(); val big = g is Model.S.Have || wh is Model.S.Have
+        Block {
+            Switch("Правка текста", if (Fix.all) "Каждую можно выключить отдельно. Действует в записях и в диктовке." else "Выключена: текст остаётся таким, как его услышал движок.", Fix.all, 17.sp) { Fix.all = !Fix.all }
+            AnimatedVisibility(Fix.all) { Column {
+                Rule(); T("Меняют текст", 13.sp, c = C.dim); Spacer(Modifier.height(4.dp))
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) { T("Словарь", 15.sp, FontWeight.SemiBold, m = Modifier.weight(1f)); Pick(listOf("Выкл", "Мягко", "Сильно"), Fix.lex, "Словарь") { Fix.lex = it } }
+                T(listOf("Слова из словаря никуда не подставляются.", "Слово из словаря ставится, только если движок сам сомневался и оно похоже на слух.", "Слова из словаря слышатся чаще, но могут появиться и там, где их не говорили.")[Fix.lex], 13.sp, c = C.dim, lh = 19.sp); Spacer(Modifier.height(8.dp))
+                Switch("Числа цифрами", "«Двадцать пять» станет «25».", Fix.num) { Fix.num = !Fix.num }
+                Rule(); T("Только подсказывают", 13.sp, c = C.dim); Spacer(Modifier.height(4.dp))
+                Switch("Отмечать сомнительные слова", "Подчёркивает места, где движок не уверен.", Fix.marks) { Fix.marks = !Fix.marks }
+                Switch("Советы ИИ", if (ai !is Model.S.Have) "Модель не скачана, советов нет." else if (Fix.marks) "Предлагает замену отмеченному слову, а ставишь её ты касанием." else "Работает вместе с отметкой слов.", Fix.doTips && ai is Model.S.Have) { if (ai !is Model.S.Have) say("Скачай «ИИ для слов» ниже") else if (Fix.marks) Fix.ai = !Fix.ai else say("Сначала включи отметку слов") }
+                Switch("Запоминать мои исправления", if (Fix.lex > 0) "Исправленное слово попадает в словарь." else "Работает вместе со словарём.", Fix.learn && Fix.lex > 0) { if (Fix.lex > 0) Fix.learn = !Fix.learn else say("Сначала включи словарь") }
+            } }
+            Rule()
+            Switch("Точная расшифровка", if (!big) "Модель не скачана, остаётся быстрый текст." else if (Fix.exact) "Сначала виден быстрый текст, потом его заменяет более точный." else "Остаётся быстрый текст, ошибок в нём больше.", Fix.exact && big) { if (big) Fix.exact = !Fix.exact else say("Скачай «Точный текст» ниже") }
+            Spacer(Modifier.height(8.dp)); T("Для готовой записи: «Ещё», «Расшифровать заново».", 13.sp, c = C.dim, lh = 19.sp)
+        }
+        Mod(Store.giga, "")
         Mod(Store.whisper, if (g is Model.S.Have) "Точный текст ошибается реже, поэтому Whisper можно не держать. " else "") { var on by remember { mutableStateOf(App.best) }; Switch("Максимум точности", "Whisper слушает вторым и отмечает места, где услышал иначе. Дольше, сам текст не меняет.", on) { on = !on; App.best = on } }
         Mod(Store.voices, "") { var on by remember { mutableStateOf(App.split) }; Switch("Делить каждую запись", "Иначе раздели нужную сам, кнопка «Ещё» в записи.", on) { on = !on; App.split = on } }
-        Mod(Store.llm, "") { var on by remember { mutableStateOf(App.ai) }; Switch("Советовать замены", "Сам ничего не меняет. Совет появится, если коснуться отмеченного слова.", on) { on = !on; App.ai = on } }
+        Mod(Store.llm, "")
         Block {
             val n by Lex.words.collectAsStateWithLifecycle()
-            T("Словарь", 17.sp, FontWeight.SemiBold); Spacer(Modifier.height(6.dp)); T(if (n.isEmpty()) "Имена, марки машин, термины: движки будут слышать их увереннее." else "Своих слов: ${n.size}. Исправленные слова попадают сюда сами.", 14.sp, c = C.dim, lh = 21.sp); Spacer(Modifier.height(16.dp)); Pill("Открыть словарь", R.drawable.i_book, bg = C.line, fg = C.ink) { screen = "lex" }
+            T("Словарь", 17.sp, FontWeight.SemiBold); Spacer(Modifier.height(6.dp)); T(if (n.isEmpty()) "Имена, марки машин, термины: их легче узнать, если они в словаре." else "Своих слов: ${n.size}.", 14.sp, c = C.dim, lh = 21.sp); Spacer(Modifier.height(16.dp)); Pill("Открыть словарь", R.drawable.i_book, bg = C.line, fg = C.ink) { screen = "lex" }
         }
         Block {
             T("Диктовка в других приложениях", 17.sp, FontWeight.SemiBold); Spacer(Modifier.height(6.dp))

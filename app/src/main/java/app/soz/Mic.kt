@@ -5,6 +5,7 @@ import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.RandomAccessFile
@@ -39,7 +40,7 @@ class Dictation(private val mode: String, private val wav: File?, private val on
         var h = 0L; var err: String? = null; var out: RandomAccessFile? = null
         try {
             App.engine(); Native.pin()
-            h = Native.liveNew(mode, App.lastLang, App.lowCpu, Lex.lines(), Lex.FAST); if (h == 0L) throw IllegalStateException(Native.error())
+            h = Native.liveNew(mode, App.lastLang, App.lowCpu, Lex.lines(), Lex.bias, Lex.soft); if (h == 0L) throw IllegalStateException(Native.error())
             out = wav?.let { RandomAccessFile(it, "rw").apply { setLength(0); write(ByteArray(44)) } }
             var busy = 0L; var audio = 0L; var fin = false
             while (!fin) {
@@ -66,8 +67,13 @@ class Dictation(private val mode: String, private val wav: File?, private val on
             end(err)
         }
     }
-    private val num = Num.Flow()
-    private fun give(r: ByteArray) { val j = JSONObject(String(r)); App.lastLang = j.getString("lang").also { if (it != App.lastLang) App.lastLang = it }; on(num.fix(j.getString("commit"), j.getString("lang")), j.getString("partial"), j.getString("lang")) }
+    private val num = Num.Flow(); private val nums = Fix.doNum
+    private val soft = Lex.soft
+    private fun give(r: ByteArray) {
+        val j = JSONObject(String(r)); val l = j.getString("lang"); if (l != App.lastLang) App.lastLang = l; val a = j.getJSONArray("said")
+        val t = (0 until a.length()).flatMap { k -> a.getJSONObject(k).run { val w = Heard.pairs(getJSONArray("w")); if (soft) Lex.soft(w, Heard.pairs(getJSONArray("x"))) else w } }.joinToString(" ") { it.t }
+        on(if (nums) num.fix(t, l) else t, j.getString("partial"), l)
+    }
     fun stop() { go = false }
     fun cancel() { drop = true; go = false }
 }

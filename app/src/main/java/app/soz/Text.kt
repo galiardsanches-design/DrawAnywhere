@@ -42,6 +42,26 @@ object Txt {
         return o.reversed()
     }
 
+    /** Мягкий словарь. now — что услышал движок, lex — та же речь со словарём, dict — слова и фразы словаря.
+     *  Берём из второго прохода только словарные слова и только там, где движок сам сомневался, а слова похожи на слух. Остальной текст не меняется. */
+    fun soft(now: List<Word>, lex: List<Word>, dict: Set<List<String>>, sure: Float): List<Word> {
+        if (now.isEmpty() || lex.isEmpty() || dict.isEmpty()) return now
+        val a = now.map { norm(it.t) }; val b = lex.map { norm(it.t) }; val m = IntArray(b.size) { -1 }; align(a, b).forEach { (i, j) -> if (j >= 0) m[j] = i }
+        val long = dict.maxOf { it.size }; val o = now.toMutableList(); val put = ArrayList<Triple<Int, Int, List<Word>>>(); var j = 0
+        while (j < b.size) {
+            val n = (minOf(long, b.size - j) downTo 1).firstOrNull { b.subList(j, j + it) in dict } ?: run { j++; 0 }; if (n == 0) continue
+            val from = j; j += n; if ((from until j).all { m[it] >= 0 && a[m[it]] == b[it] }) continue
+            val lo = ((0 until from).map { m[it] }.filter { it >= 0 }.maxOrNull() ?: -1) + 1; val hi = (j until b.size).firstOrNull { m[it] >= 0 }?.let { m[it] } ?: a.size
+            if (hi <= lo || hi - lo > n + 1 || put.isNotEmpty() && lo < put.last().second) continue
+            val was = now.subList(lo, hi); if (was.any { it.ok } || was.minOf { it.p } >= sure || far(was.joinToString("") { it.t }, b.subList(from, j).joinToString("")) > .5f) continue
+            // Прежние слова остаются вариантом, время и уверенность тоже прежние
+            val s = was.joinToString(" ") { it.t }; val t = dress(s, lex.subList(from, j).joinToString(" ") { it.t.trim { c -> !c.isLetterOrDigit() } }).split(' '); val x = was.first().a; val y = was.last().b
+            put += Triple(lo, hi, t.mapIndexed { k, w -> Word(w, x + (y - x) * k / t.size, x + (y - x) * (k + 1) / t.size, was.minOf { it.p }, if (t.size == 1 && was.size == 1) listOf(s.trim { !it.isLetterOrDigit() }) else emptyList()) })
+        }
+        put.reversed().forEach { (lo, hi, w) -> for (k in lo until hi) o.removeAt(lo); o.addAll(lo, w) }
+        return if (put.isEmpty()) now else o
+    }
+
     /** Новый текст на старое время: совпавшие слова остаются, заменённые наследуют место, вставленные делят промежуток */
     fun retime(old: List<Word>, text: String, a: Int, b: Int): List<Word> {
         val t = text.split(Regex("\\s+")).filter { it.isNotEmpty() }; if (t.isEmpty()) return emptyList()

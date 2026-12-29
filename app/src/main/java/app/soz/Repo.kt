@@ -110,4 +110,4 @@ object Repo {
 }
 
 /** Сомнительное: движок слышит слово неуверенно или движки услышали разное, а человек ещё не проверил */
-val Word.unsure get() = !ok && p < Lex.LIMIT
+val Word.unsure get() = !ok && p < Lex.LIMIT && Fix.doMarks

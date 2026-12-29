@@ -30,10 +30,12 @@ J(jint, tune)(JNIEnv *, jobject, jlong h) {
     for (int k : t) { if (!session(a, k)) continue; double q = now(); run(a, x.data(), x.size(), nullptr); q = now() - q; if (STOP) break; if (q < bt) { bt = q; best = k; } }
     session(a, best); soz::unpin(); return best;
 }
-J(jbyteArray, run)(JNIEnv * e, jobject, jlong h, jfloatArray w, jstring lang, jstring lex, jfloat bias, jint beam, jint alts) {
+J(jbyteArray, run)(JNIEnv * e, jobject, jlong h, jfloatArray w, jstring lang, jstring lex, jfloat bias, jboolean soft, jint beam, jint alts) {
     auto * a = (Asr *) h; const int n = e->GetArrayLength(w); std::vector<float> x(n); e->GetFloatArrayRegion(w, 0, n, x.data()); const std::string l = str(e, lang), d = str(e, lex);
     double t = now(); if (a->thr < 0) soz::pin_big(); else soz::unpin(); transcribe_run_params r; transcribe_run_params_init(&r); r.language = l.empty() ? nullptr : l.c_str(); const int c = transcribe_run(a->s, x.data(), n, &r);
-    std::string o = c ? "{\"words\":[],\"alts\":[]" : std::string(transcribe_soz_decode(a->s, d.empty() ? nullptr : d.c_str(), bias, beam, alts)); if (!c) o.pop_back(); soz::unpin();
+    std::string o = c ? "{\"words\":[],\"alts\":[]" : std::string(transcribe_soz_decode(a->s, d.empty() || soft ? nullptr : d.c_str(), bias, beam, alts)); if (!c) o.pop_back();
+    // Мягкий словарь: звук уже разобран, второй проход со словарём почти ничего не стоит, а что из него взять, решает приложение
+    if (!c && soft && !d.empty()) { std::string l = transcribe_soz_decode(a->s, d.c_str(), bias, beam, 0); const size_t k = l.find("\"words\":"), z = l.rfind(",\"alts\""); if (k != std::string::npos && z != std::string::npos) o += ",\"lex\":" + l.substr(k + 8, z - k - 8); } soz::unpin();
     char q[64]; snprintf(q, sizeof q, ",\"code\":%d,\"ms\":%.0f}", c, now() - t); return out(e, o + q);
 }
 J(jlong, voices)(JNIEnv * e, jobject, jstring path, jint thr) { STOP = false; auto * d = new Dia; d->m = open(str(e, path)); transcribe_diarize_session_params p; transcribe_diarize_session_params_init(&p); p.n_threads = std::max(1, std::abs(thr)); if (!d->m || transcribe_diarize_session_init(d->m, &p, &d->s)) { if (d->m) transcribe_model_free(d->m); delete d; return 0; } transcribe_diarize_set_abort_callback(d->s, halted, nullptr); return (jlong) d; }

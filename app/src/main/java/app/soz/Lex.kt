@@ -7,8 +7,13 @@ object Lex {
     /** Ниже этой уверенности слово подчёркнуто: порог подобран на замерах */
     const val LIMIT = .55f
     /** Прибавка к счёту за каждый кусок слова: больше — чаще находит слово, но начинает слышать его и там, где его нет */
-    const val FAST = 1.5f
-    const val EXACT = 1.5f
+    const val BIAS = 1.5f
+    /** Во втором проходе мягкого словаря можно смелее: лишнее всё равно отсеет проверка */
+    const val SOFT = 2.2f
+    val bias get() = if (soft) SOFT else BIAS
+    /** Ниже этой уверенности слово считается сомнительным для словаря */
+    const val SURE = .95f
+    val soft get() = Fix.doLex == 1
     /** Языки, на которых советы ИИ чаще верны, чем вредны. Проверено на незнакомых фразах, чистых и с шумом, 24,5 тысячи слов: верных 59, вредных 12 */
     val TIPS = setOf("ru", "en", "kk")
 
@@ -29,12 +34,16 @@ object Lex {
     fun clean(s: String) = s.split('\n', ',', ';').map { it.trim().replace(Regex("\\s+"), " ").trim('.', '«', '»', '"') }.filter { it.length in 2..60 && it.any { c -> c.isLetter() } }.distinctBy { it.lowercase() }
 
     fun all() = words.value + packs.filter { it.id in on.value }.flatMap { it.words }
-    fun lines() = all().joinToString("\n")
+    /** Что отдаём движкам; пусто, если словарь выключен */
+    fun lines() = if (Fix.doLex == 0) "" else all().joinToString("\n")
+    fun keys() = all().map { p -> p.split(' ', '-').map { Txt.norm(it) }.filter { it.isNotEmpty() } }.filter { it.isNotEmpty() }.toSet()
+    fun soft(now: List<Word>, lex: List<Word>) = Txt.soft(now, lex, keys(), SURE)
     /** Похожие на слух слова словаря */
-    fun near(w: String): List<String> { val n = Txt.norm(w); if (n.length < 3) return emptyList(); return all().map { it to Txt.far(n, it) }.filter { it.second < .26f && Txt.norm(it.first) != n }.sortedBy { it.second }.take(2).map { it.first } }
+    fun near(w: String): List<String> { if (Fix.doLex == 0) return emptyList(); val n = Txt.norm(w); if (n.length < 3) return emptyList(); return all().map { it to Txt.far(n, it) }.filter { it.second < .26f && Txt.norm(it.first) != n }.sortedBy { it.second }.take(2).map { it.first } }
 
     /** Исправленное слово идёт в словарь, если это новое слово, а не другая форма того же и не служебная мелочь */
     fun learn(was: String, now: String): String? {
+        if (!Fix.doLearn) return null
         val a = Txt.norm(was); val b = now.trim().trim { !it.isLetterOrDigit() }; val n = Txt.norm(b)
         if (n.length < 4 || !n.any { it.isLetter() } || a == n || n.all { it.isDigit() }) return null
         val same = a.commonPrefixWith(n).length; if (a.length >= 4 && same >= maxOf(3, minOf(a.length, n.length) - 3) && same * 10 >= n.length * 6 && !b[0].isUpperCase()) return null

@@ -89,6 +89,14 @@ fun Modifier.press(label: String? = null, hap: Boolean = true, on: () -> Unit) =
     }
 }
 
+/** Выбор из нескольких: метка перетекает под нажатый вариант */
+@Composable fun Pick(all: List<String>, i: Int, label: String, w: Dp = 68.dp, on: (Int) -> Unit) {
+    val x by animateFloatAsState(i.toFloat(), spring(.8f, 500f), label = "pick"); val c = C
+    Row(Modifier.clip(CircleShape).background(c.line).drawBehind { val s = size.width / all.size; val g = 3.dp.toPx(); drawRoundRect(c.ink, Offset(x * s + g, g), androidx.compose.ui.geometry.Size(s - 2 * g, size.height - 2 * g), androidx.compose.ui.geometry.CornerRadius(size.height)) }) {
+        all.forEachIndexed { k, n -> val col by animateColorAsState(if (k == i) c.inv else c.dim, label = "c"); Box(Modifier.press("$label: $n") { on(k) }.width(w).height(38.dp), Alignment.Center) { T(n, 13.sp, FontWeight.SemiBold, col) } }
+    }
+}
+
 /** Живой круг: дышит в покое, от голоса идёт волной */
 @Composable fun Orb(on: Boolean, level: Float, size: Dp, label: String, tap: () -> Unit) {
     val c = C
@@ -167,7 +175,7 @@ val Shape = RoundedCornerShape(24.dp)
     val x by animateFloatAsState(if (on) 1f else 0f, spring(.7f, 600f), label = "tg")
     Box(Modifier.press(label, on = f).size(52.dp, 32.dp).clip(CircleShape).background(lerp(C.line, C.hot, x))) { Box(Modifier.offset(x = (4 + 20 * x).dp, y = 4.dp).size(24.dp).clip(CircleShape).background(Color.White)) }
 }
-@Composable fun Switch(text: String, hint: String, on: Boolean, f: () -> Unit) = Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-    Column(Modifier.weight(1f).padding(end = 14.dp)) { T(text, 15.sp, FontWeight.SemiBold); if (hint.isNotEmpty()) T(hint, 13.sp, c = C.dim, lh = 19.sp) }; Tog(on, text, f)
+@Composable fun Switch(text: String, hint: String, on: Boolean, size: TextUnit = 15.sp, f: () -> Unit) = Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f).padding(end = 14.dp)) { T(text, size, FontWeight.SemiBold); if (hint.isNotEmpty()) T(hint, 13.sp, c = C.dim, lh = 19.sp) }; Tog(on, text, f)
 }
 @Composable fun Block(b: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().clip(Shape).background(C.card).padding(20.dp), content = b)

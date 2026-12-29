@@ -54,13 +54,15 @@ std::string Fast::detect(const float * pcm, int n, const std::string & cand, flo
     return tinylid_detect(lid, pcm, n, cand.c_str(), b, sizeof b, p) == 1 ? b : "";
 }
 
-static void words(const char * p, const char * end, std::string & out, double * last);
+static void words(const char * p, const char * end, std::vector<Wd> & out, double * last);
+std::string join(const std::vector<Wd> & w) { std::string o; for (auto & x : w) { if (!o.empty()) o += ' '; o += x.t; } return o; }
 
-std::string Fast::once(const std::string & lang, const float * pcm, int n, int beam) {
-    std::string o; char e[512] = "";
+std::vector<Wd> Fast::once(const std::string & lang, const float * pcm, int n, int beam, const std::string & lex, float bias) {
+    std::vector<Wd> o; char e[512] = "";
     auto * m = get(lang);
     tinyasr_file * t = m ? tinyasr_file_new(m, lang.c_str(), beam, e, sizeof e) : nullptr;
     if (!t) return o;
+    if (!lex.empty() && bias > 0) tinyasr_file_set_phrases(t, lex.c_str(), bias);
     tinyasr_file_push(t, pcm, n); tinyasr_file_finish(t);
     while (const char * j = tinyasr_file_next(t)) words(j, j + strlen(j), o, nullptr);
     tinyasr_file_free(t);
@@ -84,7 +86,7 @@ std::string Fast::settle(const float * pcm, int n, const std::string & cand, flo
     std::string l = detect(pcm, n, cand, p);
     if (l.empty() || *p >= tune.sure || cand.find("kk") == std::string::npos || cand.find("ru") == std::string::npos) return l;
     if (l == "en" && *p >= 0.5f) return l;
-    int m = 0; const float k = kazakh(once("kk", pcm, n, 1), &m);
+    int m = 0; const float k = kazakh(join(once("kk", pcm, n, 1)), &m);
     if (m < 8) return l;
     if (k >= 0.03f) { *p = std::max(*p, 0.95f); return "kk"; }
     if (k <= 0.006f && l != "en") { *p = std::max(*p, 0.95f); return "ru"; }
@@ -273,31 +275,34 @@ void Live::open(long at) {
     sess0 = at;
 }
 
-static void words(const char * p, const char * end, std::string & out, double * last) {
+static void words(const char * p, const char * end, std::vector<Wd> & out, double * last) {
     while (p < end && (p = strstr(p, "\"text\":\"")) && p < end) {
         p += 8; std::string w;
         for (; *p && *p != '"'; p++) { if (*p == '\\' && p[1]) { p++; w += *p == 'n' ? ' ' : *p; } else w += *p; }
         if (last) if (const char * q = strstr(p, "\"end\":")) if (q < end) *last = atof(q + 6);
         if (w.empty() || w == " ") continue;
-        if (!out.empty() && out.back() != ' ') out += ' ';
-        out += w;
+        double c = 1; if (const char * q = strstr(p, "\"p\":")) if (q < end) c = atof(q + 4);
+        out.push_back({w, 0, 0, (float) c});
     }
 }
 
-std::string Live::whole(const std::string & l, long a, long b) {
+std::vector<Wd> Live::whole(const std::string & l, long a, long b) {
     a = std::max(a, turn0); b = std::min(b, turn0 + (long) turn.size());
-    return b - a > SR / 5 ? f.once(l, turn.data() + (a - turn0), (int) (b - a), 4) : "";
+    return b - a > SR / 5 ? f.once(l, turn.data() + (a - turn0), (int) (b - a), 4) : std::vector<Wd>();
 }
 
-void Live::add(const std::string & w) {
+// a…b — звук этой фразы
+void Live::add(const std::vector<Wd> & w, long a, long b) {
     if (w.empty()) return;
-    if (!commit.empty()) commit += ' ';
-    commit += w;
+    Said s; s.w = w; a = std::max(a, turn0); b = std::min(b, turn0 + (long) turn.size());
+    bool weak = false; for (auto & x : w) if (x.p < 0.95f) weak = true;
+    if (weak && !soft.empty() && b - a > SR / 5) s.x = f.once(lang, turn.data() + (a - turn0), (int) (b - a), 5, soft, soft_bias);
+    commit.push_back(std::move(s));
 }
 
 void Live::take(const char * js) {
     if (!js) return;
-    std::string got, part; bool any = false; double last = -1;
+    std::vector<Wd> got, part; bool any = false; double last = -1;
     const char * p = js, * end = js + strlen(js);
     while ((p = strstr(p, "\"type\":\""))) {
         const char * n = strstr(p + 8, "\"type\":\""); if (!n) n = end;
@@ -314,11 +319,11 @@ void Live::take(const char * js) {
     if (mode == "auto" && n > SR * 8 / 10) {
         float pr = 0; std::string l = f.settle(turn.data(), (int) n, cand, &pr);
         if (!l.empty() && l != lang && pr >= (n < 2 * SR ? 0.9f : tune.commit)) {
-            std::string w = whole(l, turn0, cut);
+            auto w = whole(l, turn0, cut);
             if (!w.empty()) got = w;
         }
     }
-    add(got);
+    add(got, turn0, cut);
     turn.erase(turn.begin(), turn.begin() + n); turn0 = cut;
 }
 
@@ -346,7 +351,7 @@ void Live::check() {
     std::string l = f.settle(turn.data() + (a - turn0), (int) (b - a), cand, &lang_p);
     if (l.empty() || l == lang || lang_p < tune.live) return;
     // Сказанное до паузы дописываем на прежнем языке, реплику начинаем на новом
-    if (a - turn0 > SR / 2 && !partial.empty()) add(whole(lang, turn0, a));
+    if (a - turn0 > SR / 2 && !partial.empty()) add(whole(lang, turn0, a), turn0, a);
     partial.clear();
     turn.erase(turn.begin(), turn.begin() + (a - turn0)); turn0 = a;
     lang = l; open(a);
@@ -369,11 +374,14 @@ void Live::finish() {
     if (!s) return;
     if (checked == 0 && spoken > SR / 2) { checked = 1; spoken = 1 << 30; check(); }
     take(tinyasr_session_finish(s));
-    add(partial); partial.clear();
+    add(partial, turn0, now); partial.clear();
 }
 
 std::string Live::events() {
-    std::string o = "{\"lang\":\"" + lang + "\",\"commit\":\"" + esc(commit) + "\",\"partial\":\"" + esc(partial) + "\",\"level\":" + std::to_string(level) + "}";
+    char b[32]; auto list = [&](const std::vector<Wd> & w) { std::string o = "["; for (auto & x : w) { snprintf(b, sizeof b, "\",%.3f]", x.p); o += (o.size() > 1 ? ",[\"" : "[\"") + esc(x.t) + b; } return o + "]"; };
+    std::string o = "{\"lang\":\"" + lang + "\",\"said\":[";
+    for (size_t i = 0; i < commit.size(); i++) o += (i ? ",{\"w\":" : "{\"w\":") + list(commit[i].w) + ",\"x\":" + list(commit[i].x) + "}";
+    o += "],\"partial\":\"" + esc(join(partial)) + "\",\"level\":" + std::to_string(level) + "}";
     commit.clear();
     return o;
 }

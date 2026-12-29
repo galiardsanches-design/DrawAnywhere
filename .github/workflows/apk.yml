@@ -52,7 +52,7 @@ jobs:
         with: { name: arm }
       - run: |
           bash fetch.sh; mkdir m; for f in app/src/main/assets/m/*.z; do gzip -dc $f > m/$(basename $f .z); done; chmod +x arm-*
-          W=app/src/androidTest/assets/mix.wav; ./arm-pipe m m/vad.bin $W file auto 2; ./arm-pipe m m/vad.bin $W live auto 2 | grep -E 'commit":"[^"]|end|live' | cut -c1-260
+          W=app/src/androidTest/assets/mix.wav; ./arm-pipe m m/vad.bin $W file auto 2; ./arm-pipe m m/vad.bin $W live auto 2 | grep -E '"w":|end|live' | cut -c1-260
           curl -sSfLO https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin; mkdir d; cp $W d/x.wav; for l in ru kk en; do printf "x-$l\t$l\tx.wav\n"; done > d/list.tsv
           /usr/bin/time -f 'память %M КБ, %e с' ./arm-main ggml-large-v3-turbo-q8_0.bin d/list.tsv o.tsv 4 128 1 given; cut -f2,5,7,9 o.tsv
           H=https://huggingface.co/handy-computer; curl -sSfL -o g $H/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf; curl -sSfL -o v $H/Nemotron-3-Diarization-gguf/resolve/main/Nemotron-3-Diarization-Q8_0.gguf; /usr/bin/time -f 'память %M КБ, %e с' ./arm-ex g $W v

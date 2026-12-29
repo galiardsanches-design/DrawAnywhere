@@ -31,7 +31,17 @@ object Heard {
         // Быстрый движок слышит хуже, поэтому на уверенность не влияет, но его слово идёт в варианты
         if (old.isNotEmpty()) for ((i, j) in Txt.align(l.map { Txt.norm(it.t) }, old.map { Txt.norm(it.t) })) if (i >= 0 && j >= 0 && Txt.far(l[i].t, old[j].t) < .7f) v[i].offer(l[i].t, old[j].t)
         // Этот движок почти всегда уверен больше чем на 0,95: растягиваем шкалу, чтобы порог был общий
-        return l.mapIndexed { i, w -> w.copy(p = w.p.pow(11.6f), alt = v[i], ad = ad[i]) }.map { w -> if (w.p < Lex.LIMIT) { val a = w.alt.toMutableList(); Lex.near(w.t).forEach { a.offer(w.t, it) }; w.copy(alt = a) } else w }
+        return l.mapIndexed { i, w -> w.copy(p = w.p.pow(11.6f), alt = v[i], ad = ad[i]) }.let { Lex.soft(it, lex(r)) }.map { w -> if (w.p < Lex.LIMIT) { val a = w.alt.toMutableList(); Lex.near(w.t).forEach { a.offer(w.t, it) }; w.copy(alt = a) } else w }
+    }
+
+    /** Слова второго прохода со словарём, если он был */
+    fun lex(r: JSONObject) = r.optJSONArray("lex")?.let { words(it, 0) } ?: emptyList()
+    fun pairs(a: JSONArray) = List(a.length()) { a.getJSONArray(it).run { Word(getString(0), 0, 0, getDouble(1).toFloat()) } }
+
+    /** Три и больше слов подряд, которые быстрый движок услышал там, где точный промолчал */
+    fun lost(w: List<Word>, old: List<Word>, from: Int, to: Int): List<List<Word>> = (0..w.size).mapNotNull { k ->
+        val a = if (k > 0) w[k - 1].b else from; val b = if (k < w.size) w[k].a else to
+        if (b - a < 900) null else old.filter { val m = (it.a + it.b) / 2; m > a + (if (k > 0) 250 else 0) && m < b - (if (k < w.size) 100 else 0) }.takeIf { it.size > 2 }
     }
 
     /** Whisper: своё время слов он знает плохо, берём его у прежнего текста. Если точный текст уже есть, Whisper только второе мнение. */
