@@ -107,17 +107,12 @@ class FlowTest {
         val g = n.pieces.withIndex().firstNotNullOfOrNull { (i, p) -> p.words.indexOfFirst { it.unsure }.takeIf { it >= 0 }?.let { i to it } }; say("сомнительное: $g")
     }
 
-    /** Поля ввода: программная вставка и настоящие клавиши */
-    @Test fun i_typing() {
-        home(); tap("Поиск"); val f = dev.wait(Until.findObject(By.desc("Искать в записях")), 5000); say("поле: ${f.className} включено ${f.isEnabled} текст «${f.text}»"); sh("input text rainbow"); Thread.sleep(1200); shot("28-typed")
-        say("после клавиш: «${dev.findObject(By.desc("Искать в записях")).text}»"); dev.findObject(By.desc("Искать в записях")).text = "радуга"; Thread.sleep(1200); say("после вставки: «${dev.findObject(By.desc("Искать в записях")).text}»"); shot("29-set"); tap("Закрыть поиск")
-    }
-
     @Test fun i_edit() {
         home(); val n = Repo.notes.value.first { it.pieces.any { p -> p.eng == 'g' } }; val p = n.pieces.indexOfFirst { it.words.size > 4 }; val w = n.pieces[p].words[2]
         val d = Edit.word(n.id, p, 2, "Дамиранов")!!; say("«${w.t}» → «${Repo.get(n.id)!!.pieces[p].words[2].t}», в словарь: ${d.learned}"); assertTrue("Дамиранов" in Repo.get(n.id)!!.text); d.undo(); assertEquals(n.text, Repo.get(n.id)!!.text)
-        dev.wait(Until.findObject(By.descStartsWith("Запись:")), 8000).click(); Thread.sleep(900); tap("Править текст"); shot("22-edit"); val f = dev.wait(Until.findObject(By.desc("Абзац 1")), 5000); assertNotNull(f); f.text = "Жаңа мәтін осында"; Thread.sleep(500); tap("Готово"); shot("23-edited")
+        dev.wait(Until.findObject(By.descStartsWith("Запись:")), 8000).click(); Thread.sleep(900); tap("Править текст"); shot("22-edit"); val f = dev.wait(Until.findObject(By.clazz("android.widget.EditText")), 5000); assertNotNull(f); f.text = "Жаңа мәтін осында"; Thread.sleep(500); tap("Готово"); shot("23-edited")
         val now = Repo.notes.value.first(); say("после правки: ${now.text.take(80)}"); assertTrue(now.text.startsWith("Жаңа мәтін осында")); assertTrue(now.pieces[0].edited)
+        val w1 = dev.findObject(By.descStartsWith("Жаңа мәтін")); w1.click(900); Thread.sleep(1200); shot("30-word"); dev.pressBack(); Thread.sleep(600)
         tap("Ещё"); shot("24-menu"); dev.pressBack(); Thread.sleep(500); tap("Поделиться и сохранить"); shot("25-save"); dev.pressBack(); Thread.sleep(500)
         for (x in listOf("docx", "txt", "srt")) { val b = when (x) { "docx" -> Export.docx(now, "Проверка", "", true); "txt" -> Export.txt(now, true); else -> Export.srt(now) }; File(App.ctx.getExternalFilesDir(null), "e.$x").writeBytes(b); say("$x: ${b.size} байт"); assertTrue(b.size > 60) }
         dev.pressBack(); Thread.sleep(600)
@@ -157,7 +152,7 @@ class FlowTest {
 
     @Test fun n_screens() {
         val l = Repo.notes.value; Repo.edit(l[0].id, true) { it.copy(title = "Урок: перекрёстки", folder = "Уроки") }; Repo.edit(l[1].id, true) { it.copy(folder = "Клиенты") }
-        home(); Thread.sleep(900); shot("11-home"); tap("Поиск"); val f = dev.wait(Until.findObject(By.desc("Искать в записях")), 5000); f.text = "атмосф"; Thread.sleep(900); shot("15-search"); assertNotNull(dev.findObject(By.descStartsWith("Запись:"))); tap("Закрыть поиск")
+        home(); Thread.sleep(900); shot("11-home"); tap("Поиск"); val f = dev.wait(Until.findObject(By.clazz("android.widget.EditText")), 5000); f.text = "атмосф"; Thread.sleep(900); shot("15-search"); assertNotNull(dev.findObject(By.descStartsWith("Запись:"))); tap("Закрыть поиск")
         dev.wait(Until.findObject(By.descStartsWith("Запись:")), 5000).click(900); Thread.sleep(900); shot("16-select"); tap("Снять выбор")
         tap("Словарь"); shot("17-dict"); dev.pressBack(); Thread.sleep(700); dev.pressBack(); Thread.sleep(700)
         tap("Настройки"); shot("12-settings"); sh("cmd uimode night yes"); Thread.sleep(1500); shot("13-settings-dark"); dev.pressBack(); Thread.sleep(1200); shot("14-home-dark"); sh("cmd uimode night no")

@@ -111,7 +111,7 @@ object Engine {
         } finally { Native.fileFree(h) }
         if (!alive()) return
         App.speed("fast", work / 1e9, total / 16000.0)
-        val more = list.isNotEmpty() && (Heavy.exact || Heavy.second || Heavy.tips || App.split && Store.voices.have)
+        val more = (list.isNotEmpty() || Heavy.exact) && (Heavy.exact || Heavy.second || Heavy.tips || App.split && Store.voices.have)
         Repo.edit(id, true) { it.copy(st = if (more) St.QUEUE else St.DONE, p = 0f, ms = total / 16, pieces = if (more) list.toList() else tidy(list)) }
         if (more) refine(id) else { pcm(id).delete(); Alerts.done(id) }
     }
@@ -128,6 +128,14 @@ object Engine {
             o += i..k; i = k + 1
         }
         return o
+    }
+
+    /** Поиск речи в сильном шуме пропускает слова. Точный движок на шуме не выдумывает, поэтому даём ему и промежутки, если там не тишина. */
+    private fun gaps(l: List<Piece>, f: RandomAccessFile): List<Piece> {
+        val n = f.length() / 2; fun loud(a: Long, b: Long): Double { var e = 0.0; var c = 0L; var x = a; while (x < b) { val s = cut(f, x, minOf(b, x + 160000)); if (s.isEmpty()) break; for (v in s) e += v * v; c += s.size; x += s.size }; return if (c == 0L) 0.0 else kotlin.math.sqrt(e / c) }
+        val voice = l.map { loud(it.a, it.b) }.filter { it > 0 }.sorted().let { if (it.isEmpty()) 0.0 else it[it.size / 2] }; val o = ArrayList<Piece>(); var at = 0L
+        fun add(a: Long, b: Long) { if (b - a < 6400 || loud(a, b) < maxOf(voice * .12, .0008)) return; var x = a; while (x < b) { val e = if (b - x < 24 * 16000) b else x + 20 * 16000; o += Piece(x, e, l.firstOrNull()?.lang ?: App.lastLang, "", done = false); x = e } }
+        l.forEach { add(at, it.a); o += it; at = maxOf(at, it.b) }; add(at, n); return o
     }
 
     /** Слова раскладываем по кускам, которым они принадлежат по времени */
@@ -153,8 +161,8 @@ object Engine {
         }
     }
 
-    private fun exact(id: String, f: RandomAccessFile, first: List<Piece>, mode: String, alive: () -> Boolean, step: (Float) -> Unit) {
-        val h = Heavy.giga() ?: return; var work = 0.0; var audio = 0.0; val gs = groups(first, 24, { true }, false); val lex = Lex.lines()
+    private fun exact(id: String, f: RandomAccessFile, before: List<Piece>, mode: String, alive: () -> Boolean, step: (Float) -> Unit) {
+        val h = Heavy.giga() ?: return; var work = 0.0; var audio = 0.0; val first = gaps(before, f); if (first.size != before.size) Repo.edit(id) { it.copy(pieces = first) }; val gs = groups(first, 24, { true }, false); val lex = Lex.lines()
         for ((k, g) in gs.withIndex()) {
             if (!alive()) return
             val i = g.first; val j = g.last; val a = (first[i].a - 2400).coerceAtLeast(if (i > 0) first[i - 1].b else 0); val x = cut(f, a, first[j].b + 2400); if (x.size < 1600) continue
