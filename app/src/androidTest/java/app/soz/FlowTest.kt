@@ -130,8 +130,8 @@ class FlowTest {
 
     /** Два голосовых, присланных вместе, и общий текст одним касанием */
     @Test fun k_pack() {
-        val was = Repo.notes.value.size; App.exact = false; App.best = false; val w = Store.whisper.state.value; share("0/PTT-mix.ogg,0/mix.m4a"); assertNotNull(wait(15) { Repo.notes.value.size.takeIf { it == was + 2 } }); tap("В один текст"); shot("31-pack")
-        val id = Repo.notes.value.first { it.kind == "join" && it.from.size == 2 && it.busy }.id; val n = ready(id, 500); say("вместе: ${n.ms} мс, абзацев ${n.paragraphs().size}"); assertTrue(n.ms > 70000); shot("32-joined"); App.exact = true; say("$w"); dev.pressBack(); Thread.sleep(500)
+        val was = Repo.notes.value.size; share("0/PTT-mix.ogg,0/mix.m4a"); assertNotNull(wait(15) { Repo.notes.value.size.takeIf { it == was + 2 } }); tap("В один текст"); shot("31-pack")
+        val id = Repo.notes.value.first { it.kind == "join" && it.from.size == 2 && it.busy }.id; val n = ready(id, 500); say("вместе: ${n.ms} мс, абзацев ${n.paragraphs().size}"); assertTrue(n.ms > 70000); shot("32-joined"); dev.pressBack(); Thread.sleep(500)
     }
 
     /** ИИ для слов: настоящая модель, выбор из двух услышанных вариантов */
