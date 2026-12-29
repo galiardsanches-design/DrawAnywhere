@@ -1,0 +1,15 @@
+name: Кто говорит
+on: { push: { branches: [soz-bench], paths: ['go/diar'] } }
+permissions: { contents: read }
+jobs:
+  diar:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install -q numpy scipy soundfile --break-system-packages; python3 bench/dial.py make d; ls d | head -5
+          git clone -q https://github.com/handy-computer/transcribe.cpp t && git -C t checkout -q fcdf11ce
+          cmake -S t -B b -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_CPU_KLEIDIAI=ON -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DTRANSCRIBE_BUILD_TESTS=OFF -DTRANSCRIBE_BUILD_EXAMPLES=OFF > /dev/null; cmake --build b -j4 2>&1 | grep -E "error|Built target transcribe"
+          g++ -O2 -std=c++17 -It/include bench/diar.cpp -Wl,--start-group $(find b -name 'lib*.a') -Wl,--end-group -lpthread -ldl -lm -o diar
+          for u in Nemotron-3-Diarization-gguf/resolve/main/Nemotron-3-Diarization-Q8_0.gguf diar_streaming_sortformer_4spk-v2.1-gguf/resolve/main/diar_streaming_sortformer_4spk-v2.1-Q8_0.gguf; do curl -sSfL -o m.gguf https://huggingface.co/handy-computer/$u || continue; ls -l m.gguf; sha256sum m.gguf; /usr/bin/time -f 'RES память %M КБ' ./diar m.gguf d 4 > o.txt; echo "== $u"; python3 bench/dial.py score d o.txt; done

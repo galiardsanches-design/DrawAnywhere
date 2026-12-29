@@ -1,5 +1,5 @@
 name: Замеры движков
-on: { push: { branches: [soz-bench] } }
+on: { push: { branches: [soz-bench], paths: ['go/engines'] } }
 permissions: { contents: write }
 jobs:
   data:
