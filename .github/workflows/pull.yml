@@ -1,0 +1,12 @@
+name: Забрать готовое
+on: { push: { branches: [soz-bench], paths: ['go/pull'] } }
+permissions: { contents: write, actions: read }
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          read RUN BR PAT < go/pull; mkdir o; gh run download $RUN -D a -p "$PAT" || true; find a -name '*.jsonl' -exec cp {} o/ \;; gh run download $RUN -D d -n d 2>/dev/null && cp $(find d -name '*.tsv' -o -name 'dict*.txt') o/ || true
+          cd o; ls -l; git init -q -b $BR && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Замеры" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
