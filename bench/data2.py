@@ -14,7 +14,9 @@ def put(i, lg, x, text):
 def get(u):
     for k in range(5):
         try: return urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'python', **({'Authorization': 'Bearer ' + os.environ['HF_TOKEN']} if os.environ.get('HF_TOKEN') else {})}), timeout=300).read()
-        except Exception as e: err = e; import time; time.sleep(3 * k)
+        except Exception as e:
+            err = e; import time; time.sleep(8 * (k + 1) if '429' in str(e) else 2 * k)
+            if '422' in str(e): print('   422', e.read()[:200], u[:200]); break
     raise err
 B = 'https://huggingface.co/datasets/google/fleurs/resolve/main/data/'; bab = []
 for cfg, lg, N in (('ru_ru', 'ru', 100), ('kk_kz', 'kk', 100), ('en_us', 'en', 60), ('es_419', 'es', 12)):
@@ -54,9 +56,10 @@ def hub(name, lab, lg, N, tkey=('transcription', 'text', 'sentence', 'transcript
 hub('bond005/sberdevices_golos_10h_crowd', 'golos', 'ru', 50); hub('bond005/sberdevices_golos_100h_farfield', 'far', 'ru', 60)
 hub('bond005/podlodka_speech', 'podlodka', 'ru', 40); hub('bond005/sova_rudevices', 'sova', 'ru', 60)
 hub('Shirali/ISSAI_KSC_335RS_v_1_1', 'ksc', 'kk', 80); hub('InflexionLab/Aralas', 'aralas', 'kk', 80); hub('Tim2190/kazakh-codeswitch-asr', 'csw', 'kk', 40); hub('NU-UWaterloo-MedAI/KazMedSpeech', 'med', 'kk', 40)
-esc = hub('ashraq/esc50', 'esc', '', 100, raw=True, split='train'); esc += hub('ashraq/esc50', 'esc', '', 90, raw=True, split='train') if len(esc) < 20 else []
-kind = {}
-for r, x in esc: kind.setdefault(r.get('category'), []).append(x)
+import subprocess
+subprocess.run('git clone -q --depth 1 https://github.com/karolpiczak/ESC-50 esc', shell=True, check=True); kind = {}
+for r in csv.DictReader(open('esc/meta/esc50.csv')): 
+    if r['category'] in ('rain', 'wind', 'car_horn', 'siren', 'vacuum_cleaner', 'washing_machine', 'helicopter', 'airplane', 'engine', 'train', 'clapping', 'footsteps', 'door_wood_knock', 'laughing', 'keyboard_typing') and len(kind.setdefault(r['category'], [])) < 12: kind[r['category']].append(rd(open('esc/audio/' + r['filename'], 'rb').read()))
 print('шумы', {k: len(v) for k, v in kind.items()})
 def loop(x, n): x = x[:max(1, len(np.trim_zeros(x)))]; x = np.tile(x, n // len(x) + 1)[:n]; return x
 brown = lambda n: sosfilt(butter(2, [25, 250], 'bandpass', fs=16000, output='sos'), rng.standard_normal(n)).astype('float32')
