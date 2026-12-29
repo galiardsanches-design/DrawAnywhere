@@ -37,7 +37,7 @@ object Heard {
     /** Whisper: своё время слов он знает плохо, берём его у прежнего текста. Если точный текст уже есть, Whisper только второе мнение. */
     fun whisper(r: JSONObject, old: List<Word>, opinion: Boolean): List<Word> {
         val at = old.firstOrNull()?.a ?: 0; val l = r.getJSONArray("words").let { a -> List(a.length()) { a.getJSONArray(it).run { Word(getString(0), at, at, getDouble(1).toFloat()) } } }
-        if (opinion) return second(old, l, .4f, .6f)
+        if (opinion) return second(old, l, .6f, .58f)
         val t = Txt.retime(old, l.joinToString(" ") { it.t }, at, old.lastOrNull()?.b ?: at); if (t.size != l.size) return t
         return second(t.mapIndexed { i, w -> w.copy(p = l[i].p, ok = false, alt = emptyList()) }, old, .6f, .8f)
     }

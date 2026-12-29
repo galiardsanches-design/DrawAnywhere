@@ -114,7 +114,7 @@ import kotlin.math.roundToInt
             Spacer(Modifier.height(16.dp)); Bar(s.have.toFloat() / s.all); Spacer(Modifier.height(14.dp))
             Pill("Остановить", bg = C.line, fg = C.ink) { m.stop() }
         }
-        is Model.S.Have -> T(m.hint + ". Скачано, работает без интернета.", 14.sp, c = C.dim, lh = 21.sp)
+        is Model.S.Have -> T(lead + m.hint + ". Скачано, работает без интернета.", 14.sp, c = C.dim, lh = 21.sp)
         else -> {
             T((if (s is Model.S.Fail) s.why + ". " else "") + lead + m.hint + ". Скачивается один раз, ${m.mb} МБ" + (if (Store.wifi()) "." else ". Сейчас ты не в Wi-Fi."), 14.sp, c = C.dim, lh = 21.sp)
             Spacer(Modifier.height(16.dp))

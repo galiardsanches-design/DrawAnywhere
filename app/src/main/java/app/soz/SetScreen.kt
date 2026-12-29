@@ -44,8 +44,9 @@ import kotlin.math.roundToInt
     val kb = remember(tick) { imm.enabledInputMethodList.any { it.packageName == packageName } }; val mc = remember(tick) { checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding().padding(20.dp, 10.dp, 20.dp, 30.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Head("Настройки", back)
+        val g by Store.giga.state.collectAsStateWithLifecycle()
         Mod(Store.giga, "") { var on by remember { mutableStateOf(App.exact) }; Switch("Уточнять записи", "", on) { on = !on; App.exact = on } }
-        Mod(Store.whisper, "") { var on by remember { mutableStateOf(App.best) }; Switch("Максимум точности", "Записи слушают оба движка. Дольше, зато сомнительные места видны лучше.", on) { on = !on; App.best = on } }
+        Mod(Store.whisper, if (g is Model.S.Have) "Точный текст ошибается реже, поэтому Whisper можно не держать. " else "") { var on by remember { mutableStateOf(App.best) }; Switch("Максимум точности", "Whisper слушает вторым и отмечает места, где услышал иначе. Дольше, сам текст не меняет.", on) { on = !on; App.best = on } }
         Mod(Store.voices, "") { var on by remember { mutableStateOf(App.split) }; Switch("Делить каждую запись", "Иначе раздели нужную сам, кнопка «Ещё» в записи.", on) { on = !on; App.split = on } }
         Block {
             val n by Lex.words.collectAsStateWithLifecycle()
