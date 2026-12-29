@@ -1,0 +1,36 @@
+: test=a_first
+_CODE: 0
+: test=b_voice
+_CODE: 0
+: test=c_slow
+_CODE: 0
+: test=d_m4a
+_CODE: 0
+: test=e_dictate
+_CODE: 0
+: test=f_ime
+_CODE: 0
+: test=g_whisper
+_CODE: 0
+: test=h_giga
+_CODE: 0
+: test=i_edit
+_CODE: 0
+: test=j_voices
+_CODE: 0
+: test=k_join
+_CODE: 0
+: test=k_llm
+_CODE: 0
+: test=k_pack
+_CODE: 0
+: test=l_old
+_CODE: 0
+: test=m_notify
+_CODE: 0
+: test=n_screens
+_CODE: 0
+: test=o_fix
+_CODE: 0
+OK (17 tests)
+сжатая сборка жива
