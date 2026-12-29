@@ -152,7 +152,7 @@ import kotlinx.coroutines.delay
 /** Абзацы вместе с номерами кусков в записи */
 internal fun parts(n: Note): List<List<IndexedValue<Piece>>> {
     val o = ArrayList<MutableList<IndexedValue<Piece>>>()
-    n.pieces.withIndex().filter { it.value.text.isNotBlank() }.forEach { x -> val l = o.lastOrNull()?.last()?.value; if (l == null || x.value.spk != l.spk || x.value.lang != l.lang || x.value.a - l.b > 32000 || o.last().sumOf { it.value.text.length } > 700) o += mutableListOf(x) else o.last() += x }
+    n.pieces.withIndex().filter { it.value.text.isNotBlank() }.forEach { x -> val l = o.lastOrNull()?.last()?.value; if (l == null || fresh(l, x.value, o.last().sumOf { it.value.text.length })) o += mutableListOf(x) else o.last() += x }
     return o
 }
 

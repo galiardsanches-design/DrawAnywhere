@@ -20,6 +20,9 @@ data class Piece(
     fun with(w: List<Word>, hand: Boolean = false) = copy(words = w, text = w.joinToString(" ") { it.t }, edited = edited || hand, orig = if (hand && !edited) text else orig)
 }
 
+/** Новый абзац: другой голос, долгая пауза, длинный текст или другой язык с новой фразы. Русское слово посреди казахской фразы абзац не рвёт. */
+fun fresh(l: Piece, x: Piece, len: Int) = x.spk != l.spk || x.a - l.b > 32000 || (l.text.trimEnd().lastOrNull() ?: '.') in ".!?…»\"" && (x.lang != l.lang || len > 700) || len > 1600
+
 enum class St { LOAD, FAST, QUEUE, WHISPER, DONE, ERROR }
 
 data class Note(
@@ -32,10 +35,10 @@ data class Note(
     val voices get() = pieces.map { it.spk }.filter { it > 0 }.distinct().sorted()
     fun voice(k: Int) = who[k] ?: "Голос $k"
 
-    /** Абзацы: новый там, где заговорил другой, сменился язык или пауза длиннее двух секунд */
+    /** Абзацы, см. fresh */
     fun paragraphs(): List<List<Piece>> {
         val o = ArrayList<MutableList<Piece>>()
-        shown.forEach { x -> val l = o.lastOrNull()?.last(); if (l == null || x.spk != l.spk || x.lang != l.lang || x.a - l.b > 32000) o += mutableListOf(x) else o.last() += x }
+        shown.forEach { x -> val l = o.lastOrNull()?.last(); if (l == null || fresh(l, x, o.last().sumOf { it.text.length })) o += mutableListOf(x) else o.last() += x }
         return o
     }
     val text: String get() {
