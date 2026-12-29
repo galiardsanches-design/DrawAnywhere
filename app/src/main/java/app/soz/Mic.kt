@@ -66,7 +66,8 @@ class Dictation(private val mode: String, private val wav: File?, private val on
             end(err)
         }
     }
-    private fun give(r: ByteArray) { val j = JSONObject(String(r)); App.lastLang = j.getString("lang").also { if (it != App.lastLang) App.lastLang = it }; on(j.getString("commit"), j.getString("partial"), j.getString("lang")) }
+    private val num = Num.Flow()
+    private fun give(r: ByteArray) { val j = JSONObject(String(r)); App.lastLang = j.getString("lang").also { if (it != App.lastLang) App.lastLang = it }; on(num.fix(j.getString("commit"), j.getString("lang")), j.getString("partial"), j.getString("lang")) }
     fun stop() { go = false }
     fun cancel() { drop = true; go = false }
 }

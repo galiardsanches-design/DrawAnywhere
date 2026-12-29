@@ -93,4 +93,17 @@ object Num {
         }
         return if (hit) o else w
     }
+
+    /** Для живой диктовки: число на стыке двух порций не трогаем, его продолжение ещё не прозвучало */
+    class Flow { private var open = false
+        fun fix(s: String, lang: String): String {
+            val base = dict[lang]; if (s.isBlank() || base == null) return s
+            val w = s.trim().split(' ').map { Word(it, 0, 0) }; val num = { x: Word -> Txt.norm(x.t) in base }
+            var a = 0; if (open) while (a < w.size && num(w[a])) a++
+            var b = w.size; if (w.last().t.last().isLetterOrDigit()) while (b > a && num(w[b - 1])) b--
+            open = b < w.size || a == w.size && open
+            return (w.subList(0, a) + fix(w.subList(a, b), lang) + w.subList(b, w.size)).joinToString(" ") { it.t }
+        }
+        private fun fix(w: List<Word>, lang: String) = if (w.isEmpty()) w else Num.fix(w, lang)
+    }
 }
