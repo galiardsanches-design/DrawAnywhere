@@ -1,0 +1,32 @@
+name: Правка слов языковыми моделями
+on: { push: { branches: [soz-bench], paths: ['go/llm'] } }
+permissions: { contents: write }
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        r: [unsloth/gemma-4-E2B-it-GGUF, unsloth/Qwen3.5-2B-GGUF, unsloth/Qwen3.5-0.8B-GGUF, unsloth/Qwen3.5-4B-GGUF]
+        part: [0, 1]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 300
+    name: "${{ matrix.r }} ${{ matrix.part }}"
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          F=$(curl -sSf https://huggingface.co/api/models/${{ matrix.r }}/tree/main | python3 -c "import sys,json; l=[x for x in json.load(sys.stdin) if x['path'].endswith('Q4_K_M.gguf')]; print(l[0]['path']); print('RES', l[0], file=sys.stderr)"); curl -sSfL -o model "https://huggingface.co/${{ matrix.r }}/resolve/main/$F"
+          git clone -q --filter=blob:none https://github.com/ggml-org/llama.cpp l && git -C l checkout -q 4ce0974e706b419540b3b3e94d08210963761654
+          cmake -S l -B b -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_CPU_KLEIDIAI=ON -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16 -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF > /dev/null && cmake --build b -j4 --target llama 2>&1 | grep -E "error|Built target llama"
+          g++ -O2 -std=c++17 -Il/include -Il/ggml/include -Icpp bench/llmb.cpp cpp/llm.cpp -Wl,--start-group $(find b -name 'lib*.a') -Wl,--end-group -lpthread -ldl -lm -o llmb
+          N=$(basename ${{ matrix.r }}); /usr/bin/time -f 'RES память %M КБ, %e с' ./llmb model bench/jobs.tsv llm-$N-${{ matrix.part }}.jsonl 4 ${{ matrix.part }} 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "l-${{ strategy.job-index }}", path: "*.jsonl" }
+  save:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "l-*", merge-multiple: true, path: o }
+      - run: cd o && ls -l && git init -q -b soz-llm-out && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Правка слов" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
