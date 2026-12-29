@@ -20,11 +20,13 @@ class Model(val id: String, val name: String, val hint: String, val path: String
     val going get() = state.value is S.Down
     val mb get() = size / 1000000
     @Volatile private var go = 0
+    /** Остановленная загрузка больше не меняет состояние, даже если дописывает последний кусок */
+    private fun set(me: Int, s: S) = synchronized(this) { if (me == go) state.value = s }
 
     fun start(url: String = this.url, size: Long = this.size, sha: String = this.sha) {
         if (going) return
         if (Store.space() < size - part.length() + (200L shl 20)) { state.value = S.Fail("Не хватает места: нужно ${(size - part.length()) / 1000000 + 200} МБ", part.length()); return }
-        val me = ++go; state.value = S.Down(part.length(), size); WorkService.poke()
+        val me = synchronized(this) { (++go).also { state.value = S.Down(part.length(), size) } }; WorkService.poke()
         thread(name = "download") {
             var tries = 0
             while (me == go) {
@@ -32,14 +34,14 @@ class Model(val id: String, val name: String, val hint: String, val path: String
                     get(me, url, size); break
                 } catch (e: Exception) {
                     if (me != go) return@thread
-                    if (++tries > 40) { state.value = S.Fail("Сеть пропала. Продолжить можно с того же места.", part.length()); WorkService.poke(); return@thread }
-                    state.value = S.Down(part.length(), size, true); Thread.sleep(minOf(30_000L, 1500L * tries))
+                    if (++tries > 40) { set(me, S.Fail("Сеть пропала. Продолжить можно с того же места.", part.length())); WorkService.poke(); return@thread }
+                    set(me, S.Down(part.length(), size, true)); Thread.sleep(minOf(30_000L, 1500L * tries))
                 }
             }
             if (me != go) return@thread
             val d = MessageDigest.getInstance("SHA-256"); part.inputStream().use { i -> val b = ByteArray(1 shl 20); while (true) { val n = i.read(b); if (n < 0) break; d.update(b, 0, n) } }
-            if (d.digest().joinToString("") { "%02x".format(it) } == sha && part.renameTo(file)) state.value = S.Have
-            else { part.delete(); state.value = S.Fail("Файл пришёл повреждённым, скачай ещё раз", 0) }
+            if (d.digest().joinToString("") { "%02x".format(it) } == sha && part.renameTo(file)) set(me, S.Have)
+            else { part.delete(); set(me, S.Fail("Файл пришёл повреждённым, скачай ещё раз", 0)) }
             WorkService.poke()
         }
     }
@@ -55,14 +57,14 @@ class Model(val id: String, val name: String, val hint: String, val path: String
                 o.setLength(have); o.seek(have)
                 c.inputStream.use { i -> val b = ByteArray(1 shl 17); var t = 0L
                     while (me == go) { val n = i.read(b); if (n < 0) break; o.write(b, 0, n); have += n
-                        val now = System.currentTimeMillis(); if (now - t > 200) { t = now; state.value = S.Down(have, size); WorkService.poke(true) } } }
+                        val now = System.currentTimeMillis(); if (now - t > 200) { t = now; set(me, S.Down(have, size)); WorkService.poke(true) } } }
             }
             if (me == go && have < size) throw java.io.IOException("обрыв")
         } finally { c.disconnect() }
     }
 
-    fun stop() { go++; state.value = S.Fail("Загрузка остановлена", part.length()); WorkService.poke() }
-    fun wipe() { go++; Heavy.drop(); file.delete(); part.delete(); state.value = S.None }
+    fun stop() { synchronized(this) { go++; state.value = S.Fail("Загрузка остановлена", part.length()) }; WorkService.poke() }
+    fun wipe() { synchronized(this) { go++; state.value = S.None }; Heavy.drop(); file.delete(); part.delete() }
 }
 
 object Store {
