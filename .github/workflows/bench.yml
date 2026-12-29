@@ -1,14 +1,53 @@
-name: Подпись
+name: Замеры движков
 on: { push: { branches: [soz-bench] } }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
-  sign:
+  data:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: pip install -q numpy scipy soundfile --break-system-packages && python3 bench/data2.py d && du -sh d
+      - uses: actions/upload-artifact@v4
+        with: { name: d, path: d }
+  run:
+    needs: data
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: tiny, kind: TINY, part: 0, all: 1 }
+          - { n: giga8, kind: GIGA, m: "https://huggingface.co/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf", part: 0, all: 2 }
+          - { n: giga8, kind: GIGA, m: "https://huggingface.co/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf", part: 1, all: 2 }
+          - { n: giga4, kind: GIGA, m: "https://huggingface.co/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q4_K_M.gguf", part: 0, all: 2 }
+          - { n: giga4, kind: GIGA, m: "https://huggingface.co/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q4_K_M.gguf", part: 1, all: 2 }
+          - { n: gigav4, kind: GIGA, m: "https://huggingface.co/handy-computer/gigaam-v4-e2e-rnnt-gguf/resolve/main/gigaam-v4-e2e-rnnt-Q8_0.gguf", part: 0, all: 1 }
+          - { n: turbo, kind: WHISPER, m: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin", part: 0, all: 5 }
+          - { n: turbo, kind: WHISPER, m: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin", part: 1, all: 5 }
+          - { n: turbo, kind: WHISPER, m: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin", part: 2, all: 5 }
+          - { n: turbo, kind: WHISPER, m: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin", part: 3, all: 5 }
+          - { n: turbo, kind: WHISPER, m: "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin", part: 4, all: 5 }
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    name: ${{ matrix.n }}-${{ matrix.part }}
+    steps:
       - uses: actions/checkout@v4
-        with: { ref: soz-out, path: o }
+      - uses: actions/download-artifact@v4
+        with: { name: d, path: d }
+      - run: bash bench/build.sh ${{ matrix.kind }}
       - run: |
-          pip install -q cryptography --break-system-packages; cat o/apk.* > u.apk; python3 sign.py --new k.pem; python3 sign.py k.pem u.apk s.apk
-          BT=$(ls -d $ANDROID_HOME/build-tools/* | grep -E '/[0-9.]+$' | sort -V | tail -1)
-          $BT/apksigner verify --verbose s.apk | head -8; $BT/zipalign -c -P 16 -v 4 s.apk | grep -E "lib/|Verif"; $BT/aapt2 dump badging s.apk | grep -E "^package|sdkVersion|native-code|application-label:"
+          M=m; [ -z "${{ matrix.m }}" ] || { curl -sSfL -o model "${{ matrix.m }}"; M=model; ls -l model; sha256sum model; }
+          /usr/bin/time -f 'RES память %M КБ, %e с' ./eng $M d ${{ matrix.n }}-${{ matrix.part }}.jsonl ${{ matrix.part }} ${{ matrix.all }} 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "r-${{ matrix.n }}-${{ matrix.part }}", path: "*.jsonl" }
+  save:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "r-*", merge-multiple: true, path: o }
+      - uses: actions/download-artifact@v4
+        with: { name: d, path: d }
+      - run: |
+          cp d/*.tsv d/*.txt o/; cd o; ls -l; git init -q -b soz-bench-out && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Замеры ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
