@@ -73,7 +73,7 @@ object Store {
         "$HF/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin", 874188075L, "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1")
     val voices = Model("voices", "Кто говорит", "Разделяет запись по голосам, до восьми человек", "voices/nemotron3-diar-Q8_0.gguf",
         "$HF/handy-computer/Nemotron-3-Diarization-gguf/resolve/main/Nemotron-3-Diarization-Q8_0.gguf", 108664384L, "8bb6dbb3de10c94f2b413e83e0219f6a7c4a86e3a9be3074e2b46e17b9770028")
-    val llm = Model("llm", "ИИ для слов", "Советует замену там, где движок колебался, на русском и английском", "llm/qwen3.5-0.8b-Q4_K_M.gguf",
+    val llm = Model("llm", "ИИ для слов", "Советует замену там, где движок колебался между двумя словами", "llm/qwen3.5-0.8b-Q4_K_M.gguf",
         "$HF/unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_K_M.gguf", 532517120L, "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517")
     val all = listOf(giga, whisper, voices, llm)
     val down get() = all.firstOrNull { it.going }

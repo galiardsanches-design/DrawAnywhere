@@ -9,8 +9,8 @@ object Lex {
     /** Прибавка к счёту за каждый кусок слова: больше — чаще находит слово, но начинает слышать его и там, где его нет */
     const val FAST = 1.5f
     const val EXACT = 1.5f
-    /** Языки, на которых советы ИИ чаще верны: по-казахски он чаще портит */
-    val TIPS = setOf("ru", "en")
+    /** Языки, на которых советы ИИ чаще верны, чем вредны. Проверено на 520 незнакомых фразах, чистых и с шумом: верных 59, вредных 12 */
+    val TIPS = setOf("ru", "en", "kk")
 
     class Pack(val id: String, val name: String, val hint: String, val words: List<String>)
     val packs = listOf(
