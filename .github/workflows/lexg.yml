@@ -1,0 +1,29 @@
+name: Словарь, точная модель
+on: { push: { branches: [soz-bench], paths: ['go/lexg'] } }
+permissions: { contents: write }
+jobs:
+  run:
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3] } }
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy scipy soundfile --break-system-packages && python3 bench/data2.py d | tail -1
+      - run: |
+          bash bench/build.sh TINY; mv t ty; bash bench/build.sh WHISPER; mv t wh; mv b wb; bash bench/build.sh GIGA
+          I="-Iwh/include -Iwh/ggml/include -Ity/include -Icpp"; T="-Wl,--start-group $(find wb -name 'lib*.a' | tr '\n' ' ') ty/target/release/libtinyasr.a -Wl,--end-group -lpthread -ldl -lm"
+          g++ -O2 -std=c++17 $I bench/e1.cpp cpp/engine.cpp cpp/pipeline.cpp $T -o e1; g++ -O2 -std=c++17 $I bench/e4.cpp cpp/engine.cpp cpp/pipeline.cpp $T -o e4
+          g++ -O2 -std=c++17 -It/include bench/e5.cpp -Wl,--start-group $(find b -name 'lib*.a') -Wl,--end-group -lpthread -ldl -lm -o e5
+          curl -sSfL -o model https://huggingface.co/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf; curl -sSfL -o vad https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v6.2.0.bin
+          NOLIVE=1 ./e4 m vad d tiny-${{ matrix.part }}.jsonl ${{ matrix.part }} 4; ./e1 m vad d fast-${{ matrix.part }}.tsv ${{ matrix.part }} 4; ./e5 model d fast-${{ matrix.part }}.tsv giga-${{ matrix.part }}.jsonl; wc -l *.jsonl; cp d/ref.tsv d/dict-*.txt .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "x-${{ matrix.part }}", path: "tiny-*.jsonl\ngiga-*.jsonl\nref.tsv\ndict-*.txt" }
+  save:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "x-*", merge-multiple: true, path: o }
+      - run: cd o && ls -l && git init -q -b soz-lexg-out && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Словарь" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD

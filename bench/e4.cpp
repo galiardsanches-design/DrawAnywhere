@@ -13,6 +13,6 @@ int main(int, char ** v) {
     while (std::getline(f, l)) { if (k++ % atoi(v[6]) != atoi(v[5])) continue; std::istringstream is(l); std::string id, lang, p; is >> id >> lang >> p; auto x = wav(std::string(v[3]) + "/" + p);
         o << "{\"id\":\"" << id << "\"";
         for (auto & q : vs) { soz::FilePass r(F, vad, "auto", "ru,kk,en"); r.lex = *q.d; r.bias = q.w; for (size_t i = 0; i < x.size(); i += 8000) r.push(x.data() + i, std::min<size_t>(8000, x.size() - i)); r.finish(); o << ",\"f-" << q.n << "\":" << r.events(); }
-        for (auto & q : vs) { std::string t; soz::Live r(F, vad, "auto", "ru,kk,en", lang, false, *q.d, q.w); for (size_t i = 0; i < x.size(); i += 1600) { r.push(x.data() + i, std::min<size_t>(1600, x.size() - i)); if (!r.commit.empty()) t += r.commit + " "; r.events(); } r.finish(); t += r.commit; o << ",\"l-" << q.n << "\":\"" << soz::esc(t) << "\""; }
+        if (!getenv("NOLIVE")) for (auto & q : vs) { std::string t; soz::Live r(F, vad, "auto", "ru,kk,en", lang, false, *q.d, q.w); for (size_t i = 0; i < x.size(); i += 1600) { r.push(x.data() + i, std::min<size_t>(1600, x.size() - i)); if (!r.commit.empty()) t += r.commit + " "; r.events(); } r.finish(); t += r.commit; o << ",\"l-" << q.n << "\":\"" << soz::esc(t) << "\""; }
         o << "}\n"; o.flush(); }
 }
