@@ -1,0 +1,28 @@
+name: Очистка звука
+on: { push: { branches: [soz-bench], paths: ['go/noise'] } }
+permissions: { contents: write }
+jobs:
+  run:
+    strategy: { fail-fast: false, matrix: { n: [tiny, giga8] , part: [0, 1] } }
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 240
+    name: ${{ matrix.n }}-${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy scipy soundfile sherpa-onnx --break-system-packages && python3 bench/data2.py d && python3 bench/noise.py d e && du -sh e && head -3 e/list.tsv
+      - env: { QUICK: 1 }
+        run: |
+          if [ ${{ matrix.n }} = tiny ]; then bash bench/build.sh TINY; M=m; else bash bench/build.sh GIGA; M=model; curl -sSfL -o model https://huggingface.co/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf; fi
+          ./eng $M e noise-${{ matrix.n }}-${{ matrix.part }}.jsonl ${{ matrix.part }} 2 4
+          cp d/ref.tsv ref-${{ matrix.n }}-${{ matrix.part }}.tsv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "z-${{ matrix.n }}-${{ matrix.part }}", path: "*.jsonl" }
+  save:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "z-*", merge-multiple: true, path: o }
+      - run: cd o && ls -l && git init -q -b soz-noise-out && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Очистка ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
