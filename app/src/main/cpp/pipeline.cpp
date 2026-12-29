@@ -29,6 +29,7 @@ static std::string slurp(const std::string & p) {
 
 bool Fast::init(const std::string & d, int thr) {
     dir = d + "/"; threads = thr;
+    tinyasr_soz_blank(tune.blank);
     vad_bytes = slurp(dir + "silero_vad.onnx");
     std::string l = slurp(dir + "tinylid.bin");
     lid = tinylid_load((const uint8_t *) l.data(), l.size());

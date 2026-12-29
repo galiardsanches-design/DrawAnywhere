@@ -7,6 +7,8 @@
 #include <chrono>
 #include "../../../../app/src/main/cpp/cores.h"
 #include "transcribe/diarize.h"
+extern "C" void transcribe_soz_blank(float);
+static const float BLANK = 1.0f;   // цена молчания, см. soz_giga.inc
 extern "C" const char * transcribe_soz_decode(transcribe_session *, const char *, float, int, int);
 static std::atomic<bool> STOP{false};
 static bool halted(void *) { return STOP.load(); }
@@ -19,7 +21,7 @@ static transcribe_model * open(const std::string & p) { transcribe_log_set(nullp
 static bool session(Asr * a, int thr) { if (a->s) transcribe_session_free(a->s); a->s = nullptr; a->thr = thr; transcribe_session_params p; transcribe_session_params_init(&p); p.n_threads = std::abs(thr); if (transcribe_session_init(a->m, &p, &a->s)) return false; transcribe_set_abort_callback(a->s, halted, nullptr); return true; }
 #define J(ret, name) extern "C" JNIEXPORT ret JNICALL Java_app_soz_Exact_##name
 J(void, stop)(JNIEnv *, jobject, jboolean on) { STOP = on; }
-J(jlong, load)(JNIEnv * e, jobject, jstring path, jint thr) { STOP = false; auto * a = new Asr; a->m = open(str(e, path)); if (!a->m || !session(a, thr ? thr : 4)) { if (a->m) transcribe_model_free(a->m); delete a; return 0; } return (jlong) a; }
+J(jlong, load)(JNIEnv * e, jobject, jstring path, jint thr) { STOP = false; auto * a = new Asr; a->m = open(str(e, path)); if (!a->m || !session(a, thr ? thr : 4)) { if (a->m) transcribe_model_free(a->m); delete a; return 0; } transcribe_soz_blank(BLANK); return (jlong) a; }
 J(void, free)(JNIEnv *, jobject, jlong h) { auto * a = (Asr *) h; transcribe_session_free(a->s); transcribe_model_free(a->m); delete a; }
 static void run(Asr * a, const float * x, int n, const char * lang) { if (a->thr < 0) soz::pin_big(); else soz::unpin(); transcribe_run_params r; transcribe_run_params_init(&r); r.language = lang; transcribe_run(a->s, x, n, &r); }
 // Сколько потоков быстрее именно здесь. Отрицательное число — только быстрые ядра
