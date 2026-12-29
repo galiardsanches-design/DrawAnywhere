@@ -112,7 +112,7 @@ class FlowTest {
         val d = Edit.word(n.id, p, 2, "Дамиранов")!!; say("«${w.t}» → «${Repo.get(n.id)!!.pieces[p].words[2].t}», в словарь: ${d.learned}"); assertTrue("Дамиранов" in Repo.get(n.id)!!.text); d.undo(); assertEquals(n.text, Repo.get(n.id)!!.text)
         dev.wait(Until.findObject(By.descStartsWith("Запись:")), 8000).click(); Thread.sleep(900); tap("Править текст"); shot("22-edit"); val f = dev.wait(Until.findObject(By.clazz("android.widget.EditText")), 5000); assertNotNull(f); f.text = "Жаңа мәтін осында"; Thread.sleep(500); tap("Готово"); shot("23-edited")
         val now = Repo.notes.value.first(); say("после правки: ${now.text.take(80)}"); assertTrue(now.text.startsWith("Жаңа мәтін осында")); assertTrue(now.pieces[0].edited)
-        val w1 = dev.findObject(By.descStartsWith("Жаңа мәтін")); w1.click(900); Thread.sleep(1200); shot("30-word"); dev.pressBack(); Thread.sleep(600)
+        Thread.sleep(2500); val w1 = dev.wait(Until.findObject(By.descContains("мәтін осында")), 8000); assertNotNull(w1); w1.click(900); Thread.sleep(1200); shot("30-word"); dev.pressBack(); Thread.sleep(600)
         tap("Ещё"); shot("24-menu"); dev.pressBack(); Thread.sleep(500); tap("Поделиться и сохранить"); shot("25-save"); dev.pressBack(); Thread.sleep(500)
         for (x in listOf("docx", "txt", "srt")) { val b = when (x) { "docx" -> Export.docx(now, "Проверка", "", true); "txt" -> Export.txt(now, true); else -> Export.srt(now) }; File(App.ctx.getExternalFilesDir(null), "e.$x").writeBytes(b); say("$x: ${b.size} байт"); assertTrue(b.size > 60) }
         dev.pressBack(); Thread.sleep(600)
