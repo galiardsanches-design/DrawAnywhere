@@ -7,11 +7,11 @@ object Native {
     external fun pin()
     external fun error(): String
     external fun warm(lang: String)
-    external fun fileNew(mode: String): Long
+    external fun fileNew(mode: String, lex: String, bias: Float): Long
     external fun filePush(h: Long, x: FloatArray, n: Int): ByteArray
     external fun fileFinish(h: Long): ByteArray
     external fun fileFree(h: Long)
-    external fun liveNew(mode: String, first: String, low: Boolean): Long
+    external fun liveNew(mode: String, first: String, low: Boolean, lex: String, bias: Float): Long
     external fun livePush(h: Long, x: FloatArray, n: Int): ByteArray
     external fun liveFinish(h: Long): ByteArray
     external fun liveFree(h: Long)

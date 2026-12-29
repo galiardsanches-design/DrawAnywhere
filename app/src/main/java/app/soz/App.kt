@@ -13,7 +13,7 @@ class App : Application() {
         super.onCreate()
         ctx = this
         prefs = getSharedPreferences("soz", Context.MODE_PRIVATE)
-        Repo.load()
+        Lex.load(); Repo.loadFolders(); Repo.load()
         thread(name = "init") { boot() }
     }
 
@@ -45,6 +45,10 @@ class App : Application() {
         var lang: String
             get() = prefs.getString("lang", "auto")!!
             set(v) { prefs.edit().putString("lang", v).apply() }
+        /** Уточнять точным движком; слушать обоими; делить каждую запись по голосам */
+        var exact: Boolean get() = prefs.getBoolean("exact", true); set(v) { prefs.edit().putBoolean("exact", v).apply() }
+        var best: Boolean get() = prefs.getBoolean("best", false); set(v) { prefs.edit().putBoolean("best", v).apply() }
+        var split: Boolean get() = prefs.getBoolean("split", false); set(v) { prefs.edit().putBoolean("split", v).apply() }
         var lastLang: String
             get() = prefs.getString("last", "ru")!!
             set(v) { prefs.edit().putString("last", v).apply() }

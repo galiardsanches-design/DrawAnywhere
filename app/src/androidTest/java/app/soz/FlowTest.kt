@@ -85,9 +85,9 @@ class FlowTest {
     /** Скачивание с обрывом, проверка суммы, загрузка модели и уточнение. Модель маленькая: проверяется путь, а не точность */
     @Test fun g_whisper() {
         val a = InstrumentationRegistry.getArguments(); val url = a.getString("url")!!; val size = a.getString("size")!!.toLong(); val sha = a.getString("sha")!!
-        home(); Store.start(url, size, sha); wait(60) { (Store.state.value as? Store.S.Down)?.takeIf { it.have > size / 4 } }; shot("09-download"); Store.stop(); Thread.sleep(700)
-        val f = Store.state.value as Store.S.Fail; say("остановлено на ${f.have}"); assertTrue(f.have in 1 until size); Store.start(url, size, sha)
-        assertNotNull("${Store.state.value}", wait(180) { Store.state.value as? Store.S.Have }); say("модель скачана и сошлась по сумме")
+        home(); Store.whisper.start(url, size, sha); wait(60) { (Store.whisper.state.value as? Model.S.Down)?.takeIf { it.have > size / 4 } }; shot("09-download"); Store.whisper.stop(); Thread.sleep(700)
+        val f = Store.whisper.state.value as Model.S.Fail; say("остановлено на ${f.have}"); assertTrue(f.have in 1 until size); Store.whisper.start(url, size, sha)
+        assertNotNull("${Store.whisper.state.value}", wait(180) { Store.whisper.state.value as? Model.S.Have }); say("модель скачана и сошлась по сумме")
         share("0/PTT-mix.ogg"); val id = wait(15) { Repo.notes.value.firstOrNull()?.takeIf { it.busy }?.id }!!
         wait(120) { Repo.get(id)?.takeIf { it.st == St.WHISPER && it.pieces.any { p -> p.whisper } } }; shot("10-refine")
         val n = wait(240) { Repo.get(id)?.takeIf { it.st == St.DONE } }!!; n.pieces.forEach { say("whisper=${it.whisper} ${it.lang} ${it.text}") }; say("потоков: ${App.prefs.getInt("threads", 0)}, whisper: ${App.rtf("whisper")} с на секунду")

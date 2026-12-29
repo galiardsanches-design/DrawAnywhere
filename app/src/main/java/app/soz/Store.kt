@@ -10,25 +10,20 @@ import java.net.URL
 import java.security.MessageDigest
 import kotlin.concurrent.thread
 
-/** Модель Whisper: скачивается один раз, докачивается после обрыва, проверяется по контрольной сумме. */
-object Store {
-    const val SIZE = 874188075L
-    const val SHA = "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1"
-    private const val NAME = "ggml-large-v3-turbo-q8_0.bin"
-    private const val URL_ = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$NAME"
-
+/** Одна скачиваемая модель: один раз, с докачкой после обрыва и проверкой по контрольной сумме. */
+class Model(val id: String, val name: String, val hint: String, val path: String, val url: String, val size: Long, val sha: String) {
     sealed interface S { object None : S; data class Down(val have: Long, val all: Long, val wait: Boolean = false) : S; data class Fail(val why: String, val have: Long) : S; object Have : S }
-    val file by lazy { File(App.ctx.filesDir, "whisper/$NAME").apply { parentFile!!.mkdirs() } }
+    val file by lazy { File(App.ctx.filesDir, path).apply { parentFile!!.mkdirs() } }
     private val part by lazy { File(file.path + ".part") }
     val state by lazy { MutableStateFlow(if (file.exists()) S.Have else if (part.exists()) S.Fail("Загрузка остановлена", part.length()) else S.None) }
+    val have get() = state.value is S.Have
+    val going get() = state.value is S.Down
+    val mb get() = size / 1000000
     @Volatile private var go = 0
 
-    fun wifi(): Boolean { val c = App.ctx.getSystemService(ConnectivityManager::class.java); return c.getNetworkCapabilities(c.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true }
-    fun space() = App.ctx.filesDir.usableSpace
-
-    fun start(url: String = URL_, size: Long = SIZE, sha: String = SHA) {
-        if (state.value is S.Down) return
-        if (space() < size - part.length() + (200L shl 20)) { state.value = S.Fail("Не хватает места: нужно ${(size - part.length()) / 1000000 + 200} МБ", part.length()); return }
+    fun start(url: String = this.url, size: Long = this.size, sha: String = this.sha) {
+        if (going) return
+        if (Store.space() < size - part.length() + (200L shl 20)) { state.value = S.Fail("Не хватает места: нужно ${(size - part.length()) / 1000000 + 200} МБ", part.length()); return }
         val me = ++go; state.value = S.Down(part.length(), size); WorkService.poke()
         thread(name = "download") {
             var tries = 0
@@ -67,5 +62,20 @@ object Store {
     }
 
     fun stop() { go++; state.value = S.Fail("Загрузка остановлена", part.length()); WorkService.poke() }
-    fun wipe() { go++; Whisper.drop(); file.delete(); part.delete(); App.prefs.edit().remove("threads").apply(); state.value = S.None }
+    fun wipe() { go++; Heavy.drop(); file.delete(); part.delete(); state.value = S.None }
+}
+
+object Store {
+    private const val HF = "https://huggingface.co"
+    val giga = Model("giga", "Точный текст", "Русский, казахский и английский, даже вперемешку", "giga/gigaam-multilingual-v2-Q8_0.gguf",
+        "$HF/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf", 0L, "GIGA_SHA")
+    val whisper = Model("whisper", "Whisper", "Второе мнение для русского и английского", "whisper/ggml-large-v3-turbo-q8_0.bin",
+        "$HF/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin", 874188075L, "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1")
+    val voices = Model("voices", "Кто говорит", "Разделяет запись по голосам, до восьми человек", "voices/nemotron3-diar-Q8_0.gguf",
+        "$HF/handy-computer/Nemotron-3-Diarization-gguf/resolve/main/Nemotron-3-Diarization-Q8_0.gguf", 0L, "8bb6dbb3de10c94f2b413e83e0219f6a7c4a86e3a9be3074e2b46e17b9770028")
+    val all = listOf(giga, whisper, voices)
+    val down get() = all.firstOrNull { it.going }
+
+    fun wifi(): Boolean { val c = App.ctx.getSystemService(ConnectivityManager::class.java); return c.getNetworkCapabilities(c.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true }
+    fun space() = App.ctx.filesDir.usableSpace
 }

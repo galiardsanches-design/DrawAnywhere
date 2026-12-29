@@ -39,7 +39,7 @@ class Dictation(private val mode: String, private val wav: File?, private val on
         var h = 0L; var err: String? = null; var out: RandomAccessFile? = null
         try {
             App.engine(); Native.pin()
-            h = Native.liveNew(mode, App.lastLang, App.lowCpu); if (h == 0L) throw IllegalStateException(Native.error())
+            h = Native.liveNew(mode, App.lastLang, App.lowCpu, Lex.lines(), Lex.FAST); if (h == 0L) throw IllegalStateException(Native.error())
             out = wav?.let { RandomAccessFile(it, "rw").apply { setLength(0); write(ByteArray(44)) } }
             var busy = 0L; var audio = 0L; var fin = false
             while (!fin) {
@@ -61,7 +61,7 @@ class Dictation(private val mode: String, private val wav: File?, private val on
         } catch (e: Throwable) { err = e.message ?: e.toString() } finally {
             go = false
             if (h != 0L) Native.liveFree(h)
-            out?.use { val n = (it.length() - 44).toInt(); it.seek(0); it.write(head(n)) }
+            out?.use { val n = (it.length() - 44).toInt(); it.seek(0); it.write(Wav.head(n)) }
             Mic.active = false; WorkService.poke()
             end(err)
         }
@@ -69,8 +69,10 @@ class Dictation(private val mode: String, private val wav: File?, private val on
     private fun give(r: ByteArray) { val j = JSONObject(String(r)); App.lastLang = j.getString("lang").also { if (it != App.lastLang) App.lastLang = it }; on(j.getString("commit"), j.getString("partial"), j.getString("lang")) }
     fun stop() { go = false }
     fun cancel() { drop = true; go = false }
+}
 
-    private fun head(n: Int) = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
+object Wav {
+    fun head(n: Int) = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
         put("RIFF".toByteArray()); putInt(36 + n); put("WAVEfmt ".toByteArray()); putInt(16); putShort(1); putShort(1); putInt(16000); putInt(32000); putShort(2); putShort(16); put("data".toByteArray()); putInt(n) }.array()
 }
 

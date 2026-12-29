@@ -36,13 +36,13 @@ J(void, pin)(JNIEnv *, jobject) { pin_big(); }
 J(jstring, error)(JNIEnv * e, jobject) { std::string s = F ? F->err : "нет моделей"; if (F) F->err.clear(); return e->NewStringUTF(s.c_str()); }
 J(void, warm)(JNIEnv * e, jobject, jstring lang) { if (F) F->get(str(e, lang)); }
 
-J(jlong, fileNew)(JNIEnv * e, jobject, jstring mode) { if (!F) return 0; auto * h = new FileH; h->v = vad(); if (!h->v) { delete h; return 0; } h->p = new FilePass(*F, h->v, str(e, mode), CAND); return (jlong) h; }
+J(jlong, fileNew)(JNIEnv * e, jobject, jstring mode, jstring lex, jfloat bias) { if (!F) return 0; auto * h = new FileH; h->v = vad(); if (!h->v) { delete h; return 0; } h->p = new FilePass(*F, h->v, str(e, mode), CAND); h->p->lex = str(e, lex); h->p->bias = bias; return (jlong) h; }
 J(jbyteArray, filePush)(JNIEnv * e, jobject, jlong x, jfloatArray a, jint n) {
     auto * h = (FileH *) x; std::vector<float> b(n); e->GetFloatArrayRegion(a, 0, n, b.data()); h->p->push(b.data(), n); return out(e, h->p->events()); }
 J(jbyteArray, fileFinish)(JNIEnv * e, jobject, jlong x) { auto * h = (FileH *) x; h->p->finish(); return out(e, h->p->events()); }
 J(void, fileFree)(JNIEnv *, jobject, jlong x) { auto * h = (FileH *) x; delete h->p; whisper_vad_free(h->v); delete h; }
 
-J(jlong, liveNew)(JNIEnv * e, jobject, jstring mode, jstring first, jboolean low) { if (!F) return 0; auto * h = new LiveH; h->v = vad(); if (!h->v) { delete h; return 0; } h->p = new Live(*F, h->v, str(e, mode), CAND, str(e, first), low); return (jlong) h; }
+J(jlong, liveNew)(JNIEnv * e, jobject, jstring mode, jstring first, jboolean low, jstring lex, jfloat bias) { if (!F) return 0; auto * h = new LiveH; h->v = vad(); if (!h->v) { delete h; return 0; } h->p = new Live(*F, h->v, str(e, mode), CAND, str(e, first), low, str(e, lex), bias); return (jlong) h; }
 J(jbyteArray, livePush)(JNIEnv * e, jobject, jlong x, jfloatArray a, jint n) {
     auto * h = (LiveH *) x; std::vector<float> b(n); e->GetFloatArrayRegion(a, 0, n, b.data()); h->p->push(b.data(), n); return out(e, h->p->events()); }
 J(jbyteArray, liveFinish)(JNIEnv * e, jobject, jlong x) { auto * h = (LiveH *) x; h->p->finish(); return out(e, h->p->events()); }
@@ -77,9 +77,9 @@ J(jbyteArray, wRun)(JNIEnv * e, jobject, jlong x, jfloatArray a, jstring lang, j
     const std::string l = str(e, lang); if (l == "auto") o.langs = {"ru", "kk", "en"}; else o.langs = {l};
     if (threads < 0) pin_big(); else unpin();
     double t = now_ms(); Result r = run((whisper_context *) x, b.data(), n, o); t = now_ms() - t; unpin();
-    if (is_phantom(r.text)) { r.text.clear(); r.segs.clear(); }
+    if (is_phantom(r.text)) { r.text.clear(); r.segs.clear(); r.words.clear(); }
     char q[200]; snprintf(q, sizeof q, "{\"code\":%d,\"lang\":\"%s\",\"p\":%.2f,\"ms\":%.0f,\"text\":\"", r.code, r.lang.c_str(), r.avg_p, t);
-    std::string js = q + esc(r.text) + "\",\"segs\":[";
-    for (size_t i = 0; i < r.segs.size(); i++) js += (i ? ",{\"a\":" : "{\"a\":") + std::to_string(r.segs[i].a) + ",\"b\":" + std::to_string(r.segs[i].b) + ",\"t\":\"" + esc(r.segs[i].text) + "\"}";
+    std::string js = q + esc(r.text) + "\",\"words\":[";
+    for (size_t i = 0; i < r.words.size(); i++) { snprintf(q, sizeof q, "\",%.3f]", r.words[i].p); js += (i ? ",[\"" : "[\"") + esc(r.words[i].t) + q; }
     return out(e, js + "]}");
 }

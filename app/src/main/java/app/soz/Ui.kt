@@ -17,9 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.drawscope.Stroke
+
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -125,3 +126,47 @@ fun Modifier.press(label: String? = null, hap: Boolean = true, on: () -> Unit) =
 
 fun clock(ms: Long): String { val s = ms / 1000; return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60) }
 val Shape = RoundedCornerShape(24.dp)
+
+/** Нижняя панель: выезжает снизу, закрывается касанием мимо, жестом вниз или кнопкой «Назад» */
+@Composable fun Sheet(on: Boolean, close: () -> Unit, body: @Composable ColumnScope.() -> Unit) {
+    val c = C; androidx.activity.compose.BackHandler(on, close)
+    Box(Modifier.fillMaxSize()) {
+        androidx.compose.animation.AnimatedVisibility(on, enter = androidx.compose.animation.fadeIn(tween(180)), exit = androidx.compose.animation.fadeOut(tween(180))) { Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = .42f)).pointerInput(Unit) { detectTapGestures { close() } }) }
+        androidx.compose.animation.AnimatedVisibility(on, Modifier.align(Alignment.BottomCenter), enter = androidx.compose.animation.slideInVertically(spring(.88f, 520f)) { it }, exit = androidx.compose.animation.slideOutVertically(tween(200)) { it }) {
+            var dy by remember { mutableFloatStateOf(0f) }; val y by animateFloatAsState(dy, spring(1f, 900f), label = "dy")
+            Column(Modifier.graphicsLayer { translationY = y }.fillMaxWidth().imePadding().clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)).background(c.card)
+                .pointerInput(Unit) { androidx.compose.foundation.gestures.detectVerticalDragGestures(onDragEnd = { if (dy > 180) close(); dy = 0f }, onDragCancel = { dy = 0f }) { ch, d -> ch.consume(); dy = (dy + d).coerceAtLeast(0f) } }
+                .navigationBarsPadding().padding(22.dp, 10.dp, 22.dp, 18.dp)) {
+                Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp).size(38.dp, 4.dp).clip(CircleShape).background(c.line)); body()
+            }
+        }
+    }
+}
+
+/** Строка меню */
+@Composable fun Line(icon: Int, text: String, hint: String = "", c: Color = C.ink, on: () -> Unit) = Row(Modifier.press(text, on = on).fillMaxWidth().heightIn(min = 54.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    I(icon, 21.dp, c); Spacer(Modifier.width(16.dp)); Column(Modifier.weight(1f)) { T(text, 16.sp, FontWeight.SemiBold, c, lines = 1); if (hint.isNotEmpty()) T(hint, 13.sp, c = C.dim, lh = 18.sp) }
+}
+
+/** Поле ввода без рамки */
+@Composable fun Field(v: String, hint: String, m: Modifier = Modifier, size: TextUnit = 16.sp, focus: Boolean = false, one: Boolean = true, label: String = hint, done: (() -> Unit)? = null, on: (String) -> Unit) {
+    val c = C; val f = remember { androidx.compose.ui.focus.FocusRequester() }; if (focus) LaunchedEffect(Unit) { runCatching { f.requestFocus() } }
+    var t by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(v, androidx.compose.ui.text.TextRange(v.length))) }; if (t.text != v) t = androidx.compose.ui.text.input.TextFieldValue(v, androidx.compose.ui.text.TextRange(v.length))
+    androidx.compose.foundation.text.BasicTextField(t, { val ch = it.text != t.text; t = it; if (ch) on(it.text) }, m.focusRequester(f).semantics { contentDescription = label }, textStyle = TextStyle(color = c.ink, fontSize = size, fontFamily = Mont, lineHeight = size * 1.6f), cursorBrush = SolidColor(c.hot), singleLine = one,
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Sentences, imeAction = if (one) androidx.compose.ui.text.input.ImeAction.Done else androidx.compose.ui.text.input.ImeAction.Default),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { done?.invoke() }), decorationBox = { b -> Box { if (t.text.isEmpty()) T(hint, size, c = c.dim, lines = 1); b() } })
+}
+
+@Composable fun Chip(text: String, on: Boolean = false, icon: Int? = null, m: Modifier = Modifier, bg: Color = C.card, tap: () -> Unit) {
+    val b by animateColorAsState(if (on) C.ink else bg, label = "b"); val f by animateColorAsState(if (on) C.inv else C.ink, label = "f")
+    Row(m.press(text, on = tap).height(40.dp).clip(CircleShape).background(b).padding(horizontal = 16.dp), Arrangement.Center, Alignment.CenterVertically) { if (icon != null) { I(icon, 16.dp, f); Spacer(Modifier.width(if (text.isEmpty()) 0.dp else 8.dp)) }; if (text.isNotEmpty()) T(text, 14.sp, FontWeight.SemiBold, f, lines = 1) }
+}
+
+@Composable fun Tog(on: Boolean, label: String = "Переключатель", f: () -> Unit) {
+    val x by animateFloatAsState(if (on) 1f else 0f, spring(.7f, 600f), label = "tg")
+    Box(Modifier.press(label, on = f).size(52.dp, 32.dp).clip(CircleShape).background(lerp(C.line, C.hot, x))) { Box(Modifier.offset(x = (4 + 20 * x).dp, y = 4.dp).size(24.dp).clip(CircleShape).background(Color.White)) }
+}
+@Composable fun Switch(text: String, hint: String, on: Boolean, f: () -> Unit) = Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.weight(1f).padding(end = 14.dp)) { T(text, 15.sp, FontWeight.SemiBold); if (hint.isNotEmpty()) T(hint, 13.sp, c = C.dim, lh = 19.sp) }; Tog(on, text, f)
+}
+@Composable fun Block(b: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().clip(Shape).background(C.card).padding(20.dp), content = b)

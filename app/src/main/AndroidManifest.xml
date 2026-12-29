@@ -29,5 +29,9 @@
             <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
             <meta-data android:name="android.view.im" android:resource="@xml/ime"/>
         </service>
+        <receiver android:name=".CopyReceiver" android:exported="false"/>
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="app.soz.files" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/files"/>
+        </provider>
     </application>
 </manifest>

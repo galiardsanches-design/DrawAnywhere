@@ -5,6 +5,9 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -13,10 +16,10 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import android.provider.OpenableColumns
-import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -25,16 +28,17 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
-/** Расшифровка записей: сначала быстрый проход по мере загрузки, потом Whisper уточняет по кускам. */
+/** Расшифровка записей: сначала быстрый проход по мере загрузки, потом точные движки уточняют по кускам. */
 object Engine {
     private val fast = Executors.newSingleThreadExecutor { Thread(it, "fast") }
-    private val slow = Executors.newSingleThreadExecutor { Thread(it, "whisper").apply { priority = Thread.NORM_PRIORITY - 1 } }
+    private val slow = Executors.newSingleThreadExecutor { Thread(it, "exact").apply { priority = Thread.NORM_PRIORITY - 1 } }
     private val stop = ConcurrentHashMap.newKeySet<String>()
     private val waiting = AtomicInteger()
+    val busy get() = waiting.get() > 0
+    private fun newId() = java.lang.Long.toString(System.currentTimeMillis(), 36) + "%02d".format((0..99).random())
 
     fun open(uri: Uri): String {
-        val r = App.ctx.contentResolver
-        val id = java.lang.Long.toString(System.currentTimeMillis(), 36) + "%02d".format((0..99).random())
+        val r = App.ctx.contentResolver; val id = newId()
         Repo.add(Note(id, System.currentTimeMillis(), "", "file", "$id.a", mode = App.lang))
         val g = Growing(File(Repo.dir, "$id.a"))
         // Всё, что зависит от чужого приложения, в стороне от экрана: оно может отвечать долго
@@ -58,33 +62,37 @@ object Engine {
     }
 
     /** Останавливает работу над записью */
-    fun halt(id: String) { val n = Repo.get(id); if (n == null || n.busy) { stop.add(id); if (n?.st == St.WHISPER) Whisper.cancel() } }
+    fun halt(id: String) { val n = Repo.get(id); if (n == null || n.busy) { stop.add(id); if (n?.st == St.WHISPER) Heavy.cancel() } }
 
-    fun submit(id: String, g: Growing) {
+    private inline fun job(ex: java.util.concurrent.ExecutorService, id: String, crossinline f: () -> Unit) {
         waiting.incrementAndGet(); WorkService.poke()
-        fast.execute {
+        ex.execute {
             stop.remove(id)
-            try { pass(id, g) } catch (e: Throwable) {
+            try { f() } catch (e: Throwable) {
                 val m = if (e is NoAudio || e is IllegalStateException) e.message!! else "Не получилось прочитать запись (${e.javaClass.simpleName})"
                 Repo.edit(id, true) { it.copy(st = St.ERROR, err = m) }; pcm(id).delete()
-            } finally { runCatching { g.close() }; waiting.decrementAndGet(); WorkService.poke() }
+            } finally { waiting.decrementAndGet(); WorkService.poke() }
         }
     }
+    fun submit(id: String, g: Growing) = job(fast, id) { try { pass(id, g) } finally { runCatching { g.close() } } }
 
     private fun pcm(id: String) = File(App.ctx.cacheDir, "$id.pcm")
+    private fun put(o: OutputStream, x: FloatArray) { val b = ByteBuffer.allocate(x.size * 2).order(ByteOrder.LITTLE_ENDIAN); x.forEach { b.putShort((it * 32767).coerceIn(-32768f, 32767f).toInt().toShort()) }; o.write(b.array()) }
+    /** Разобранный звук записи; если временного файла уже нет, разбирает заново */
+    private fun sound(id: String): File { val f = pcm(id); if (!f.exists()) { val t = File(f.path + ".t"); t.outputStream().buffered(1 shl 16).use { o -> Growing(Repo.audio(Repo.get(id)!!)).ready().use { g -> Decoder.run(g, { true }, {}) { put(o, it) } } }; t.renameTo(f) }; return f }
+    private fun cut(f: RandomAccessFile, a: Long, b: Long): FloatArray { val n = (minOf(b, f.length() / 2) - a).toInt(); if (n <= 0) return FloatArray(0); val x = ByteArray(n * 2); f.seek(a * 2); f.readFully(x); val s = ByteBuffer.wrap(x).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer(); return FloatArray(n) { s.get(it) / 32768f } }
+
+    internal fun pieces(a: JSONArray, each: (Int, Piece) -> Unit) { for (k in 0 until a.length()) a.getJSONObject(k).run {
+        val w = getJSONArray("ws"); each(getInt("i"), Piece(getLong("a"), getLong("b"), getString("lang"), getString("text"), done = getBoolean("done"), words = List(w.length()) { q -> w.getJSONArray(q).run { Word(getString(0), getInt(1), getInt(2), getDouble(3).toFloat()) } })) } }
 
     private fun pass(id: String, g: Growing) {
         val note = Repo.get(id) ?: return
         App.engine(); Native.pin()
-        val h = Native.fileNew(note.mode); if (h == 0L) throw IllegalStateException(Native.error())
-        val list = ArrayList<Piece>(note.pieces); list.clear()
+        val h = Native.fileNew(note.mode, Lex.lines(), Lex.FAST); if (h == 0L) throw IllegalStateException(Native.error())
+        val list = ArrayList<Piece>()
         var total = 0L; var len = 0L; var work = 0L
         fun apply(js: ByteArray) {
-            val a = JSONArray(String(js))
-            for (k in 0 until a.length()) a.getJSONObject(k).run {
-                val x = Piece(getLong("a"), getLong("b"), getString("lang"), getString("text"), done = getBoolean("done")); val i = getInt("i")
-                if (i < list.size) list[i] = x else list.add(x)
-            }
+            pieces(JSONArray(String(js))) { i, x -> if (i < list.size) list[i] = x else list.add(x) }
             val copy = list.toList(); val ms = total / 16
             Repo.edit(id) { it.copy(pieces = copy, ms = maxOf(len, ms), st = if (g.done) St.FAST else St.LOAD, p = if (len > 0) (ms.toFloat() / len).coerceAtMost(1f) else 0f) }
         }
@@ -92,11 +100,10 @@ object Engine {
         try {
             pcm(id).outputStream().buffered(1 shl 16).use { o ->
                 // Накапливаем по полсекунды: чаще экран не обновить, а работы меньше
-                var buf = FloatArray(8000); var k = 0
+                val buf = FloatArray(8000); var k = 0
                 fun flush() { if (k == 0) return; val t = System.nanoTime(); val r = Native.filePush(h, buf, k); work += System.nanoTime() - t; k = 0; apply(r) }
                 Decoder.run(g, alive, { len = it }) { x ->
-                    val b = ByteBuffer.allocate(x.size * 2).order(ByteOrder.LITTLE_ENDIAN); x.forEach { b.putShort((it * 32767).coerceIn(-32768f, 32767f).toInt().toShort()) }; o.write(b.array())
-                    total += x.size; var i = 0
+                    put(o, x); total += x.size; var i = 0
                     while (i < x.size) { val m = minOf(x.size - i, buf.size - k); System.arraycopy(x, i, buf, k, m); k += m; i += m; if (k == buf.size) flush() }
                 }
                 flush()
@@ -105,62 +112,139 @@ object Engine {
         } finally { Native.fileFree(h) }
         if (!alive()) { pcm(id).delete(); if (Repo.get(id)?.st == St.FAST) Repo.edit(id, true) { it.copy(st = St.DONE) }; return }
         App.speed("fast", work / 1e9, total / 16000.0)
-        val better = Whisper.ready() && list.any { wants(it) }
-        Repo.edit(id, true) { it.copy(st = if (better) St.QUEUE else St.DONE, p = 0f, ms = total / 16, pieces = list.filter { x -> x.text.isNotBlank() || better }) }
-        if (better) refine(id) else pcm(id).delete()
+        val more = list.isNotEmpty() && (Heavy.exact || Heavy.second || App.split && Store.voices.have)
+        Repo.edit(id, true) { it.copy(st = if (more) St.QUEUE else St.DONE, p = 0f, ms = total / 16, pieces = if (more) list.toList() else tidy(list)) }
+        if (more) refine(id) else { pcm(id).delete(); Alerts.done(id) }
     }
 
-    /** Whisper берёт те языки, где он точнее (см. замеры в README) */
-    private fun wants(x: Piece) = x.lang in Whisper.LANGS
+    /** Последний штрих: пустое убрать, числа записать цифрами */
+    private fun tidy(l: List<Piece>) = l.filter { it.text.isNotBlank() }.map { if (it.edited || it.words.isEmpty()) it else { val w = Num.fix(it.words, it.lang); if (w === it.words) it else it.with(w) } }
 
-    /** Whisper всегда слушает окно в 30 секунд, поэтому собираем соседние куски одного языка почти до полного окна */
-    private fun groups(l: List<Piece>): List<IntRange> {
+    /** Точный движок слышит до 25 секунд за раз, поэтому собираем соседние куски почти до полного окна */
+    private fun groups(l: List<Piece>, max: Int, fit: (Piece) -> Boolean, same: Boolean): List<IntRange> {
         val o = ArrayList<IntRange>(); var i = 0
         while (i < l.size) {
-            if (!wants(l[i])) { i++; continue }
-            var k = i; while (k + 1 < l.size && l[k + 1].lang == l[i].lang && l[k + 1].b - l[i].a <= 27 * 16000 && l[k + 1].a - l[k].b < 4 * 16000) k++
+            if (!fit(l[i])) { i++; continue }
+            var k = i; while (k + 1 < l.size && fit(l[k + 1]) && (!same || l[k + 1].lang == l[i].lang) && l[k + 1].b - l[i].a <= max * 16000L && l[k + 1].a - l[k].b < 4 * 16000) k++
             o += i..k; i = k + 1
         }
         return o
     }
 
-    private fun refine(id: String) {
-        waiting.incrementAndGet(); WorkService.poke()
-        slow.execute {
-            var work = 0.0; var audio = 0.0
-            try {
-                val w = Whisper.take() ?: return@execute
-                val all = Repo.get(id)?.pieces ?: return@execute
-                val need = all.filter { wants(it) }.sumOf { it.b - it.a }.coerceAtLeast(1); var got = 0L
-                Repo.edit(id) { it.copy(st = St.WHISPER, p = 0f) }
-                RandomAccessFile(pcm(id), "r").use { f ->
-                    for (g in groups(all)) {
-                        if (id in stop || Repo.get(id) == null) return@use
-                        val i = g.first; val k = g.last
-                        val a = (all[i].a - 1600).coerceAtLeast(if (i > 0) all[i - 1].b else 0); val n = (minOf(all[k].b + 1600, f.length() / 2) - a).toInt(); if (n < 1600) continue
-                        val b = ByteArray(n * 2); f.seek(a * 2); f.readFully(b)
-                        val s = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer(); val fl = FloatArray(n) { s.get(it) / 32768f }
-                        val was = (i..k).joinToString(" ") { all[it].text }
-                        val r = w.run(fl, all[i].lang); if (r.getInt("code") != 0) continue
-                        work += r.getDouble("ms") / 1000; audio += n / 16000.0; got += (i..k).sumOf { all[it].b - all[it].a }
-                        val t = r.getString("text").trim()
-                        // Пустой или подозрительно раздутый ответ не заменяет то, что уже есть
-                        val ok = t.isNotEmpty() && !(was.isNotBlank() && t.length > was.length * 2 + 60)
-                        // Фразы Whisper раскладываем по кускам, которым они принадлежат по времени
-                        val txt = HashMap<Int, StringBuilder>(); val sg = r.getJSONArray("segs")
-                        for (q in 0 until sg.length()) sg.getJSONObject(q).run { val mid = a + (getLong("a") + getLong("b")) * 80; val j = (i..k).minByOrNull { x -> maxOf(all[x].a - mid, mid - all[x].b, 0L) }!!; txt.getOrPut(j) { StringBuilder() }.append(getString("t")) }
-                        Repo.edit(id) { q -> q.copy(p = got.toFloat() / need, pieces = if (!ok) q.pieces else q.pieces.mapIndexed { x, y -> if (x in g) y.copy(text = txt[x]?.toString()?.trim() ?: "", whisper = true) else y }) }
-                    }
-                }
-                App.speed("whisper", work, audio)
-            } catch (_: Throwable) { } finally {
-                Repo.edit(id, true) { if (it.st == St.WHISPER || it.st == St.QUEUE) it.copy(st = St.DONE, pieces = it.pieces.filter { x -> x.text.isNotBlank() }) else it }
-                pcm(id).delete(); waiting.decrementAndGet(); Whisper.rest(waiting.get() == 0); WorkService.poke()
+    /** Слова раскладываем по кускам, которым они принадлежат по времени */
+    private fun lay(old: List<Piece>, w: List<Word>, eng: Char, mode: String): List<Piece> {
+        val m = Array(old.size) { ArrayList<Word>() }
+        w.forEach { x -> val mid = (x.a + x.b) * 8L; m[old.indices.minByOrNull { maxOf(old[it].a - mid, mid - old[it].b, 0L) }!!] += x }
+        return old.mapIndexed { i, p -> val t = m[i].joinToString(" ") { it.t }; p.copy(text = t, words = m[i], eng = eng, done = true, lang = if (mode == "auto") Txt.lang(t, p.lang) else p.lang) }
+    }
+
+    private fun refine(id: String) = job(slow, id) {
+        try {
+            val n = Repo.get(id) ?: return@job; Repo.edit(id) { it.copy(st = St.WHISPER, p = 0f) }
+            val first = n.pieces; val steps = listOf(Heavy.exact, Heavy.second, App.split && Store.voices.have).count { it }; var step = 0
+            val alive = { id !in stop && Repo.get(id) != null }
+            RandomAccessFile(sound(id), "r").use { f ->
+                if (Heavy.exact) { exact(id, f, first, n.mode, alive) { p -> Repo.edit(id) { it.copy(p = (step + p) / steps) } }; step++ }
+                if (Heavy.second && alive()) { whisper(id, f, n.mode, alive) { p -> Repo.edit(id) { it.copy(p = (step + p) / steps) } }; step++ }
+                if (App.split && Store.voices.have && alive()) split(id, f)
             }
+        } finally {
+            val off = id in stop
+            Repo.edit(id, true) { if (it.st == St.WHISPER || it.st == St.QUEUE) it.copy(st = St.DONE, p = 0f, pieces = tidy(it.pieces)) else it }
+            if (!off) Alerts.done(id)
+            pcm(id).delete(); Heavy.rest { waiting.get() <= 1 }
         }
     }
 
-    val busy get() = waiting.get() > 0
+    private fun exact(id: String, f: RandomAccessFile, first: List<Piece>, mode: String, alive: () -> Boolean, step: (Float) -> Unit) {
+        val h = Heavy.giga() ?: return; var work = 0.0; var audio = 0.0; val gs = groups(first, 24, { true }, false); val lex = Lex.lines()
+        for ((k, g) in gs.withIndex()) {
+            if (!alive()) return
+            val i = g.first; val j = g.last; val a = (first[i].a - 2400).coerceAtLeast(if (i > 0) first[i - 1].b else 0); val x = cut(f, a, first[j].b + 2400); if (x.size < 1600) continue
+            val r = JSONObject(String(Exact.run(h, x, if (mode == "auto") "" else mode, lex, Lex.EXACT, if (App.best) 8 else 4, 3))); if (r.getInt("code") != 0) continue
+            work += r.getDouble("ms") / 1000; audio += x.size / 16000.0
+            val was = (i..j).map { first[it] }; val old = was.flatMap { it.words }; val w = Heard.exact(r, (a / 16).toInt(), old)
+            // Пустой или подозрительно раздутый ответ не заменяет то, что уже есть
+            val ok = w.isNotEmpty() && (old.isEmpty() || w.sumOf { it.t.length } <= old.sumOf { it.t.length } * 2 + 60)
+            val now = if (ok) lay(was, w, 'g', mode) else was
+            Repo.edit(id) { n -> n.copy(pieces = n.pieces.mapIndexed { q, y -> if (q in g) now[q - i] else y }) }; step((k + 1f) / gs.size)
+        }
+        App.speed("giga", work, audio)
+    }
+
+    private fun whisper(id: String, f: RandomAccessFile, mode: String, alive: () -> Boolean, step: (Float) -> Unit) {
+        val h = Heavy.whisper() ?: return; var work = 0.0; var audio = 0.0; val all = Repo.get(id)?.pieces ?: return; val gs = groups(all, 27, { it.lang in Heavy.WHISPER }, true)
+        for ((k, g) in gs.withIndex()) {
+            if (!alive()) return
+            val i = g.first; val j = g.last; val a = (all[i].a - 1600).coerceAtLeast(if (i > 0) all[i - 1].b else 0); val x = cut(f, a, all[j].b + 1600); if (x.size < 1600) continue
+            val r = JSONObject(String(Native.wRun(h, x, all[i].lang, Heavy.threads, -1, 1))); if (r.getInt("code") != 0) continue
+            work += r.getDouble("ms") / 1000; audio += x.size / 16000.0; val was = (i..j).map { all[it] }; val old = was.flatMap { it.words }; val t = r.getString("text").trim()
+            if (t.isNotEmpty() && !(old.isNotEmpty() && t.length > old.sumOf { it.t.length + 1 } * 2 + 60)) { val now = lay(was, Heard.whisper(r, old, was[0].eng == 'g'), if (was[0].eng == 'g') 'g' else 'w', mode); Repo.edit(id) { n -> n.copy(pieces = n.pieces.mapIndexed { q, y -> if (q in g) now[q - i].copy(lang = y.lang) else y }) } }
+            step((k + 1f) / gs.size)
+        }
+        App.speed("whisper", work, audio)
+    }
+
+    // ---------- голоса
+
+    private fun split(id: String, f: RandomAccessFile) {
+        val h = Heavy.voices() ?: return; val x = cut(f, 0, f.length() / 2); val t = System.nanoTime(); val s = Exact.split(h, x) ?: return; App.speed("voices", (System.nanoTime() - t) / 1e9, x.size / 16000.0)
+        val seg = List(s.size / 3) { Triple(s[it * 3], s[it * 3 + 1], s[it * 3 + 2]) }.sortedBy { it.first }; if (seg.isEmpty()) return
+        Repo.edit(id, true) { n -> n.copy(pieces = Heard.voices(n.pieces, seg)) }
+    }
+    fun voices(id: String) = heavyJob(id) { f -> split(id, f) }
+    fun unite(id: String) = Repo.edit(id, true) { n -> n.copy(pieces = n.pieces.map { it.copy(spk = 0) }, who = emptyMap()) }
+
+    private fun heavyJob(id: String, f: (RandomAccessFile) -> Unit) {
+        Repo.edit(id) { it.copy(st = St.QUEUE, p = 0f) }
+        job(slow, id) {
+            try { Repo.edit(id) { it.copy(st = St.WHISPER, p = 0f) }; RandomAccessFile(sound(id), "r").use(f) }
+            finally { Repo.edit(id, true) { it.copy(st = St.DONE, pieces = it.pieces.map { x -> x.copy(done = true) }) }; pcm(id).delete(); Heavy.rest { waiting.get() <= 1 } }
+        }
+    }
+
+    /** Один кусок заново: другим языком или внимательнее */
+    fun redo(id: String, k: Int, lang: String) {
+        val x = Repo.get(id)?.pieces?.getOrNull(k) ?: return; Repo.edit(id) { n -> n.copy(pieces = n.pieces.mapIndexed { i, y -> if (i == k) y.copy(done = false) else y }) }
+        heavyJob(id) { f ->
+            val a = (x.a - 3200).coerceAtLeast(0); val s = cut(f, a, x.b + 3200); var w: List<Word> = emptyList(); var e = 't'
+            if (Store.giga.have) Heavy.giga()?.let { h -> val r = JSONObject(String(Exact.run(h, s, if (lang == "auto") "" else lang, Lex.lines(), Lex.EXACT, 12, 4))); if (r.getInt("code") == 0) { w = Heard.exact(r, (a / 16).toInt(), x.words); e = 'g' } }
+            else if (Store.whisper.have && lang in Heavy.WHISPER) Heavy.whisper()?.let { h -> val r = JSONObject(String(Native.wRun(h, s, lang, Heavy.threads, -1, 5))); if (r.getInt("code") == 0) { w = Heard.whisper(r, x.words, false); e = 'w' } }
+            if (w.isEmpty()) { App.engine(); val h = Native.fileNew(lang, Lex.lines(), Lex.FAST); try { Native.filePush(h, s, s.size); pieces(JSONArray(String(Native.fileFinish(h)))) { _, p -> w = w + p.words.map { it.copy(a = it.a + (a / 16).toInt(), b = it.b + (a / 16).toInt()) } } } finally { Native.fileFree(h) }; e = 't' }
+            if (w.isNotEmpty()) { val t = w.joinToString(" ") { it.t }; val l = if (lang == "auto") Txt.lang(t, x.lang) else lang; Repo.edit(id) { n -> n.copy(pieces = n.pieces.mapIndexed { i, y -> if (i == k) y.copy(text = t, words = Num.fix(w, l), lang = l, eng = e, edited = false, orig = "").let { it.with(it.words) } else y }) } }
+        }
+    }
+
+    // ---------- несколько записей в одну
+
+    /** Записи по порядку в один текст: звук склеивается, готовый текст и правки сохраняются */
+    fun join(ids: List<String>): String {
+        val id = newId(); val l = ids.mapNotNull { Repo.get(it) }
+        Repo.add(Note(id, System.currentTimeMillis(), "", "join", "$id.wav", mode = App.lang, from = ids, folder = l.map { it.folder }.distinct().singleOrNull() ?: "")); glue(id); return id
+    }
+    private fun glue(id: String) {
+        waiting.incrementAndGet(); WorkService.poke()
+        thread(name = "join") {
+            try {
+                val from = Repo.get(id)?.from ?: return@thread
+                // Ждём, пока каждая будет готова
+                while (from.any { Repo.get(it)?.busy == true }) { if (Repo.get(id) == null) return@thread; val d = from.count { Repo.get(it)?.busy != true }; Repo.edit(id) { it.copy(p = d.toFloat() / (from.size + 1)) }; Thread.sleep(200) }
+                val out = ArrayList<Piece>(); var at = 0L; val wav = File(Repo.dir, "$id.wav")
+                RandomAccessFile(wav, "rw").use { o ->
+                    o.setLength(0); o.write(ByteArray(44)); val os = object : OutputStream() { override fun write(b: Int) = o.write(b); override fun write(b: ByteArray, a: Int, n: Int) = o.write(b, a, n) }
+                    for (k in from) {
+                        val n = Repo.get(k) ?: continue; val s = at; runCatching { Growing(Repo.audio(n)).ready().use { g -> Decoder.run(g, { true }, {}) { put(os, it); at += it.size } } }
+                        n.shown.forEach { p -> out += p.copy(a = p.a + s, b = p.b + s, words = p.words.map { it.copy(a = it.a + (s / 16).toInt(), b = it.b + (s / 16).toInt()) }) }
+                        // Полсекунды тишины и новый абзац между записями
+                        put(os, FloatArray(40000)); at += 40000
+                    }
+                    val n = (o.length() - 44).toInt(); o.seek(0); o.write(Wav.head(n))
+                }
+                Repo.edit(id, true) { it.copy(pieces = out, st = St.DONE, ms = at / 16) }; Alerts.done(id)
+            } catch (e: Throwable) { Repo.edit(id, true) { it.copy(st = St.ERROR, err = "Не получилось соединить записи") } }
+            finally { waiting.decrementAndGet(); WorkService.poke() }
+        }
+    }
 
     /** Диктовка из приложения: живой текст остаётся, пока запись не пройдёт полный проход */
     fun keep(wav: File, draft: String, ms: Long, mode: String): String {
@@ -170,7 +254,63 @@ object Engine {
     }
     /** Недоделанное после перезапуска телефона или приложения; один раз на запуск */
     private var resumed = false
-    fun resume() { if (resumed) return; resumed = true; Repo.notes.value.filter { it.busy }.forEach { if (Repo.audio(it).exists()) { val n = it; Repo.edit(n.id) { x -> x.copy(pieces = emptyList()) }; submit(n.id, Growing(Repo.audio(n)).ready()) } } }
+    fun resume() { if (resumed) return; resumed = true; Repo.notes.value.filter { it.busy }.forEach { n -> if (n.from.isNotEmpty()) glue(n.id) else if (Repo.audio(n).exists()) { Repo.edit(n.id) { x -> x.copy(pieces = emptyList()) }; submit(n.id, Growing(Repo.audio(n)).ready()) } } }
+}
+
+/** Тяжёлые модели. В памяти телефона помещается одна, поэтому перед загрузкой следующей прежняя уходит. */
+object Heavy {
+    val WHISPER = setOf("ru", "en")
+    val exact get() = Store.giga.have && App.exact
+    /** Whisper нужен, если точнее ничего нет или просили максимум */
+    val second get() = Store.whisper.have && App.best || Store.whisper.have && !exact
+    private var h = 0L; private var kind = ""; private var idle = 0
+    var threads = 0; private set
+
+    @Synchronized private fun take(k: String, load: () -> Long): Long? {
+        idle++; Native.wCancel(false); Exact.stop(false)
+        if (kind != k) { release(); App.engine(); h = load(); if (h == 0L) return null; kind = k }
+        return h
+    }
+    private fun release() { if (h != 0L) when (kind) { "w" -> Native.wFree(h); "g" -> Exact.free(h); "v" -> Exact.quiet(h) }; h = 0L; kind = "" }
+    fun whisper() = take("w") { Native.wLoad(Store.whisper.file.path).also { x -> if (x != 0L) { threads = App.prefs.getInt("threads", 0); if (threads == 0) { threads = Native.wTune(x); App.prefs.edit().putInt("threads", threads).apply() } } } }
+    fun giga() = take("g") { val t = App.prefs.getInt("gthreads", 0); Exact.load(Store.giga.file.path, t).also { x -> if (x != 0L && t == 0) App.prefs.edit().putInt("gthreads", Exact.tune(x)).apply() } }
+    fun voices() = take("v") { Exact.voices(Store.voices.file.path, kotlin.math.abs(App.prefs.getInt("gthreads", 4)).coerceAtLeast(2)) }
+    fun cancel() { Native.wCancel(true); Exact.stop(true) }
+    /** Минуту без работы держим модель: вдруг придёт ещё одно голосовое */
+    fun rest(free: () -> Boolean) { if (!free()) return; val k = idle; thread { Thread.sleep(60_000); synchronized(this) { if (k == idle) release() } } }
+    @Synchronized fun drop() = release()
+}
+
+/** Точный движок и голоса: вторая библиотека */
+object Exact {
+    init { System.loadLibrary("exact") }
+    external fun load(path: String, threads: Int): Long
+    external fun tune(h: Long): Int
+    external fun run(h: Long, x: FloatArray, lang: String, lex: String, bias: Float, beam: Int, alts: Int): ByteArray
+    external fun free(h: Long)
+    external fun voices(path: String, threads: Int): Long
+    external fun split(h: Long, x: FloatArray): IntArray?
+    external fun quiet(h: Long)
+    external fun stop(on: Boolean)
+}
+
+/** Уведомление «Текст готов», когда приложение свёрнуто */
+object Alerts {
+    private val nm get() = App.ctx.getSystemService(NotificationManager::class.java)
+    fun done(id: String) {
+        if (MainActivity.seen) return
+        val n = Repo.get(id) ?: return; if (n.st != St.DONE || n.text.isBlank()) return
+        nm.createNotificationChannel(NotificationChannel("done", "Текст готов", NotificationManager.IMPORTANCE_DEFAULT))
+        val f = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT; val t = n.text.replace('\n', ' ')
+        val open = PendingIntent.getActivity(App.ctx, id.hashCode(), Intent(App.ctx, MainActivity::class.java).putExtra("note", id).setData(Uri.parse("soz:$id")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), f)
+        val copy = PendingIntent.getBroadcast(App.ctx, id.hashCode(), Intent(App.ctx, CopyReceiver::class.java).putExtra("note", id).setData(Uri.parse("soz:$id")), f)
+        runCatching { nm.notify(id, 2, Notification.Builder(App.ctx, "done").setSmallIcon(R.drawable.i_check).setContentTitle(if (n.title.isEmpty()) "Текст готов" else "Готово: ${n.title}").setContentText(t).setStyle(Notification.BigTextStyle().bigText(t.take(600))).setAutoCancel(true).setContentIntent(open)
+            .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, "Скопировать", copy).build()).build()) }
+    }
+    fun clear() { runCatching { nm.activeNotifications.filter { it.id == 2 }.forEach { nm.cancel(it.tag, 2) } } }
+}
+class CopyReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) { val id = i.getStringExtra("note") ?: return; Repo.get(id)?.let { c.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Сөз", it.text)) }; c.getSystemService(NotificationManager::class.java).cancel(id, 2) }
 }
 
 /** Держит приложение живым, пока идёт расшифровка, загрузка модели или запись. */
@@ -191,50 +331,24 @@ class WorkService : Service() {
     override fun onDestroy() { lock?.release(); lock = null; super.onDestroy() }
 
     private fun note(): Notification {
-        val p = Store.state.value
+        val m = Store.down; val p = m?.state?.value
         val b = Notification.Builder(this, "work").setSmallIcon(R.drawable.i_mic).setOngoing(true).setOnlyAlertOnce(true)
             .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
         when {
             Mic.active -> b.setContentTitle("Слушаю")
             Engine.busy -> b.setContentTitle("Расшифровываю запись")
-            p is Store.S.Down -> b.setContentTitle("Скачиваю Whisper").setContentText("${p.have shr 20} из ${p.all shr 20} МБ").setProgress(1000, (p.have * 1000 / p.all.coerceAtLeast(1)).toInt(), false)
+            p is Model.S.Down -> b.setContentTitle("Скачиваю: ${m.name}").setContentText("${p.have / 1000000} из ${p.all / 1000000} МБ").setProgress(1000, (p.have * 1000 / p.all.coerceAtLeast(1)).toInt(), false)
             else -> b.setContentTitle("Сөз")
         }
         return b.build()
     }
 
     companion object {
-        private fun on() = Engine.busy || Mic.active || Store.state.value is Store.S.Down
+        private fun on() = Engine.busy || Mic.active || Store.down != null
         private var last = 0L
         fun poke(soft: Boolean = false) {
             val t = System.currentTimeMillis(); if (soft && t - last < 1000) return; last = t
             try { App.ctx.startForegroundService(Intent(App.ctx, WorkService::class.java)) } catch (_: Exception) { /* из фона новую службу не поднять, работа продолжится и так */ }
         }
     }
-}
-
-/** Whisper: одна загруженная модель, живёт, пока есть работа, и ещё минуту. */
-object Whisper {
-    /** Языки, которые отдаём Whisper */
-    val LANGS = setOf("ru", "en")
-    private var h = 0L; private var thr = 0; private var idle = 0
-    fun ready() = Store.state.value is Store.S.Have && App.prefs.getBoolean("whisper", true)
-
-    /** Окно всегда полное, 30 секунд: в укороченном turbo по-русски зацикливается, ошибок вместо 4% выходит до 50% (замер в soz-bench) */
-    class Run(private val h: Long, private val thr: Int) { fun run(x: FloatArray, lang: String) = JSONObject(String(Native.wRun(h, x, lang, thr, -1, 1))) }
-
-    @Synchronized fun take(): Run? {
-        idle++
-        if (h == 0L) {
-            App.engine()
-            h = Native.wLoad(Store.file.path); if (h == 0L) return null
-            thr = App.prefs.getInt("threads", 0)
-            if (thr == 0) { thr = Native.wTune(h); App.prefs.edit().putInt("threads", thr).apply() }
-        }
-        Native.wCancel(false)
-        return Run(h, thr)
-    }
-    fun cancel() = Native.wCancel(true)
-    fun rest(free: Boolean) { if (!free) return; val k = idle; thread { Thread.sleep(60_000); synchronized(this) { if (k == idle && h != 0L && !Engine.busy) { Native.wFree(h); h = 0L } } } }
-    @Synchronized fun drop() { if (h != 0L) { Native.wFree(h); h = 0L } }
 }

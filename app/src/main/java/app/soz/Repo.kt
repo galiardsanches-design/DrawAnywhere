@@ -6,22 +6,42 @@ import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
 
-data class Piece(val a: Long, val b: Long, val lang: String, val text: String, val whisper: Boolean = false, val done: Boolean = true)
+/** Слово: время в миллисекундах от начала записи, уверенность движка, запасные варианты. ok — проверено человеком. */
+data class Word(val t: String, val a: Int, val b: Int, val p: Float = 1f, val alt: List<String> = emptyList(), val ok: Boolean = false)
+
+/** Кусок речи. a и b — отсчёты 16 кГц. eng: t — быстрый движок, w — Whisper, g — GigaAM. spk — кто говорит (0 — не делили). */
+data class Piece(
+    val a: Long, val b: Long, val lang: String, val text: String, val eng: Char = 't', val done: Boolean = true,
+    val words: List<Word> = emptyList(), val spk: Int = 0, val edited: Boolean = false, val orig: String = "",
+) {
+    val whisper get() = eng == 'w'
+    val exact get() = eng != 't'
+    /** Собрать кусок из слов заново */
+    fun with(w: List<Word>, hand: Boolean = false) = copy(words = w, text = w.joinToString(" ") { it.t }, edited = edited || hand, orig = if (hand && !edited) text else orig)
+}
 
 enum class St { LOAD, FAST, QUEUE, WHISPER, DONE, ERROR }
 
 data class Note(
     val id: String, val at: Long, val name: String, val kind: String, val file: String, val ms: Long = 0, val mode: String = "auto",
     val pieces: List<Piece> = emptyList(), val draft: String = "", val st: St = St.LOAD, val p: Float = 0f, val err: String = "",
+    val title: String = "", val folder: String = "", val who: Map<Int, String> = emptyMap(), val from: List<String> = emptyList(),
 ) {
     val busy get() = st != St.DONE && st != St.ERROR
-    /** Новый абзац там, где пауза длиннее двух секунд или сменился язык */
+    val shown get() = pieces.filter { it.text.isNotBlank() }
+    val voices get() = pieces.map { it.spk }.filter { it > 0 }.distinct().sorted()
+    fun voice(k: Int) = who[k] ?: "Голос $k"
+
+    /** Абзацы: новый там, где заговорил другой, сменился язык или пауза длиннее двух секунд */
+    fun paragraphs(): List<List<Piece>> {
+        val o = ArrayList<MutableList<Piece>>()
+        shown.forEach { x -> val l = o.lastOrNull()?.last(); if (l == null || x.spk != l.spk || x.lang != l.lang || x.a - l.b > 32000) o += mutableListOf(x) else o.last() += x }
+        return o
+    }
     val text: String get() {
-        val l = pieces.filter { it.text.isNotBlank() }
-        if (l.isEmpty()) return draft
-        val s = StringBuilder()
-        l.forEachIndexed { i, x -> if (i > 0) s.append(if (x.lang != l[i - 1].lang || x.a - l[i - 1].b > 32000) "\n\n" else " "); s.append(x.text) }
-        return s.toString()
+        val l = paragraphs(); if (l.isEmpty()) return draft
+        val many = voices.size > 1; var was = -1
+        return l.joinToString("\n\n") { p -> val s = p[0].spk; (if (many && s > 0 && s != was) voice(s) + ": " else "").also { was = s } + p.joinToString(" ") { it.text } }
     }
 }
 
@@ -55,15 +75,33 @@ object Repo {
     fun back(n: Note) { synchronized(this) { notes.value = (notes.value + n).sortedByDescending { it.at } }; save(n) }
     fun wipe(n: Note) = io.execute { if (get(n.id) == null) { File(dir, n.id + ".json").delete(); audio(n).delete() } }
 
-    private fun write(n: Note) = JSONObject().put("id", n.id).put("at", n.at).put("name", n.name).put("kind", n.kind).put("file", n.file).put("ms", n.ms).put("mode", n.mode)
-        .put("draft", n.draft).put("st", n.st.name).put("err", n.err)
-        .put("pieces", JSONArray().apply { n.pieces.forEach { put(JSONObject().put("a", it.a).put("b", it.b).put("l", it.lang).put("t", it.text).put("w", it.whisper)) } })
+    /** Папки: три готовые и свои */
+    val folders = MutableStateFlow(listOf("Уроки", "Клиенты", "Личное"))
+    fun loadFolders() { App.prefs.getString("folders", null)?.let { s -> folders.value = s.split('\n').filter { it.isNotBlank() } } }
+    fun folders(l: List<String>) { folders.value = l.map { it.trim() }.filter { it.isNotEmpty() }.distinct(); App.prefs.edit().putString("folders", folders.value.joinToString("\n")).apply() }
+    fun dropFolder(f: String) { folders(folders.value - f); notes.value.filter { it.folder == f }.forEach { edit(it.id, true) { n -> n.copy(folder = "") } } }
 
-    private fun read(j: JSONObject): Note {
+    fun write(n: Note) = JSONObject().put("id", n.id).put("at", n.at).put("name", n.name).put("kind", n.kind).put("file", n.file).put("ms", n.ms).put("mode", n.mode)
+        .put("draft", n.draft).put("st", n.st.name).put("err", n.err).put("title", n.title).put("folder", n.folder)
+        .put("who", JSONObject().apply { n.who.forEach { (k, v) -> put(k.toString(), v) } }).put("from", JSONArray(n.from))
+        .put("pieces", JSONArray().apply { n.pieces.forEach { x -> put(JSONObject().put("a", x.a).put("b", x.b).put("l", x.lang).put("t", x.text).put("w", x.whisper).put("e", x.eng.toString()).put("s", x.spk).put("h", x.edited).put("o", x.orig)
+            .put("ws", JSONArray().apply { x.words.forEach { w -> put(JSONArray().put(w.t).put(w.a).put(w.b).put((w.p * 1000).toInt()).put(if (w.ok) 1 else 0).apply { w.alt.forEach { put(it) } }) } })) } })
+
+    /** Читает и записи версии 1.0: чего в них нет, то пусто */
+    fun read(j: JSONObject): Note {
         val a = j.getJSONArray("pieces")
-        val st = St.valueOf(j.getString("st"))
         return Note(j.getString("id"), j.getLong("at"), j.getString("name"), j.getString("kind"), j.getString("file"), j.getLong("ms"), j.getString("mode"),
-            List(a.length()) { a.getJSONObject(it).run { Piece(getLong("a"), getLong("b"), getString("l"), getString("t"), getBoolean("w")) } },
-            j.getString("draft"), st, 0f, j.getString("err"))
+            List(a.length()) { a.getJSONObject(it).run {
+                val w = optJSONArray("ws")
+                Piece(getLong("a"), getLong("b"), getString("l"), getString("t"), optString("e").firstOrNull() ?: if (optBoolean("w")) 'w' else 't', true,
+                    if (w == null) emptyList() else List(w.length()) { k -> w.getJSONArray(k).run { Word(getString(0), getInt(1), getInt(2), getInt(3) / 1000f, List(length() - 5) { q -> getString(5 + q) }, getInt(4) == 1) } },
+                    optInt("s"), optBoolean("h"), optString("o"))
+            } },
+            j.getString("draft"), St.valueOf(j.getString("st")), 0f, j.getString("err"), j.optString("title"), j.optString("folder"),
+            j.optJSONObject("who")?.let { w -> w.keys().asSequence().associate { it.toInt() to w.getString(it) } } ?: emptyMap(),
+            j.optJSONArray("from")?.let { f -> List(f.length()) { f.getString(it) } } ?: emptyList())
     }
 }
+
+/** Сомнительное: движок слышит слово неуверенно или движки услышали разное, а человек ещё не проверил */
+val Word.unsure get() = !ok && p < Lex.LIMIT
