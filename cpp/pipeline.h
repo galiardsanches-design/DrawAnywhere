@@ -23,6 +23,9 @@ struct Tune {
 };
 extern Tune tune;
 
+struct Wd { std::string t; int a, b; float p; };   // слово, миллисекунды от начала записи, уверенность
+std::string join(const std::vector<Wd> & w);
+
 struct Fast {                              // модели из APK, грузятся по мере надобности
     std::string dir, err;
     std::string vad_bytes;
@@ -37,7 +40,7 @@ struct Fast {                              // модели из APK, грузя�
     // То же, но спорные случаи между казахским и русским решает сам текст: казахский пакет понимает оба языка,
     // и в казахской речи он пишет ә, ғ, қ, ң, ө, ұ, ү, і, а в русской нет
     std::string settle(const float * pcm, int n, const std::string & cand, float * p);
-    std::string once(const std::string & lang, const float * pcm, int n, int beam);
+    std::vector<Wd> once(const std::string & lang, const float * pcm, int n, int beam, const std::string & lex = "", float bias = 0);
     ~Fast();
 };
 
@@ -64,7 +67,6 @@ private:
     void emit(long a, long b, std::vector<Span> & out);
 };
 
-struct Wd { std::string t; int a, b; float p; };   // слово, миллисекунды от начала записи, уверенность
 struct Piece { long a, b; std::string lang, text; float p = 1; bool dirty = true, done = false; std::vector<Wd> ws; };
 
 // Расшифровка записи по мере поступления звука
@@ -93,7 +95,10 @@ struct Live {
     Gain gain; Fast & f; whisper_vad_context * v; std::string mode, cand, lang;
     tinyasr_session * s = nullptr;
     std::vector<float> turn; long turn0 = 0, sess0 = 0, now = 0;  // звук, ещё не ставший готовым текстом
-    std::string commit, partial;
+    // Готовая фраза: что услышал движок и что получилось со словарём (для мягкого словаря; решает приложение)
+    struct Said { std::vector<Wd> w, x; };
+    std::vector<Said> commit; std::vector<Wd> partial;
+    std::string soft; float soft_bias = 0;
     float level = 0, lang_p = 0;
     std::string lex; float bias = 0;
     bool low;
@@ -107,10 +112,10 @@ struct Live {
 private:
     void open(long at);
     void take(const char * json);
-    void add(const std::string & w);
+    void add(const std::vector<Wd> & w, long a, long b);
     void hear(const float * x, int n);
     void check();
-    std::string whole(const std::string & lang, long a, long b);
+    std::vector<Wd> whole(const std::string & lang, long a, long b);
 };
 
 std::string esc(const std::string & s);

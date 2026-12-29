@@ -1,0 +1,30 @@
+name: Цена молчания
+on: { push: { branches: [soz-bench], paths: ['go/blank'] } }
+permissions: { contents: write }
+jobs:
+  run:
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3], kind: [file, live, exact] } }
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    name: "${{ matrix.kind }}-${{ matrix.part }}"
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy scipy soundfile --break-system-packages && python3 bench/data2.py d | tail -1
+      - run: |
+          bash bench/build.sh TINY; mv t ty; bash bench/build.sh WHISPER; mv t wh; mv b wb
+          I="-Iwh/include -Iwh/ggml/include -Ity/include -Icpp"; T="-Wl,--start-group $(find wb -name 'lib*.a' | tr '\n' ' ') ty/target/release/libtinyasr.a -Wl,--end-group -lpthread -ldl -lm"
+          curl -sSfL -o vad https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v6.2.0.bin; K=${{ matrix.kind }}; P=${{ matrix.part }}; cp d/ref.tsv .
+          if [ $K = exact ]; then g++ -O2 -std=c++17 $I bench/e1w.cpp cpp/engine.cpp cpp/pipeline.cpp $T -o e1; ./e1 m vad d fast-$P.tsv $P 4; bash bench/build.sh GIGA; g++ -O2 -std=c++17 -It/include bench/e9.cpp -Wl,--start-group $(find b -name 'lib*.a') -Wl,--end-group -lpthread -ldl -lm -o e9
+            curl -sSfL -o model https://huggingface.co/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf; ./e9 model d fast-$P.tsv exact-$P.tsv
+          else g++ -O2 -std=c++17 $I bench/e8.cpp cpp/engine.cpp cpp/pipeline.cpp $T -o e8; [ $K = live ] && export LIVE=1; ./e8 m vad d $K-$P.jsonl $P 4; fi; ls -l
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "b-${{ matrix.kind }}-${{ matrix.part }}", path: "file-*.jsonl\nlive-*.jsonl\nexact-*.tsv\nref.tsv" }
+  save:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "b-*", merge-multiple: true, path: o }
+      - run: cd o && ls -l && git init -q -b soz-blank-out && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Цена молчания" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD

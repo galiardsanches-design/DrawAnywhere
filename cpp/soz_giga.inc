@@ -6,6 +6,7 @@ struct SozHyp { std::vector<int> tok, fr; std::vector<float> lp; float score = 0
 std::string soz_esc(const std::string & s) { std::string o; for (unsigned char c : s) { if (c == '"' || c == '\\') { o += '\\'; o += (char) c; } else if (c < 32) o += ' '; else o += (char) c; } return o; }
 }  // namespace
 
+float soz_blank_cost = 0;   // штраф за молчание: на живой речи луч слишком охотно пропускает слова
 std::string soz_decode(const HostDecoderWeights & host, const GigaamHParams & hp, const transcribe::Tokenizer & tk, const float * encoded, int T, const char * phrases, float bias, int beam, int n_alts) {
     const int H = hp.pred_hidden, D = hp.enc_d_model, J = hp.joint_hidden, N = hp.joint_n_classes, blank = N - 1;
     static const void * owner = nullptr; static soz::Pieces pc;
@@ -45,7 +46,7 @@ std::string soz_decode(const HostDecoderWeights & host, const GigaamHParams & hp
                     const float cut = m - 9;
                     for (int i = 0; i < blank; i++) if (lg[i] > cut) { float d = 0; if (!B.empty()) B.step(y.ctx, i, &d); cand.push_back({y.score + lg[i] - lse + d, lg[i] - lse - lnb, k, i}); }
                 }
-                SozHyp z2 = y; z2.score += lb; push(done, std::move(z2));
+                SozHyp z2 = y; z2.score += lb - soz_blank_cost; push(done, std::move(z2));
             }
             std::sort(done.begin(), done.end(), better); if ((int) done.size() > beam) done.resize(beam);
             const float floor = (int) done.size() == beam ? done.back().score : done[0].score - 12;
