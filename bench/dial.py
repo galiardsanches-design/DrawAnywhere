@@ -10,15 +10,31 @@ if sys.argv[1] == 'make':
             for m in t:
                 if m.isfile() and m.name.endswith('.wav') and len(P.get(lg, [])) < 160:
                     x, sr = sf.read(io.BytesIO(t.extractfile(m).read()), dtype='float32'); P.setdefault(lg, []).append((x / (np.abs(x).max() + 1e-6) * .5, g.get(os.path.basename(m.name), '?')))
+    import json, urllib.parse
+    q = 'https://datasets-server.huggingface.co/rows?dataset=' + urllib.parse.quote('Shirali/ISSAI_KSC_335RS_v_1_1', safe='') + '&config=default&split=test&length=20&offset='
+    seen = set()
+    for off in (50, 400, 900, 1500, 2100, 2700, 3100):
+        for r in json.loads(urllib.request.urlopen(q + str(off)).read())['rows']:
+            r = r['row']
+            if r['deviceID'] in seen: continue
+            x, sr = sf.read(io.BytesIO(urllib.request.urlopen(r['audio'][0]['src']).read()), dtype='float32')
+            if sr == 16000 and len(x) > 16000 * 5: seen.add(r['deviceID']); P.setdefault('ksc', []).append((x / (np.abs(x).max() + 1e-6) * .5, 'k'))
+    print('разных дикторов KSC', len(P['ksc']))
+    def speech(x): e = np.sqrt(np.convolve(x ** 2, np.ones(800) / 800, 'same')); return e > max(.004, e.max() * .06)
     def trim(x): e = np.convolve(x ** 2, np.ones(1600) / 1600, 'same'); k = np.where(e > e.max() * .003)[0]; return x[k[0]:k[-1]]
     n = 0; L = []
-    for lg in ('ru', 'kk', 'ru', 'en', 'kk', 'ru'):
+    for lg in ('ru', 'ksc', 'kk', 'ksc', 'en', 'ksc'):
         for S in (1, 2, 2, 2, 3, 3):
-            us = random.sample([p for p in P[lg] if len(p[0]) > 16000 * 8], S); parts = []
+            L0 = [p for p in P[lg] if len(p[0]) > 16000 * (5 if lg == 'ksc' else 8)]
+            if lg != 'ksc': S = min(S, 2)
+            while True:
+                us = random.sample(L0, S)
+                if lg == 'ksc' or S == 1 or us[0][1] != us[1][1]: break
+            parts = []
             for x, _ in us: x = trim(x); q = 3 if S < 3 else 2; parts.append([x[len(x) * i // q:len(x) * (i + 1) // q] for i in range(q)])
             out = []; ref = []; t = 0
             for r in range(len(parts[0])):
-                for s in range(S): z = np.zeros(int(16000 * random.uniform(.05, .7)), 'float32'); out += [z]; t += len(z); x = parts[s][r]; ref.append((t / 16, (t + len(x)) / 16, s + 1)); out.append(x); t += len(x)
+                for s in range(S): z = np.zeros(int(16000 * random.uniform(.05, .7)), 'float32'); out += [z]; t += len(z); x = parts[s][r]; v = speech(x).astype(int); e = np.flatnonzero(np.diff(np.concatenate([[0], v, [0]]))); ref += [((t + a) / 16, (t + b) / 16, s + 1) for a, b in zip(e[::2], e[1::2])]; out.append(x); t += len(x)
             y = np.concatenate(out + [np.zeros(8000, 'float32')]); 
             if n % 3 == 2: b = sosfilt(butter(2, [25, 400], 'bandpass', fs=16000, output='sos'), rng.standard_normal(len(y))); y = y + b / np.sqrt((b ** 2).mean()) * np.sqrt((y ** 2).mean()) / 10 ** .5
             i = f'{lg}{n}_{S}{"n" if n % 3 == 2 else ""}_{"".join(u[1][0] for u in us)}'; n += 1; sf.write(f'{d}/{i}.wav', np.clip(y, -1, 1), 16000, subtype='PCM_16'); L.append(i); open(f'{d}/{i}.ref', 'w').write('\n'.join('%d %d %d' % r for r in ref))
