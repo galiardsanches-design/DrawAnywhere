@@ -68,11 +68,11 @@ class Model(val id: String, val name: String, val hint: String, val path: String
 object Store {
     private const val HF = "https://huggingface.co"
     val giga = Model("giga", "Точный текст", "Русский, казахский и английский, даже вперемешку", "giga/gigaam-multilingual-v2-Q8_0.gguf",
-        "$HF/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf", 0L, "GIGA_SHA")
+        "$HF/handy-computer/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf", 827548800L, "7918692c4479aef98a73df426df7d0487919676880f5ce667d8c484413cfaf03")
     val whisper = Model("whisper", "Whisper", "Второе мнение для русского и английского", "whisper/ggml-large-v3-turbo-q8_0.bin",
         "$HF/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q8_0.bin", 874188075L, "317eb69c11673c9de1e1f0d459b253999804ec71ac4c23c17ecf5fbe24e259a1")
     val voices = Model("voices", "Кто говорит", "Разделяет запись по голосам, до восьми человек", "voices/nemotron3-diar-Q8_0.gguf",
-        "$HF/handy-computer/Nemotron-3-Diarization-gguf/resolve/main/Nemotron-3-Diarization-Q8_0.gguf", 0L, "8bb6dbb3de10c94f2b413e83e0219f6a7c4a86e3a9be3074e2b46e17b9770028")
+        "$HF/handy-computer/Nemotron-3-Diarization-gguf/resolve/main/Nemotron-3-Diarization-Q8_0.gguf", 108664384L, "8bb6dbb3de10c94f2b413e83e0219f6a7c4a86e3a9be3074e2b46e17b9770028")
     val all = listOf(giga, whisper, voices)
     val down get() = all.firstOrNull { it.going }
 

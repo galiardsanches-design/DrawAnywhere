@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
     internal fun store(n: Note, ext: String, times: Boolean) { out = bytes(n, ext, times); runCatching { write.launch(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime[ext]).putExtra(Intent.EXTRA_TITLE, name(n, ext))) } }
     internal fun send(n: Note, ext: String, times: Boolean) {
         val d = File(cacheDir, "out").apply { deleteRecursively(); mkdirs() }; val f = File(d, name(n, ext)); f.writeBytes(bytes(n, ext, times)); val u = FileProvider.getUriForFile(this, "app.soz.files", f)
-        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(mime[ext]).putExtra(Intent.EXTRA_STREAM, u).setClipData(ClipData.newRawUri("", u)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null))
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType(mime[ext]).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).apply { clipData = ClipData.newRawUri("", u) }, null))
     }
 
     // ---------- подписи
