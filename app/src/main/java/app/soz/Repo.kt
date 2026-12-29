@@ -6,8 +6,9 @@ import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.Executors
 
-/** Слово: время в миллисекундах от начала записи, уверенность движка, запасные варианты. ok — проверено человеком. */
-data class Word(val t: String, val a: Int, val b: Int, val p: Float = 1f, val alt: List<String> = emptyList(), val ok: Boolean = false)
+/** Слово: время в миллисекундах от начала записи, уверенность движка, запасные варианты. ok — проверено человеком, tip — первый вариант советует ИИ,
+ *  ad — насколько каждый вариант движок слышал хуже (только пока идёт работа, в файл не пишется). */
+data class Word(val t: String, val a: Int, val b: Int, val p: Float = 1f, val alt: List<String> = emptyList(), val ok: Boolean = false, val tip: Boolean = false, val ad: List<Float> = emptyList())
 
 /** Кусок речи. a и b — отсчёты 16 кГц. eng: t — быстрый движок, w — Whisper, g — GigaAM. spk — кто говорит (0 — не делили). */
 data class Piece(
@@ -88,7 +89,7 @@ object Repo {
         .put("draft", n.draft).put("st", n.st.name).put("err", n.err).put("title", n.title).put("folder", n.folder)
         .put("who", JSONObject().apply { n.who.forEach { (k, v) -> put(k.toString(), v) } }).put("from", JSONArray(n.from))
         .put("pieces", JSONArray().apply { n.pieces.forEach { x -> put(JSONObject().put("a", x.a).put("b", x.b).put("l", x.lang).put("t", x.text).put("w", x.whisper).put("e", x.eng.toString()).put("s", x.spk).put("h", x.edited).put("o", x.orig)
-            .put("ws", JSONArray().apply { x.words.forEach { w -> put(JSONArray().put(w.t).put(w.a).put(w.b).put((w.p * 1000).toInt()).put(if (w.ok) 1 else 0).apply { w.alt.forEach { put(it) } }) } })) } })
+            .put("ws", JSONArray().apply { x.words.forEach { w -> put(JSONArray().put(w.t).put(w.a).put(w.b).put((w.p * 1000).toInt()).put(if (w.ok) 1 else if (w.tip) 2 else 0).apply { w.alt.forEach { put(it) } }) } })) } })
 
     /** Читает и записи версии 1.0: чего в них нет, то пусто */
     fun read(j: JSONObject): Note {
@@ -97,7 +98,7 @@ object Repo {
             List(a.length()) { a.getJSONObject(it).run {
                 val w = optJSONArray("ws")
                 Piece(getLong("a"), getLong("b"), getString("l"), getString("t"), optString("e").firstOrNull() ?: if (optBoolean("w")) 'w' else 't', true,
-                    if (w == null) emptyList() else List(w.length()) { k -> w.getJSONArray(k).run { Word(getString(0), getInt(1), getInt(2), getInt(3) / 1000f, List(length() - 5) { q -> getString(5 + q) }, getInt(4) == 1) } },
+                    if (w == null) emptyList() else List(w.length()) { k -> w.getJSONArray(k).run { Word(getString(0), getInt(1), getInt(2), getInt(3) / 1000f, List(length() - 5) { q -> getString(5 + q) }, getInt(4) == 1, getInt(4) == 2) } },
                     optInt("s"), optBoolean("h"), optString("o"))
             } },
             j.getString("draft"), St.valueOf(j.getString("st")), 0f, j.getString("err"), j.optString("title"), j.optString("folder"),

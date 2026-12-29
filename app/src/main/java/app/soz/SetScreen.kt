@@ -48,6 +48,7 @@ import kotlin.math.roundToInt
         Mod(Store.giga, "") { var on by remember { mutableStateOf(App.exact) }; Switch("Уточнять записи", "", on) { on = !on; App.exact = on } }
         Mod(Store.whisper, if (g is Model.S.Have) "Точный текст ошибается реже, поэтому Whisper можно не держать. " else "") { var on by remember { mutableStateOf(App.best) }; Switch("Максимум точности", "Whisper слушает вторым и отмечает места, где услышал иначе. Дольше, сам текст не меняет.", on) { on = !on; App.best = on } }
         Mod(Store.voices, "") { var on by remember { mutableStateOf(App.split) }; Switch("Делить каждую запись", "Иначе раздели нужную сам, кнопка «Ещё» в записи.", on) { on = !on; App.split = on } }
+        Mod(Store.llm, "") { var on by remember { mutableStateOf(App.ai) }; Switch("Советовать замены", "Сам ничего не меняет. Совет появится, если коснуться отмеченного слова.", on) { on = !on; App.ai = on } }
         Block {
             val n by Lex.words.collectAsStateWithLifecycle()
             T("Словарь", 17.sp, FontWeight.SemiBold); Spacer(Modifier.height(6.dp)); T(if (n.isEmpty()) "Имена, марки машин, термины: движки будут слышать их увереннее." else "Своих слов: ${n.size}. Исправленные слова попадают сюда сами.", 14.sp, c = C.dim, lh = 21.sp); Spacer(Modifier.height(16.dp)); Pill("Открыть словарь", R.drawable.i_book, bg = C.line, fg = C.ink) { screen = "lex" }

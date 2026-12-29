@@ -95,9 +95,9 @@ import kotlinx.coroutines.delay
         // Слово: послушать, выбрать другое, вписать своё
         Sheet(sel != null, { sel = null; pl.pause() }) { val t = last; if (t != null) {
             var own by remember(t) { mutableStateOf("") }
-            Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { T(t.w.t.trim { !it.isLetterOrDigit() }.ifEmpty { t.w.t }, 26.sp, FontWeight.Bold, lines = 2); if (t.w.unsure) T("Здесь я не уверен", 13.sp, c = C.dim) }; Round(R.drawable.i_play, "Послушать слово", 52.dp, bg = C.hot, tint = Color.White) { pl.from(t.w.a - 250L, t.w.b + 250L) } }
+            Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { T(t.w.t.trim { !it.isLetterOrDigit() }.ifEmpty { t.w.t }, 26.sp, FontWeight.Bold, lines = 2); if (t.w.unsure) T(if (t.w.tip && t.w.alt.isNotEmpty()) "Похоже, здесь «${t.w.alt[0]}»" else "Здесь я не уверен", 13.sp, c = C.dim) }; Round(R.drawable.i_play, "Послушать слово", 52.dp, bg = C.hot, tint = Color.White) { pl.from(t.w.a - 250L, t.w.b + 250L) } }
             val opts = remember(t) { (t.w.alt + Lex.near(t.w.t)).distinctBy { Txt.norm(it) }.filter { Txt.norm(it) != Txt.norm(t.w.t) }.take(5) }
-            if (opts.isNotEmpty()) { Spacer(Modifier.height(16.dp)); Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { opts.forEach { o -> Chip(o, bg = C.line) { fix(t, o) } } } }
+            if (opts.isNotEmpty()) { Spacer(Modifier.height(16.dp)); Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { opts.forEachIndexed { i, o -> Chip(o, i == 0 && t.w.tip, bg = C.line) { fix(t, o) } } } }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth().clip(CircleShape).background(C.line).padding(start = 20.dp, end = 6.dp).height(52.dp), verticalAlignment = Alignment.CenterVertically) { Field(own, "Другое слово", Modifier.weight(1f), done = { if (own.isNotBlank()) fix(t, own) }) { own = it }; Round(R.drawable.i_check, "Заменить слово", 40.dp, bg = C.ink, tint = C.inv) { if (own.isNotBlank()) fix(t, own) else { Edit.ok(id, t.piece, t.word); sel = null } } }
             Spacer(Modifier.height(8.dp))

@@ -6,7 +6,7 @@ import kotlin.math.pow
 
 /** Что услышали движки: сводим в слова с временем, уверенностью и вариантами */
 object Heard {
-    private fun MutableList<String>.offer(like: String, w: String) { val n = Txt.norm(w); if (n.isNotEmpty() && n != Txt.norm(like) && none { Txt.norm(it) == n } && size < 4) add(w.trim { !it.isLetterOrDigit() }) }
+    private fun MutableList<String>.offer(like: String, w: String): Boolean { val n = Txt.norm(w); return n.isNotEmpty() && n != Txt.norm(like) && none { Txt.norm(it) == n } && size < 4 && add(w.trim { !it.isLetterOrDigit() }) }
 
     /** Второй движок услышал то же — уверенности больше, другое — меньше, а его слово становится вариантом */
     fun second(l: List<Word>, other: List<Word>, yes: Float, no: Float): List<Word> {
@@ -25,13 +25,13 @@ object Heard {
 
     /** GigaAM: слова с точным временем и несколько прочтений всей фразы */
     fun exact(r: JSONObject, at: Int, old: List<Word>): List<Word> {
-        val l = words(r.getJSONArray("words"), at); if (l.isEmpty()) return l; val v = l.map { it.alt.toMutableList() }; val al = r.optJSONArray("alts") ?: JSONArray()
-        for (k in 0 until al.length()) { val x = al.getJSONObject(k); if (x.optDouble("d") > 6) continue; val t = words(x.getJSONArray("words"), 0).map { it.t }
-            for ((i, j) in Txt.align(l.map { Txt.norm(it.t) }, t.map { Txt.norm(it) })) if (i >= 0 && j >= 0) v[i].offer(l[i].t, t[j]) }
+        val l = words(r.getJSONArray("words"), at); if (l.isEmpty()) return l; val v = l.map { it.alt.toMutableList() }; val ad = l.map { ArrayList<Float>() }; val al = r.optJSONArray("alts") ?: JSONArray()
+        for (k in 0 until al.length()) { val x = al.getJSONObject(k); val d = x.optDouble("d").toFloat(); val t = words(x.getJSONArray("words"), 0).map { it.t }
+            for ((i, j) in Txt.align(l.map { Txt.norm(it.t) }, t.map { Txt.norm(it) })) if (i >= 0 && j >= 0 && v[i].offer(l[i].t, t[j])) ad[i] += d }
         // Быстрый движок слышит хуже, поэтому на уверенность не влияет, но его слово идёт в варианты
         if (old.isNotEmpty()) for ((i, j) in Txt.align(l.map { Txt.norm(it.t) }, old.map { Txt.norm(it.t) })) if (i >= 0 && j >= 0 && Txt.far(l[i].t, old[j].t) < .7f) v[i].offer(l[i].t, old[j].t)
         // Этот движок почти всегда уверен больше чем на 0,95: растягиваем шкалу, чтобы порог был общий
-        return l.mapIndexed { i, w -> w.copy(p = w.p.pow(11.6f), alt = v[i]) }.map { w -> if (w.p < Lex.LIMIT) { val a = w.alt.toMutableList(); Lex.near(w.t).forEach { a.offer(w.t, it) }; w.copy(alt = a) } else w }
+        return l.mapIndexed { i, w -> w.copy(p = w.p.pow(11.6f), alt = v[i], ad = ad[i]) }.map { w -> if (w.p < Lex.LIMIT) { val a = w.alt.toMutableList(); Lex.near(w.t).forEach { a.offer(w.t, it) }; w.copy(alt = a) } else w }
     }
 
     /** Whisper: своё время слов он знает плохо, берём его у прежнего текста. Если точный текст уже есть, Whisper только второе мнение. */

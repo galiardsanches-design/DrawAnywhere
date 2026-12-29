@@ -126,6 +126,14 @@ class FlowTest {
         val l = Repo.notes.value.filter { it.st == St.DONE && it.ms in 1..100000 }.take(2); val id = Engine.join(l.map { it.id }); val n = ready(id, 60); say("соединено: ${n.ms} мс из ${l.map { it.ms }}"); assertTrue(n.ms >= l.sumOf { it.ms }); assertTrue(l.all { x -> x.shown.first().text.take(12) in n.text }); assertTrue(Repo.audio(n).length() > 100000)
     }
 
+    /** ИИ для слов: настоящая модель, выбор из двух услышанных вариантов */
+    @Test fun k_llm() {
+        Store.llm.start(); assertNotNull("${Store.llm.state.value}", wait(400) { Store.llm.state.value as? Model.S.Have }); Heavy.drop()
+        assertTrue(Llm.load(Store.llm.file.path.toByteArray(), 4)); fun b(s: String) = s.toByteArray(); val t = System.nanoTime()
+        val s = Llm.score(b("Сам автомобиль убрали с места происшествия в тот же день примерно в 12 часов по"), arrayOf(b(" гримвичу."), b(" Гринвичу.")), b(""), false)!!; say("ИИ: гримвичу ${s[0]}, Гринвичу ${s[1]}, ${(System.nanoTime() - t) / 1_000_000} мс"); assertTrue(s[1] > s[0]); Llm.free()
+        val w = Word("по", 0, 10, .3f, listOf("на"), tip = true); val n = Note("x", 0, "", "file", "x", pieces = listOf(Piece(0, 1, "ru", "по", words = listOf(w)))); assertTrue(Repo.read(Repo.write(n)).pieces[0].words[0].tip)
+    }
+
     /** Файлы версии 1.0 читаются как есть */
     @Test fun l_old() {
         val j = org.json.JSONObject("""{"id":"old1","at":1767000000000,"name":"PTT-1.opus","kind":"voice","file":"old1.a","ms":4000,"mode":"auto","draft":"","st":"DONE","err":"","pieces":[{"a":0,"b":64000,"l":"ru","t":"Старая запись осталась на месте.","w":true}]}""")

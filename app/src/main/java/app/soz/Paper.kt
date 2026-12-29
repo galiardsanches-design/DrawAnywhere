@@ -52,7 +52,7 @@ class Tok(val piece: Int, val word: Int, val w: Word, val s: Int, val e: Int)
     BasicText(text, Modifier.fillMaxWidth().semantics { contentDescription = text.text }.pointerInput(toks) { detectTapGestures(onTap = { hit(it)?.let(tap) }, onLongPress = { hit(it)?.let(hold) }) }.drawBehind {
         val l = lay ?: return@drawBehind; if (l.layoutInput.text.text != text.text) return@drawBehind
         if (seen > 0.01f && box.value != Rect.Zero) { val r = box.value.inflate(3.dp.toPx()); drawRoundRect(c.hot.copy(alpha = .22f * seen), r.topLeft, r.size, CornerRadius(8.dp.toPx())) }
-        if (marks) toks.forEach { t -> if (t.w.unsure) { val r = l.span(t); val y = r.bottom - 1.dp.toPx(); drawLine(c.hot.copy(alpha = .85f), Offset(r.left + 1, y), Offset(r.right - 1, y), 1.8.dp.toPx(), StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(.1f, 4.4.dp.toPx()))) } }
+        if (marks) toks.forEach { t -> if (t.w.unsure) { val r = l.span(t); val y = r.bottom - 1.dp.toPx(); drawLine(c.hot.copy(alpha = .85f), Offset(r.left + 1, y), Offset(r.right - 1, y), 1.8.dp.toPx(), StrokeCap.Round, if (t.w.tip) null else PathEffect.dashPathEffect(floatArrayOf(.1f, 4.4.dp.toPx()))) } }
     }, TextStyle(color = c.ink.copy(alpha = al), fontSize = 18.sp, lineHeight = 30.sp, fontFamily = Mont), onTextLayout = { lay = it })
 }
 

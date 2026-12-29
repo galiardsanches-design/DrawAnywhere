@@ -1,2 +1,3 @@
 -keep class app.soz.Native { *; }
 -keep class app.soz.Exact { *; }
+-keep class app.soz.Llm { *; }

@@ -48,6 +48,7 @@ class App : Application() {
         /** Уточнять точным движком; слушать обоими; делить каждую запись по голосам */
         var exact: Boolean get() = prefs.getBoolean("exact", true); set(v) { prefs.edit().putBoolean("exact", v).apply() }
         var best: Boolean get() = prefs.getBoolean("best", false); set(v) { prefs.edit().putBoolean("best", v).apply() }
+        var ai: Boolean get() = prefs.getBoolean("ai", true); set(v) { prefs.edit().putBoolean("ai", v).apply() }
         var split: Boolean get() = prefs.getBoolean("split", false); set(v) { prefs.edit().putBoolean("split", v).apply() }
         var lastLang: String
             get() = prefs.getString("last", "ru")!!

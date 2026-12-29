@@ -111,7 +111,7 @@ object Engine {
         } finally { Native.fileFree(h) }
         if (!alive()) return
         App.speed("fast", work / 1e9, total / 16000.0)
-        val more = list.isNotEmpty() && (Heavy.exact || Heavy.second || App.split && Store.voices.have)
+        val more = list.isNotEmpty() && (Heavy.exact || Heavy.second || Heavy.tips || App.split && Store.voices.have)
         Repo.edit(id, true) { it.copy(st = if (more) St.QUEUE else St.DONE, p = 0f, ms = total / 16, pieces = if (more) list.toList() else tidy(list)) }
         if (more) refine(id) else { pcm(id).delete(); Alerts.done(id) }
     }
@@ -140,10 +140,11 @@ object Engine {
     private fun refine(id: String) = job(slow, id) { alive ->
         try {
             val n = Repo.get(id) ?: return@job; Repo.edit(id) { it.copy(st = St.WHISPER, p = 0f) }
-            val first = n.pieces; val steps = listOf(Heavy.exact, Heavy.second, App.split && Store.voices.have).count { it }; var step = 0
+            val first = n.pieces; val steps = listOf(Heavy.exact, Heavy.second, Heavy.tips, App.split && Store.voices.have).count { it }; var step = 0
             RandomAccessFile(sound(id), "r").use { f ->
                 if (Heavy.exact) { exact(id, f, first, n.mode, alive) { p -> Repo.edit(id) { it.copy(p = (step + p) / steps) } }; step++ }
                 if (Heavy.second && alive()) { whisper(id, f, n.mode, alive) { p -> Repo.edit(id) { it.copy(p = (step + p) / steps) } }; step++ }
+                if (Heavy.tips && alive()) { tips(id, alive) { p -> Repo.edit(id) { it.copy(p = (step + p) / steps) } }; step++ }
                 if (App.split && Store.voices.have && alive()) split(id, f)
             }
         } finally {
@@ -179,6 +180,22 @@ object Engine {
             step((k + 1f) / gs.size)
         }
         App.speed("whisper", work, audio)
+    }
+
+    /** Языковая модель слов не придумывает: она выбирает из того, что услышал движок, и только советует. Текст не меняется. */
+    private fun tips(id: String, alive: () -> Boolean, step: (Float) -> Unit) {
+        val ps = Repo.get(id)?.pieces ?: return; val jobs = ps.indices.flatMap { k -> if (ps[k].edited || ps[k].lang !in Lex.TIPS) emptyList() else ps[k].words.indices.filter { ps[k].words[it].run { ad.isNotEmpty() && !ok } }.map { k to it } }; if (jobs.isEmpty()) return
+        val big = Heavy.llm() ?: return; val all = ps.map { it.text }
+        for ((n, j) in jobs.withIndex()) {
+            if (!alive()) return
+            val (k, i) = j; val w = ps[k].words[i]; val l = ps[k].words
+            val left = (all.subList(0, k).joinToString(" ").takeLast(400) + " " + l.subList(0, i).joinToString(" ") { it.t }).trim(); val right = (l.subList(i + 1, l.size).joinToString(" ") { it.t } + " " + (all.getOrNull(k + 1) ?: "")).trim().take(160)
+            val sp = if (left.isEmpty()) "" else " "; val c = (listOf(w.t) + w.alt.take(w.ad.size).map { Txt.dress(w.t, it) }).map { (sp + it).toByteArray() }.toTypedArray()
+            val s = Llm.score(left.toByteArray(), c, (if (right.isEmpty()) "" else " $right").toByteArray(), big) ?: return
+            val q = (1 until s.size).maxByOrNull { s[it] - s[0] + w.ad[it - 1] } ?: continue
+            if (s[q] - s[0] + w.ad[q - 1] > .5f) Repo.edit(id) { x -> x.copy(pieces = x.pieces.mapIndexed { a, y -> if (a != k || y.edited) y else y.copy(words = y.words.mapIndexed { b, v -> if (b == i && v.t == w.t) v.copy(p = minOf(v.p, .5f), tip = true, alt = listOf(w.alt[q - 1]) + (v.alt - w.alt[q - 1])) else v }) }) }
+            step((n + 1f) / jobs.size)
+        }
     }
 
     // ---------- голоса
@@ -270,6 +287,7 @@ object Heavy {
     val exact get() = Store.giga.have && App.exact
     /** Whisper нужен, если точнее ничего нет или просили максимум */
     val second get() = Store.whisper.have && App.best || Store.whisper.have && !exact
+    val tips get() = Store.llm.have && App.ai
     private var h = 0L; private var kind = ""; private var idle = 0
     var threads = 0; private set
 
@@ -278,11 +296,13 @@ object Heavy {
         if (kind != k) { release(); App.engine(); h = load(); if (h == 0L) return null; kind = k }
         return h
     }
-    private fun release() { if (h != 0L) when (kind) { "w" -> Native.wFree(h); "g" -> Exact.free(h); "v" -> Exact.quiet(h) }; h = 0L; kind = "" }
+    private fun release() { if (h != 0L) when (kind) { "w" -> Native.wFree(h); "g" -> Exact.free(h); "v" -> Exact.quiet(h); "l" -> Llm.free() }; h = 0L; kind = "" }
     fun whisper() = take("w") { Native.wLoad(Store.whisper.file.path).also { x -> if (x != 0L) { threads = App.prefs.getInt("threads", 0); if (threads == 0) { threads = Native.wTune(x); App.prefs.edit().putInt("threads", threads).apply() } } } }
     fun giga() = take("g") { val t = App.prefs.getInt("gthreads", 0); Exact.load(Store.giga.file.path, t).also { x -> if (x != 0L && t == 0) App.prefs.edit().putInt("gthreads", Exact.tune(x)).apply() } }
     fun voices() = take("v") { Exact.voices(Store.voices.file.path, kotlin.math.abs(App.prefs.getInt("gthreads", 4)).coerceAtLeast(2)) }
-    fun cancel() { Native.wCancel(true); Exact.stop(true) }
+    /** Ответ: стоит ли держаться быстрых ядер */
+    fun llm(): Boolean? { val t = App.prefs.getInt("gthreads", 4); return take("l") { if (Llm.load(Store.llm.file.path.toByteArray(), t)) 1L else 0L }?.let { t < 0 } }
+    fun cancel() { Native.wCancel(true); Exact.stop(true); if (kind == "l") Llm.stop() }
     /** Минуту без работы держим модель: вдруг придёт ещё одно голосовое */
     fun rest(free: () -> Boolean) { if (!free()) return; val k = idle; thread { Thread.sleep(60_000); synchronized(this) { if (k == idle) release() } } }
     @Synchronized fun drop() = release()
@@ -299,6 +319,15 @@ object Exact {
     external fun split(h: Long, x: FloatArray): IntArray?
     external fun quiet(h: Long)
     external fun stop(on: Boolean)
+}
+
+/** Маленькая языковая модель: третья библиотека */
+object Llm {
+    init { System.loadLibrary("sozllm") }
+    external fun load(path: ByteArray, threads: Int): Boolean
+    external fun score(left: ByteArray, cand: Array<ByteArray>, right: ByteArray, big: Boolean): FloatArray?
+    external fun stop()
+    external fun free()
 }
 
 /** Уведомление «Текст готов», когда приложение свёрнуто */
