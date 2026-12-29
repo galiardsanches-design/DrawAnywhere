@@ -336,7 +336,7 @@ object Exact {
     init { System.loadLibrary("exact") }
     external fun load(path: String, threads: Int): Long
     external fun tune(h: Long): Int
-    external fun run(h: Long, x: FloatArray, lang: String, lex: String, bias: Float, beam: Int, alts: Int): ByteArray
+    external fun run(h: Long, x: FloatArray, lang: String, lex: String, bias: Float, soft: Boolean, beam: Int, alts: Int): ByteArray
     external fun free(h: Long)
     external fun voices(path: String, threads: Int): Long
     external fun split(h: Long, x: FloatArray): IntArray?

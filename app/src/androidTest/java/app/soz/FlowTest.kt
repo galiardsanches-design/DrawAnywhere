@@ -156,6 +156,27 @@ class FlowTest {
         assertNotNull(wait(5) { nm.activeNotifications.firstOrNull { it.id == 2 } }); dev.openNotification(); val ids = { nm.activeNotifications.joinToString { "${it.id}/${it.notification.channelId}/${it.notification.extras.getString("android.title")}" } }; for (k in 1..6) { Thread.sleep(500); say("шторка $k: [${ids()}] на экране=${MainActivity.seen} заголовок=${dev.hasObject(By.text("Текст готов"))}") }; shot("27-ready"); assertTrue(dev.hasObject(By.textContains("Текст готов"))); dev.pressBack(); home(); Thread.sleep(500); assertTrue(nm.activeNotifications.none { it.id == 2 })
     }
 
+    /** Диктовка без экрана и быстрее настоящего времени */
+    private fun dictate(f: String): String {
+        val b = ins.context.assets.open(f).readBytes(); val s = ByteBuffer.wrap(b, 44, b.size - 44).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer(); val o = StringBuilder(); val end = java.util.concurrent.CountDownLatch(1)
+        val d = Dictation("auto", null, { c, _, _ -> if (c.isNotBlank()) o.append(c).append(' ') }, { end.countDown() })
+        d.start { _, out -> while (s.hasRemaining()) { val x = ShortArray(minOf(1600, s.remaining())); s.get(x); out(x) }; d.stop() }; assertTrue(end.await(200, java.util.concurrent.TimeUnit.SECONDS)); return o.toString().trim()
+    }
+
+    /** Правка: общий выключатель, словарь в трёх положениях, числа; в записи и в диктовке */
+    @Test fun o_fix() {
+        Lex.add("Кобальт"); assertTrue(Fix.all); assertEquals(1, Fix.lex)
+        Fix.all = false; assertEquals("", Lex.lines()); assertFalse(Fix.doNum); assertFalse(Fix.doMarks); assertNull(Lex.learn("слово", "Кемпірқосақ")); val raw = dictate("mix.wav"); say("диктовка без правки: $raw")
+        Fix.all = true; Fix.lex = 1; val soft = dictate("mix.wav"); say("диктовка, словарь мягко: $soft"); Fix.lex = 2; say("диктовка, словарь сильно: ${dictate("mix.wav")}"); Fix.lex = 1
+        // В записи нет слов из словаря, значит, мягкий словарь ничего не должен тронуть
+        assertEquals(norm(raw).replace(Regex("[^\\p{L} ]"), ""), norm(soft).replace(Regex("[^\\p{L} ]"), "")); assertTrue("атмосфер" in norm(raw))
+        val w = "двадцать пять процентов".split(' ').map { Word(it, 0, 0) }; assertEquals("25%", Num.fix(w, "ru").joinToString(" ") { it.t })
+        home(); tap("Настройки"); Thread.sleep(500); shot("40-fix-on"); tap("Словарь: Выкл"); assertEquals(0, Fix.lex); shot("41-fix-lex-off"); tap("Словарь: Сильно"); assertEquals(2, Fix.lex); tap("Словарь: Мягко"); assertEquals(1, Fix.lex)
+        tap("Числа цифрами"); assertFalse(Fix.num); tap("Числа цифрами"); assertTrue(Fix.num); tap("Отмечать сомнительные слова"); assertFalse(Fix.doMarks); assertFalse(Fix.doTips); tap("Отмечать сомнительные слова")
+        tap("Правка текста"); assertFalse(Fix.all); assertFalse(App.prefs.getBoolean("fix", true)); shot("42-fix-off"); tap("Правка текста"); assertTrue(Fix.all); val was = Fix.exact; tap("Точная расшифровка"); say("точная: $was → ${Fix.exact}"); Fix.exact = true
+        dev.swipe(dev.displayWidth / 2, dev.displayHeight * 4 / 5, dev.displayWidth / 2, dev.displayHeight / 5, 30); Thread.sleep(900); shot("43-fix-more"); dev.pressBack(); Thread.sleep(600); Lex.drop("Кобальт")
+    }
+
     @Test fun n_screens() {
         val l = Repo.notes.value; Repo.edit(l[0].id, true) { it.copy(title = "Урок: перекрёстки", folder = "Уроки") }; Repo.edit(l[1].id, true) { it.copy(folder = "Клиенты") }
         home(); Thread.sleep(900); shot("11-home"); tap("Поиск"); val f = dev.wait(Until.findObject(By.clazz("android.widget.EditText")), 5000); f.text = "атмосф"; Thread.sleep(900); shot("15-search"); assertNotNull(dev.findObject(By.descStartsWith("Запись:"))); tap("Закрыть поиск")
