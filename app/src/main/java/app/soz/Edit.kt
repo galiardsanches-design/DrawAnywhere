@@ -24,11 +24,13 @@ object Edit {
         val n = Repo.get(id) ?: return null; val ps = idx.mapNotNull { n.pieces.getOrNull(it) }; if (ps.isEmpty()) return null; val old = ps.flatMap { words(it) }; val was = old.joinToString(" ") { it.t }
         val clean = text.replace('\n', ' ').trim().replace(Regex("\\s+"), " "); if (clean == was) return null
         val w = Txt.retime(old, clean, (ps.first().a / 16).toInt(), (ps.last().b / 16).toInt()); val nw = clean.split(' ')
-        val got = ArrayList<String>(); for ((i, j) in Txt.align(old.map { Txt.norm(it.t) }, nw.map { Txt.norm(it) })) if (i >= 0 && j >= 0 && got.size < 8) Lex.learn(old[i].t, nw[j])?.let { got += it }
-        val one = ps.first().copy(b = ps.last().b).with(w, true).let { if (it.orig.isEmpty() || ps.size > 1) it.copy(orig = was) else it }
+        val al = Txt.align(old.map { Txt.norm(it.t) }, nw.map { Txt.norm(it) }); val ch = al.count { (i, j) -> i < 0 || j < 0 || Txt.norm(old[i].t) != Txt.norm(nw[j]) }
+        // Абзац переписан, а не поправлен: учиться тут нечему
+        val got = ArrayList<String>(); if (ch <= maxOf(3, old.size * 3 / 10)) for ((i, j) in al) if (i >= 0 && j >= 0 && got.size < 8) Lex.learn(old[i].t, nw[j])?.let { got += it }
+        val one = ps.first().copy(b = ps.last().b, end = true).with(w, true).let { if (it.orig.isEmpty() || ps.size > 1) it.copy(orig = was) else it }
         val pieces = put(id) { l -> l.mapIndexedNotNull { i, y -> if (i == idx[0]) one else if (i in idx) null else y } }
         return Done(got.joinToString(", ").ifEmpty { null }, undo(id, pieces, got))
     }
     /** Вернуть то, что услышал движок */
-    fun back(id: String, idx: List<Int>): Done { val was = put(id) { l -> l.mapIndexed { i, y -> if (i in idx && y.edited && y.orig.isNotEmpty()) y.copy(text = y.orig, words = Export.spread(y.copy(text = y.orig)), edited = false, orig = "") else y } }; return Done(null, undo(id, was, emptyList())) }
+    fun back(id: String, idx: List<Int>): Done { val was = put(id) { l -> l.mapIndexed { i, y -> if (i in idx && y.edited && y.orig.isNotEmpty()) y.copy(text = y.orig, words = Export.spread(y.copy(text = y.orig)), edited = false, orig = "", end = false) else y } }; return Done(null, undo(id, was, emptyList())) }
 }

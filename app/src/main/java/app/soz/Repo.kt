@@ -14,6 +14,8 @@ data class Word(val t: String, val a: Int, val b: Int, val p: Float = 1f, val al
 data class Piece(
     val a: Long, val b: Long, val lang: String, val text: String, val eng: Char = 't', val done: Boolean = true,
     val words: List<Word> = emptyList(), val spk: Int = 0, val edited: Boolean = false, val orig: String = "",
+    /** Конец абзаца, который поставил человек */
+    val end: Boolean = false,
 ) {
     val whisper get() = eng == 'w'
     val exact get() = eng != 't'
@@ -22,7 +24,7 @@ data class Piece(
 }
 
 /** Новый абзац: другой голос, долгая пауза, длинный текст или другой язык с новой фразы. Русское слово посреди казахской фразы абзац не рвёт. */
-fun fresh(l: Piece, x: Piece, len: Int) = x.spk != l.spk || x.a - l.b > 32000 || (l.text.trimEnd().lastOrNull() ?: '.') in ".!?…»\"" && (x.lang != l.lang || len > 700) || len > 1600
+fun fresh(l: Piece, x: Piece, len: Int) = l.end || x.spk != l.spk || x.a - l.b > 32000 || (l.text.trimEnd().lastOrNull() ?: '.') in ".!?…»\"" && (x.lang != l.lang || len > 700) || len > 1600
 
 enum class St { LOAD, FAST, QUEUE, WHISPER, DONE, ERROR }
 
@@ -88,7 +90,7 @@ object Repo {
     fun write(n: Note) = JSONObject().put("id", n.id).put("at", n.at).put("name", n.name).put("kind", n.kind).put("file", n.file).put("ms", n.ms).put("mode", n.mode)
         .put("draft", n.draft).put("st", n.st.name).put("err", n.err).put("title", n.title).put("folder", n.folder)
         .put("who", JSONObject().apply { n.who.forEach { (k, v) -> put(k.toString(), v) } }).put("from", JSONArray(n.from))
-        .put("pieces", JSONArray().apply { n.pieces.forEach { x -> put(JSONObject().put("a", x.a).put("b", x.b).put("l", x.lang).put("t", x.text).put("w", x.whisper).put("e", x.eng.toString()).put("s", x.spk).put("h", x.edited).put("o", x.orig)
+        .put("pieces", JSONArray().apply { n.pieces.forEach { x -> put(JSONObject().put("a", x.a).put("b", x.b).put("l", x.lang).put("t", x.text).put("w", x.whisper).put("e", x.eng.toString()).put("s", x.spk).put("h", x.edited).put("o", x.orig).put("z", x.end)
             .put("ws", JSONArray().apply { x.words.forEach { w -> put(JSONArray().put(w.t).put(w.a).put(w.b).put((w.p * 1000).toInt()).put(if (w.ok) 1 else if (w.tip) 2 else 0).apply { w.alt.forEach { put(it) } }) } })) } })
 
     /** Читает и записи версии 1.0: чего в них нет, то пусто */
@@ -99,7 +101,7 @@ object Repo {
                 val w = optJSONArray("ws")
                 Piece(getLong("a"), getLong("b"), getString("l"), getString("t"), optString("e").firstOrNull() ?: if (optBoolean("w")) 'w' else 't', true,
                     if (w == null) emptyList() else List(w.length()) { k -> w.getJSONArray(k).run { Word(getString(0), getInt(1), getInt(2), getInt(3) / 1000f, List(length() - 5) { q -> getString(5 + q) }, getInt(4) == 1, getInt(4) == 2) } },
-                    optInt("s"), optBoolean("h"), optString("o"))
+                    optInt("s"), optBoolean("h"), optString("o"), optBoolean("z"))
             } },
             j.getString("draft"), St.valueOf(j.getString("st")), 0f, j.getString("err"), j.optString("title"), j.optString("folder"),
             j.optJSONObject("who")?.let { w -> w.keys().asSequence().associate { it.toInt() to w.getString(it) } } ?: emptyMap(),
