@@ -73,7 +73,7 @@ import kotlin.math.roundToInt
             T("Скорость на этом телефоне", 17.sp, FontWeight.SemiBold); Spacer(Modifier.height(10.dp))
             sp.forEach { (k, n) -> val r = App.rtf(k); Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), Arrangement.SpaceBetween) { T(n, 14.sp, c = C.dim); T(if (k == "live") (if (r < .9f) "успевает за речью" else "отстаёт от речи") else "минута за ${(r * 60).roundToInt().coerceAtLeast(1)} с", 14.sp, FontWeight.SemiBold, tnum = true) } }
         }
-        T("Версия ${packageManager.getPackageInfo(packageName, 0).versionName}. Внутри TinyASR (GPL-3.0), GigaAM (MIT), Whisper (OpenAI, MIT), Nemotron Diarization (OpenMDW), whisper.cpp и transcribe.cpp (MIT), Silero VAD (MIT). Из-за TinyASR приложение распространяется по GPL-3.0: если отдаёшь его другим, открой исходный код.", 12.sp, c = C.dim, lh = 18.sp, m = Modifier.padding(6.dp, 10.dp))
+        T("Версия ${packageManager.getPackageInfo(packageName, 0).versionName}. Внутри TinyASR (GPL-3.0), GigaAM (MIT), Whisper (OpenAI, MIT), Nemotron Diarization (OpenMDW), Qwen (Apache-2.0), whisper.cpp, transcribe.cpp и llama.cpp (MIT), Silero VAD (MIT). Из-за TinyASR приложение распространяется по GPL-3.0: если отдаёшь его другим, открой исходный код.", 12.sp, c = C.dim, lh = 18.sp, m = Modifier.padding(6.dp, 10.dp))
     }
 }
 

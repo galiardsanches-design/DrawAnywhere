@@ -54,7 +54,7 @@ object Heard {
             for (i in 1 until k.size - 1) if (k[i] != k[i - 1] && k[i - 1] == k[i + 1] && p.words[i].b - p.words[i].a < 700) k[i] = k[i - 1]
             var i = 0; while (i < k.size) { var j = i; while (j + 1 < k.size && k[j + 1] == k[i]) j++
                 if (i == 0 && j == k.size - 1) out += p.copy(spk = k[0])
-                else { val w = p.words.subList(i, j + 1).toList(); out += p.copy(a = if (i == 0) p.a else w[0].a * 16L, b = if (j == k.size - 1) p.b else w.last().b * 16L, words = w, text = w.joinToString(" ") { it.t }, spk = k[i]) }
+                else { val w = p.words.subList(i, j + 1).toList(); out += p.copy(a = if (i == 0) p.a else w[0].a * 16L, b = if (j == k.size - 1) p.b else w.last().b * 16L, words = w, text = w.joinToString(" ") { it.t }, spk = k[i], end = p.end && j == k.size - 1) }
                 i = j + 1 }
         }
         out.sortBy { it.a }; val said = out.filter { it.text.isNotBlank() }; said.forEach { if (it.spk !in num) num[it.spk] = num.size + 1 }
