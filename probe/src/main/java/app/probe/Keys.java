@@ -54,9 +54,9 @@ public class Keys extends InputMethodService {
         if (i.hasExtra("lang")) q.putExtra(RecognizerIntent.EXTRA_LANGUAGE, i.getStringExtra("lang"));
         if (i.hasExtra("hush")) q.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, i.getIntExtra("hush", 0));
         if (i.hasExtra("file")) try {
-            final ParcelFileDescriptor[] p = ParcelFileDescriptor.createPipe(); final InputStream f = getAssets().open(i.getStringExtra("file")); final boolean fast = i.getBooleanExtra("fast", false); f.skip(44);
+            final ParcelFileDescriptor[] p = ParcelFileDescriptor.createPipe(); final InputStream f = getAssets().open(i.getStringExtra("file")); final int gap = i.getIntExtra("gap", 0); final boolean fast = i.getBooleanExtra("fast", false); f.skip(44);
             q.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, p[0]).putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1).putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, 2).putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, 16000);
-            new Thread(new Runnable() { public void run() { try { OutputStream o = new ParcelFileDescriptor.AutoCloseOutputStream(p[1]); byte[] d = new byte[3200]; for (int k; (k = f.read(d)) > 0; ) { o.write(d, 0, k); if (!fast) Thread.sleep(100); } o.close(); log(n + " звук отдан"); } catch (Exception e) { log(n + " труба: " + e); } } }).start();
+            new Thread(new Runnable() { public void run() { try { OutputStream o = new ParcelFileDescriptor.AutoCloseOutputStream(p[1]); byte[] d = new byte[3200]; int m = 0; for (int k; (k = f.read(d)) > 0; ) { if (gap > 0 && ++m == gap * 10) for (int z = 0; z < 60; z++) { o.write(new byte[3200]); if (!fast) Thread.sleep(100); } o.write(d, 0, k); if (!fast) Thread.sleep(100); } o.close(); log(n + " звук отдан"); } catch (Exception e) { log(n + " труба: " + e); } } }).start();
             own[0] = p[0]; r.startListening(q); /* закрывать можно только после ответа: startListening отправляет трубу не сразу */ log(n + " startListening со своим звуком"); return;
         } catch (IOException e) { log("" + e); }
         r.startListening(q); log(n + " startListening");
