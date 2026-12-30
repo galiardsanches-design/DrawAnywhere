@@ -30,6 +30,8 @@
             <meta-data android:name="android.view.im" android:resource="@xml/ime"/>
         </service>
         <receiver android:name=".CopyReceiver" android:exported="false"/>
+        <!-- Скачанные модели для «Клавиатуры»: только чтение, только четыре файла (Models.kt). Модели открытые, поэтому без разрешения -->
+        <provider android:name=".Models" android:authorities="app.soz.models" android:exported="true" android:grantUriPermissions="false"/>
         <provider android:name="androidx.core.content.FileProvider" android:authorities="app.soz.files" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/files"/>
         </provider>

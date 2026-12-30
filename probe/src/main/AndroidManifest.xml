@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries><provider android:authorities="app.soz.models"/></queries>
+    <application android:label="Проба" android:theme="@android:style/Theme.Material.Light">
+        <activity android:name=".Main" android:exported="true" android:launchMode="singleTask"/>
+    </application>
+</manifest>

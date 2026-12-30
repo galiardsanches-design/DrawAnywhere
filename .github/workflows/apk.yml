@@ -10,7 +10,7 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
-      - run: python3 pins.py; gradle --no-daemon -q :app:compileReleaseKotlin :app:compileCheckAndroidTestKotlin 2>&1 | grep -v "^w:" | tee /tmp/k | tail -80; ! grep -qE "^e:|FAILED|went wrong" /tmp/k
+      - run: python3 pins.py; gradle --no-daemon -q :app:compileReleaseKotlin :app:compileCheckAndroidTestKotlin :probe:assembleDebug 2>&1 | grep -v "^w:" | tee /tmp/k | tail -80; ! grep -qE "^e:|FAILED|went wrong" /tmp/k
   arm:
     needs: kt
     runs-on: ubuntu-latest
@@ -62,6 +62,7 @@ jobs:
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
@@ -72,8 +73,11 @@ jobs:
       - run: python3 pins.py && bash fetch.sh x86_64-linux-android
       - run: |
           N=$(ls $ANDROID_HOME/ndk | sort -V | tail -1)
-          gradle --no-daemon -q -Pccache -Pabi=x86_64 -Pndk=$N :app:assembleRelease :app:assembleCheck :app:assembleCheckAndroidTest 2>&1 | grep -v "^w:" | tail -60; find app/build/outputs -name '*.apk' | xargs ls -l
+          gradle --no-daemon -q -Pccache -Pabi=x86_64 -Pndk=$N :probe:assembleDebug :app:assembleRelease :app:assembleCheck :app:assembleCheckAndroidTest 2>&1 | grep -v "^w:" | tail -60; find app/build/outputs -name '*.apk' | xargs ls -l
           test -f app/build/outputs/apk/check/app-check.apk
+          # Прошлая версия (1.2) той же сборкой: на неё потом ставится новая
+          mkdir /tmp/keep && cp -r app/build/outputs /tmp/keep/ && git checkout -q 070c2fe -- app/src/main app/build.gradle.kts && rm app/src/main/java/app/soz/Models.kt && gradle --no-daemon -q -Pccache -Pabi=x86_64 -Pndk=$N :app:assembleRelease 2>&1 | grep -v "^w:" | tail -20
+          cp app/build/outputs/apk/release/app-release-unsigned.apk /tmp/old.apk && rm -rf app/build/outputs && cp -r /tmp/keep/outputs app/build/ && git checkout -q HEAD -- . && ls -l /tmp/old.apk
       - name: Виртуальный телефон
         run: bash emu.sh
       - name: Отдать снимки

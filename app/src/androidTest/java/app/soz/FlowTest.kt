@@ -124,6 +124,21 @@ class FlowTest {
         home(); dev.wait(Until.findObject(By.descStartsWith("Запись:")), 8000).click(); Thread.sleep(1200); shot("26-voices"); dev.pressBack(); Thread.sleep(500)
     }
 
+    /** Вторая программа (probe) читает модель из «Сөз»; модель удаляют посреди чтения */
+    @Test fun p_share() {
+        var n = 0; sh("logcat -c -b main")
+        fun ask(what: String, id: String = "voices"): String { val k = ++n; sh("am start -W -n app.probe/.Main --es do $what --es id $id --ei n $k"); val r = wait(60) { sh("logcat -d -v raw -s PROBE").lines().firstOrNull { it.startsWith("$k ") } }; assertNotNull("$what молчит", r); say("проба $what: ${r!!.take(900)}"); return r.substringAfter(' ') }
+        val m = Store.voices; if (!m.have) { m.start(); assertNotNull(wait(300) { m.state.value as? Model.S.Have }) }
+        val l = ask("list").split(" | "); assertEquals("id,size,sha256,ready,version", l[0]); assertEquals(4, l.size - 1); assertTrue("voices,${m.size},${m.sha},1,4" in l)
+        val r = ask("read"); assertTrue(r, "read ${m.sha}" in r && "mmap ${m.sha}" in r && "размер ${m.size} ${m.size}" in r && "запись: отклонена" in r)
+        val d = ask("deny"); assertTrue(d, d.split(" ").all { it == "ok" })
+        val pid = ask("hold").substringAfter("держу "); ins.runOnMainSync { m.wipe() }; assertFalse(m.file.exists())
+        assertEquals("FileNotFoundException", ask("miss")); assertTrue(ask("list").contains("voices,${m.size},${m.sha},0,4"))
+        val c = ask("check"); assertTrue(c, "дочитано ${m.size} read ${m.sha} mmap ${m.sha} $pid" in c)
+        // Недокачанная и чужая по размеру не отдаются
+        File(m.file.path + ".part").writeBytes(ByteArray(1000)); assertEquals("FileNotFoundException", ask("miss")); m.file.writeBytes(ByteArray(1000)); assertEquals("FileNotFoundException", ask("miss")); ins.runOnMainSync { m.wipe() }
+    }
+
     @Test fun k_join() {
         val l = Repo.notes.value.filter { it.st == St.DONE && it.ms in 1..100000 }.take(2); val id = Engine.join(l.map { it.id }); val n = ready(id, 60); say("соединено: ${n.ms} мс из ${l.map { it.ms }}"); assertTrue(n.ms >= l.sumOf { it.ms }); assertTrue(l.all { x -> x.shown.first().text.take(12) in n.text }); assertTrue(Repo.audio(n).length() > 100000)
     }
