@@ -2,11 +2,11 @@
 # Проверка на виртуальном телефоне: 1080×2400, Android 14
 set -o pipefail
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-S=$ANDROID_HOME/cmdline-tools/latest/bin; IMG='system-images;android-${API:-34};default;x86_64'; (yes || true) | $S/sdkmanager --install emulator platform-tools "$IMG" > /dev/null
+S=$ANDROID_HOME/cmdline-tools/latest/bin; IMG='system-images;android-${API:-34};default;x86_64'; (yes || true) | $S/sdkmanager --install emulator platform-tools "$IMG" > /tmp/sdk.log 2>&1; tail -3 /tmp/sdk.log
 export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME shots; echo no | $S/avdmanager create avd -n t -k "$IMG" -d pixel_5 > /dev/null
 printf 'hw.lcd.width=1080\nhw.lcd.height=2400\nhw.lcd.density=440\ndisk.dataPartition.size=9G\nhw.audioInput=yes\nhw.audioOutput=yes\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
 export PATH=$ANDROID_HOME/platform-tools:$PATH
-sudo apt-get install -y -q pulseaudio pulseaudio-utils > /dev/null; pulseaudio --start --exit-idle-time=-1; for n in mic out; do pactl load-module module-null-sink sink_name=$n; done; pactl set-default-sink out; pactl set-default-source mic.monitor
+sudo apt-get update -q > /dev/null; sudo apt-get install -y -q pulseaudio pulseaudio-utils > /dev/null; pulseaudio --start --exit-idle-time=-1; for n in mic out; do pactl load-module module-null-sink sink_name=$n; done; pactl set-default-sink out; pactl set-default-source mic.monitor
 export QEMU_AUDIO_DRV=pa; $ANDROID_HOME/emulator/emulator -avd t -no-window -allow-host-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat /tmp/emu.log; exit 1; }
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell locale 2>/dev/null; adb logcat -G 16M; sleep 15

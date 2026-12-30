@@ -3,7 +3,7 @@ on: { push: { branches: [soz] } }
 permissions: { contents: write }
 jobs:
   kt:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -13,7 +13,7 @@ jobs:
       - run: python3 pins.py; gradle --no-daemon -q :app:compileReleaseKotlin :app:compileCheckAndroidTestKotlin :probe:assembleDebug 2>&1 | grep -v "^w:" | tee /tmp/k | tail -80; ! grep -qE "^e:|FAILED|went wrong" /tmp/k
   arm:
     needs: kt
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -60,7 +60,7 @@ jobs:
     needs: kt
     strategy: { fail-fast: false, matrix: { api: [34, 35] } }
     env: { API: "${{ matrix.api }}" }
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
