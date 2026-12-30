@@ -16,21 +16,29 @@ import kotlin.concurrent.thread
 import kotlin.math.sqrt
 
 /** Живая диктовка: микрофон → движок → готовые фразы и черновик следующей. Текст обновляется примерно три раза в секунду. */
-class Dictation(private val mode: String, private val wav: File?, private val on: (commit: String, partial: String, lang: String) -> Unit, private val end: (String?) -> Unit) {
+class Dictation(private val mode: String, private val wav: File?, private val on: (commit: String, partial: String, lang: String) -> Unit, private val end: (String?) -> Unit, private val guest: Boolean = false) {
     val level = MutableStateFlow(0f)
     @Volatile private var go = true
     @Volatile private var drop = false
     private val q = LinkedBlockingQueue<ShortArray>()
     @Volatile var ms = 0L; private set
+    /** Сколько звука уже прошло через движок, мс */
+    @Volatile var done = 0L; private set
+    /** Звук так и не пошёл или оборвался */
+    val deaf get() = fault != null
+    // Для службы VoiceService: микрофон открыт, громкость, запись кончилась. Гостю уведомление «Слушаю» не нужно: службу держит система
+    var open: (() -> Unit)? = null; var loud: ((Float) -> Unit)? = null; var closed: (() -> Unit)? = null
 
     /** Источник звука; в проверках подменяется */
     fun start(src: Source = MicSource()) {
-        Mic.active = true; WorkService.poke()
+        if (!guest) { Mic.n.incrementAndGet(); WorkService.poke() }
         thread(name = "mic") {
             var err: String? = null
-            try { src.run({ go }) { q.put(it); var e = 0.0; for (v in it) e += v.toDouble() * v; level.value = (sqrt(e / it.size) / 6000).toFloat().coerceAtMost(1f); ms += it.size / 16 } }
+            try { src.run({ go }) { open?.let { f -> open = null; f() }; if (it.isEmpty()) return@run
+                while (src is PipeSource && q.size > 100 && !drop) Thread.sleep(10) // звук из файла идёт быстрее речи
+                q.put(it); var e = 0.0; for (v in it) e += v.toDouble() * v; level.value = (sqrt(e / it.size) / 6000).toFloat().coerceAtMost(1f); loud?.invoke(level.value); ms += it.size / 16 } }
             catch (e: Throwable) { err = "Микрофон не включился. Возможно, его занимает другое приложение." }
-            fault = err; q.put(ShortArray(0)); level.value = 0f
+            fault = err; q.put(ShortArray(0)); level.value = 0f; closed?.invoke()
         }
         thread(name = "live") { work() }
     }
@@ -51,7 +59,7 @@ class Dictation(private val mode: String, private val wav: File?, private val on
                     val x = FloatArray(n); val b = ByteBuffer.allocate(n * 2).order(ByteOrder.LITTLE_ENDIAN); var k = 0
                     for (s in l) for (v in s) { x[k++] = v / 32768f; b.putShort(v) }
                     out?.write(b.array())
-                    if (!drop) { val t = System.nanoTime(); val r = Native.livePush(h, x, n); busy += System.nanoTime() - t; audio += n; give(r) }
+                    if (!drop) { val t = System.nanoTime(); val r = Native.livePush(h, x, n); busy += System.nanoTime() - t; audio += n; done = audio / 16; give(r) }
                 }
             }
             if (!drop) give(Native.liveFinish(h))
@@ -63,7 +71,7 @@ class Dictation(private val mode: String, private val wav: File?, private val on
             go = false
             if (h != 0L) Native.liveFree(h)
             out?.use { val n = (it.length() - 44).toInt(); it.seek(0); it.write(Wav.head(n)) }
-            Mic.active = false; WorkService.poke()
+            if (!guest) { Mic.n.decrementAndGet(); WorkService.poke() }
             end(err)
         }
     }
@@ -85,16 +93,18 @@ object Wav {
 
 fun interface Source { fun run(alive: () -> Boolean, out: (ShortArray) -> Unit) }
 
-object Mic { @Volatile var active = false }
+object Mic { val n = java.util.concurrent.atomic.AtomicInteger(); val active get() = n.get() > 0 }
 
-class MicSource : Source {
+/** strict: если система глушит микрофон (приложение не на экране), это ошибка, а не тишина */
+class MicSource(private val strict: Boolean = false) : Source {
     @SuppressLint("MissingPermission")
     override fun run(alive: () -> Boolean, out: (ShortArray) -> Unit) {
         val min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val r = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 32000))
         try {
             check(r.state == AudioRecord.STATE_INITIALIZED); r.startRecording(); check(r.recordingState == AudioRecord.RECORDSTATE_RECORDING)
-            while (alive()) { val b = ShortArray(1600); val n = r.read(b, 0, b.size); if (n < 0) error("read $n"); if (n > 0) out(if (n == b.size) b else b.copyOf(n)) }
+            out(ShortArray(0)); var k = 0
+            while (alive()) { if (strict && ++k % 5 == 0) check(r.activeRecordingConfiguration?.isClientSilenced != true); val b = ShortArray(1600); val n = r.read(b, 0, b.size); if (n < 0) error("read $n"); if (n > 0) out(if (n == b.size) b else b.copyOf(n)) }
         } finally { runCatching { r.stop() }; r.release() }
     }
 }

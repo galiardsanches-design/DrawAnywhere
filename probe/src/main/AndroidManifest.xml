@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <queries><provider android:authorities="app.soz.models"/></queries>
-    <application android:label="Проба" android:theme="@android:style/Theme.Material.Light">
-        <activity android:name=".Main" android:exported="true" android:launchMode="singleTask"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <queries><intent><action android:name="android.speech.RecognitionService"/></intent></queries>
+    <application android:label="Проба">
+        <service android:name=".Keys" android:exported="true" android:label="Проба" android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/ime"/>
+        </service>
     </application>
 </manifest>

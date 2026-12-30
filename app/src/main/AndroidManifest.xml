@@ -29,9 +29,12 @@
             <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
             <meta-data android:name="android.view.im" android:resource="@xml/ime"/>
         </service>
+        <!-- Голос для «Клавиатуры» и других: разрешение на микрофон у вызывающего проверяет сам RecognitionService -->
+        <service android:name=".VoiceService" android:exported="true" android:label="Сөз">
+            <intent-filter><action android:name="android.speech.RecognitionService"/><category android:name="android.intent.category.DEFAULT"/></intent-filter>
+            <meta-data android:name="android.speech" android:resource="@xml/recognition"/>
+        </service>
         <receiver android:name=".CopyReceiver" android:exported="false"/>
-        <!-- Скачанные модели для «Клавиатуры»: только чтение, только четыре файла (Models.kt). Модели открытые, поэтому без разрешения -->
-        <provider android:name=".Models" android:authorities="app.soz.models" android:exported="true" android:grantUriPermissions="false"/>
         <provider android:name="androidx.core.content.FileProvider" android:authorities="app.soz.files" android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/files"/>
         </provider>

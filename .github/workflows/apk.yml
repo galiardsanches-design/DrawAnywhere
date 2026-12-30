@@ -76,7 +76,7 @@ jobs:
           gradle --no-daemon -q -Pccache -Pabi=x86_64 -Pndk=$N :probe:assembleDebug :app:assembleRelease :app:assembleCheck :app:assembleCheckAndroidTest 2>&1 | grep -v "^w:" | tail -60; find app/build/outputs -name '*.apk' | xargs ls -l
           test -f app/build/outputs/apk/check/app-check.apk
           # Прошлая версия (1.2) той же сборкой: на неё потом ставится новая
-          mkdir /tmp/keep && cp -r app/build/outputs /tmp/keep/ && git checkout -q 070c2fe -- app/src/main app/build.gradle.kts && rm app/src/main/java/app/soz/Models.kt && gradle --no-daemon -q -Pccache -Pabi=x86_64 -Pndk=$N :app:assembleRelease 2>&1 | grep -v "^w:" | tail -20
+          mkdir /tmp/keep && cp -r app/build/outputs /tmp/keep/ && git checkout -q 070c2fe -- app/src/main app/build.gradle.kts && rm app/src/main/java/app/soz/VoiceService.kt app/src/main/res/xml/recognition.xml && gradle --no-daemon -q -Pccache -Pabi=x86_64 -Pndk=$N :app:assembleRelease 2>&1 | grep -v "^w:" | tail -20
           cp app/build/outputs/apk/release/app-release-unsigned.apk /tmp/old.apk && rm -rf app/build/outputs && cp -r /tmp/keep/outputs app/build/ && git checkout -q HEAD -- . && ls -l /tmp/old.apk
       - name: Виртуальный телефон
         run: bash emu.sh

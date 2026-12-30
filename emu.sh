@@ -4,9 +4,10 @@ set -o pipefail
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
 S=$ANDROID_HOME/cmdline-tools/latest/bin; IMG='system-images;android-34;default;x86_64'; (yes || true) | $S/sdkmanager --install emulator platform-tools "$IMG" > /dev/null
 export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME shots; echo no | $S/avdmanager create avd -n t -k "$IMG" -d pixel_5 > /dev/null
-printf 'hw.lcd.width=1080\nhw.lcd.height=2400\nhw.lcd.density=440\ndisk.dataPartition.size=9G\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
+printf 'hw.lcd.width=1080\nhw.lcd.height=2400\nhw.lcd.density=440\ndisk.dataPartition.size=9G\nhw.audioInput=yes\nhw.audioOutput=yes\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
 export PATH=$ANDROID_HOME/platform-tools:$PATH
-$ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
+sudo apt-get install -y -q pulseaudio pulseaudio-utils > /dev/null; pulseaudio --start --exit-idle-time=-1; for n in mic out; do pactl load-module module-null-sink sink_name=$n; done; pactl set-default-sink out; pactl set-default-source mic.monitor
+export QEMU_AUDIO_DRV=pa; $ANDROID_HOME/emulator/emulator -avd t -no-window -allow-host-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat /tmp/emu.log; exit 1; }
 adb shell settings put secure immersive_mode_confirmations confirmed; adb shell locale 2>/dev/null; adb logcat -G 16M; sleep 15
 O=app/build/outputs/apk
@@ -24,22 +25,38 @@ adb shell am force-stop app.soz.test; adb shell am start -W -f 0x10008000 -n app
 adb shell input keyevent 4; sleep 2; adb exec-out screencap -p > /tmp/r2.png; adb shell input tap 540 2160; sleep 6; adb exec-out screencap -p > /tmp/r3.png; adb shell input tap 540 2090; sleep 5; adb exec-out screencap -p > /tmp/r4.png
 for i in 1 2 3 4; do ffmpeg -v error -y -i /tmp/r$i.png -vf scale=540:-1 shots/r$i.png 2>/dev/null || cp /tmp/r$i.png shots/; done
 adb logcat -d | grep -aE "AndroidRuntime|FATAL|SIGSEGV|SIGABRT" | tail -40 | tee shots/crash-release.txt; adb shell pidof app.soz && echo "сжатая сборка жива" | tee -a shots/result.txt
-# Обновление 1.2 → новая и общие модели на сжатой сборке, с настоящими файлами. Папку приложения готовит root виртуального телефона
+# Обновление 1.2 → новая и голос для чужой клавиатуры (probe) на сжатой сборке. Микрофон виртуального телефона слышит то, что играет paplay
 {
-ask() { K9=$((${K9:-100} + 1)); adb shell am start -W -n app.probe/.Main --es do $1 --es id ${2:-giga} --ei n $K9 > /dev/null; for i in $(seq 90); do R=$(adb logcat -d -v raw -s PROBE | grep -a "^$K9 " | tail -1); [ -n "$R" ] && break; sleep 1; done; echo "проба $1: ${R#* }"; }
+A() { adb shell "$@"; }; cnt() { adb logcat -d -v raw -s PROBE | wc -l; }; tell() { echo "== $*"; A am broadcast -a probe -p app.probe "$@" > /dev/null; }
+# Печатает новое в журнале; ждёт строку с $1 не дольше $2 секунд
+till() { for i in $(seq $(($2 * 4))); do adb logcat -d -v raw -s PROBE | tail -n +$((L + 1)) | grep -qE "$1" && break; sleep .25; done; adb logcat -d -v raw -s PROBE | tail -n +$((L + 1)) | cut -c1-420; L=$(cnt); }
 adb uninstall app.soz; $BT/apksigner sign --ks $K --ks-pass pass:android --out /tmp/old-s.apk /tmp/old.apk && adb install -g /tmp/old-s.apk
-adb shell am start -W -f 0x10008000 -n app.soz.test/app.soz.FieldActivity --es share 0/PTT-mix.ogg > /dev/null; sleep 25
-adb root; sleep 4; adb wait-for-device; D=/data/data/app.soz/files; U=$(adb shell stat -c %U $D)
-H=https://huggingface.co/handy-computer; curl -sSfL -o /tmp/g $H/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf
-adb shell mkdir -p $D/giga; adb push /tmp/g $D/giga/gigaam-multilingual-v2-Q8_0.gguf | tail -1; adb shell "chown -R $U:$U $D/giga; restorecon -R $D"
-echo "до: $(adb shell dumpsys package app.soz | grep -m1 versionName) файлов $(adb shell find $D -type f | wc -l)"; adb shell "cd $D; find . -type f | sort | xargs md5sum" > /tmp/before
-ask list; adb install -r -g /tmp/rel.apk; adb shell "cd $D; find . -type f | sort | xargs md5sum" > /tmp/after
-echo "после: $(adb shell dumpsys package app.soz | grep -m1 versionName)"; diff /tmp/before /tmp/after > /dev/null && echo "файлы после обновления те же" || { echo "ФАЙЛЫ ИЗМЕНИЛИСЬ"; diff /tmp/before /tmp/after; }
-echo "«Сөз» запущена: $(adb shell pidof app.soz || echo нет)"; ask list; ask read; sha256sum /tmp/g; ask deny
-ask hold; adb shell am force-stop app.soz; sleep 3; echo "проба после закрытия «Сөз»: $(adb shell pidof app.probe || echo закрыта)"; ask check
-ask hold; adb install -r -g /tmp/rel.apk; sleep 3; echo "проба после обновления «Сөз»: $(adb shell pidof app.probe || echo закрыта)"; ask check
-ask naive; adb shell am force-stop app.soz; sleep 3; echo "если держать обычный дескриптор, проба после закрытия «Сөз»: $(adb shell pidof app.probe || echo закрыта)"
-adb shell am start -W -n app.soz/.MainActivity > /dev/null; sleep 6; adb exec-out screencap -p > /tmp/u1.png
-} 2>&1 | tee shots/models.txt
-cp /tmp/u1.png shots/; adb logcat -d | grep -aE "avc.*app.probe|depends on provider" | tail -5 | tee -a shots/models.txt
+A am start -W -f 0x10008000 -n app.soz.test/app.soz.FieldActivity --es share 0/PTT-mix.ogg > /dev/null; sleep 25
+adb root; sleep 4; adb wait-for-device; D=/data/data/app.soz; md() { A "cd $D; find files shared_prefs -type f | sort | xargs md5sum"; }
+A am force-stop app.soz; md > /tmp/before; echo "до: $(A dumpsys package app.soz | grep -m1 versionName), файлов $(wc -l < /tmp/before)"
+adb install -r -g /tmp/rel.apk; md > /tmp/after; echo "после: $(A dumpsys package app.soz | grep -m1 versionName)"; diff /tmp/before /tmp/after > /dev/null && echo "записи и файлы после обновления те же" || { echo "ФАЙЛЫ ИЗМЕНИЛИСЬ"; diff /tmp/before /tmp/after; }
+A pm grant app.probe android.permission.RECORD_AUDIO; A ime enable app.probe/.Keys; A ime set app.probe/.Keys; sleep 2; A settings get secure voice_recognition_service
+A am start -W -f 0x10008000 -n app.soz.test/app.soz.FieldActivity > /dev/null; sleep 4; L=$(cnt)
+echo "«Сөз» запущена: $(A pidof app.soz || echo нет)"
+W=app/src/androidTest/assets/mix.wav; play() { paplay -d mic $W & }
+echo "=== 1. «Сөз» закрыта, свой микрофон, язык сам"; A "sync; echo 3 > /proc/sys/vm/drop_caches"; tell --es do start; sleep 1; play; sleep 20; adb exec-out screencap -p > /tmp/v1.png; A dumpsys audio | grep -iE "silenced|session.*app.soz|pack:app.soz" | head -5; wait $!; sleep 2; tell --es do stop; till "onResults|onError" 20
+echo "=== 2. второй подряд, русский"; tell --es do start --es lang ru-RU; sleep .5; play; sleep 9; tell --es do stop; till "onResults|onError" 20; kill %% 2>/dev/null
+echo "=== 3. отмена и сразу снова"; tell --es do start; play; sleep 5; tell --es do again; sleep 6; tell --es do stop; till "onResults|onError" 20; kill %% 2>/dev/null
+echo "=== 4. отмена: после неё тихо"; tell --es do start; play; sleep 4; tell --es do cancel; sleep 4; till "onResults|onError" 1; kill %% 2>/dev/null
+echo "=== 5. занято: два сразу"; tell --es do start; sleep 2; tell --es do two; till "Б.*onError" 5; tell --es do cancel; sleep 1
+echo "=== 6. тишина обрывает, если задана"; tell --es do start --ei hush 1500; sleep .5; timeout 8 paplay -d mic $W; till "onResults|onError" 15
+echo "=== 7. молчали"; tell --es do start; sleep 3; tell --es do stop; till "onResults|onError" 15
+echo "=== 8. чужой язык"; tell --es do start --es lang de-DE; till "onError" 5
+echo "=== 9. звук от клавиатуры"; tell --es do start --es file mix.wav; till "onResults|onError" 60
+echo "=== 10. звук от клавиатуры быстрее речи, без черновиков"; tell --es do start --es file mix.wav --ez fast true --ez quiet true; till "onResults|onError" 60
+echo "=== 11. звук от клавиатуры, остановка посреди"; tell --es do start --es file mix.wav; sleep 9; tell --es do stop; till "onResults|onError" 15
+echo "=== 12. «Сөз» закрыли посреди речи"; tell --es do start; sleep 3; A am force-stop app.soz; till "onError" 8; tell --es do start --ez new true; till "onReady" 20; tell --es do cancel; sleep 1
+echo "=== 13. у «Сөз» нет микрофона"; A pm revoke app.soz android.permission.RECORD_AUDIO; sleep 2; tell --es do start --ez new true; till "onError|onReady" 20; tell --es do start --es file mix.wav; sleep 8; tell --es do stop; till "onResults|onError" 20; A pm grant app.soz android.permission.RECORD_AUDIO
+echo "=== 14. самый первый запуск: «Сөз» только что поставлена и ни разу не открыта"; A am force-stop app.soz; md | grep -v shared > /tmp/n1; A pm clear app.soz; A pm grant app.soz android.permission.RECORD_AUDIO; A "sync; echo 3 > /proc/sys/vm/drop_caches"; tell --es do start --ez new true; sleep 1; play; sleep 14; tell --es do stop; till "onResults|onError" 30; kill %% 2>/dev/null
+echo "=== 15. пять холодных запусков"; for k in 1 2 3 4 5; do A am force-stop app.soz; sleep 1; tell --es do start --ez new true; till "onReady|onError" 20; tell --es do cancel; sleep .5; done
+echo "=== 16. пять тёплых"; for k in 1 2 3 4 5; do tell --es do start; till "onReady|onError" 20; tell --es do cancel; sleep .5; done
+echo "=== 17. у клавиатуры нет микрофона"; A pm revoke app.probe android.permission.RECORD_AUDIO; sleep 3; A am start -W -f 0x10008000 -n app.soz.test/app.soz.FieldActivity > /dev/null; sleep 4; L=$(cnt); tell --es do start; till "onReady|onError" 10
+echo "записей и звука от сеансов (должно быть пусто):"; diff <(grep -v shared /tmp/after | cut -c35-) <(cut -c35- /tmp/n1)
+} 2>&1 | tee shots/voice.txt
+ffmpeg -v error -y -i /tmp/v1.png -vf scale=540:-1 shots/v1.png || cp /tmp/v1.png shots/; adb logcat -d | grep -aE "FATAL|AndroidRuntime|MicrophonePermission|App op.*app.soz|not allowed.*app.soz" | tail -15 | tee -a shots/voice.txt
 grep -q "^OK" /tmp/ins.txt
