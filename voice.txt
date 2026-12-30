@@ -1,0 +1,307 @@
+Success
+Performing Streamed Install
+Success
+restarting adbd as root
+до:     versionName=1.2, файлов 11
+Performing Streamed Install
+Success
+после:     versionName=1.3
+записи и файлы после обновления те же
+Input method app.probe/.Keys: now enabled for user #0
+Input method app.probe/.Keys selected for user #0
+app.soz/.VoiceService
+«Сөз» запущена: нет
+== --es do bye
+== --es do untie
+=== 0. основная служба телефона: app.soz/.VoiceService, связь: нет
+== --es do start
+== --es do stop
+А1 startListening
+А1 +91 мс onError 9
+вызван stop
+А1 +6024 мс onError 5
+12-30 19:06:59:787 rec start riid:103 uid:10152 session:81 src:VOICE_RECOGNITION not silenced pack:app.soz
+12-30 19:06:59:828 rec stop riid:103 uid:10152 session:81 src:VOICE_RECOGNITION not silenced pack:app.soz
+== --es do bye
+== --es do untie
+=== 0. основная служба телефона: app.soz/.VoiceService, связь: да
+== --es do tie
+== --es do start
+== --es do stop
+bindService true
+связь есть
+А2 startListening
+А2 +148 мс onReadyForSpeech
+вызван stop
+А2 +6046 мс onEndOfSpeech, громкость 60 раз, -2.0…-2.0
+А2 +6136 мс onError 7
+12-30 19:07:09:891 rec update riid:111 uid:10152 session:89 src:VOICE_RECOGNITION not silenced pack:app.soz
+12-30 19:07:15:924 rec stop riid:111 uid:10152 session:89 src:VOICE_RECOGNITION not silenced pack:app.soz
+== --es do bye
+== --es do untie
+=== 0. основная служба телефона: com.example.other/.X, связь: нет
+== --es do start
+== --es do stop
+А3 startListening
+А3 +98 мс onError 9
+вызван stop
+А3 +6019 мс onError 5
+12-30 19:07:19:567 rec start riid:119 uid:10152 session:97 src:VOICE_RECOGNITION silenced pack:app.soz
+12-30 19:07:19:591 rec stop riid:119 uid:10152 session:97 src:VOICE_RECOGNITION silenced pack:app.soz
+== --es do bye
+== --es do untie
+=== 0. основная служба телефона: com.example.other/.X, связь: да
+== --es do tie
+== --es do start
+== --es do stop
+bindService true
+связь есть
+А4 startListening
+А4 +172 мс onReadyForSpeech
+вызван stop
+А4 +6054 мс onEndOfSpeech, громкость 60 раз, -2.0…-2.0
+А4 +6161 мс onError 7
+12-30 19:07:29:651 rec update riid:127 uid:10152 session:105 src:VOICE_RECOGNITION not silenced pack:app.soz
+12-30 19:07:35:692 rec stop riid:127 uid:10152 session:105 src:VOICE_RECOGNITION not silenced pack:app.soz
+== --es do bye
+== --es do untie
+== --es do tie
+=== 1. «Сөз» закрыта, свой микрофон, язык сам
+== --es do start
+4	1	9	protocol-native.c	s16le 1ch 16000Hz
+== --es do stop
+bindService true
+связь есть
+А5 startListening
+А5 +150 мс onReadyForSpeech
+вызван stop
+А5 +40365 мс onEndOfSpeech, громкость 403 раз, -2.0…-2.0
+А5 +40460 мс onError 7
+=== 2. второй подряд, русский
+== --es do start --es lang ru-RU
+== --es do stop
+А6 startListening
+А6 +195 мс onReadyForSpeech
+вызван stop
+А6 +9607 мс onEndOfSpeech, громкость 95 раз, -2.0…-2.0
+А6 +9687 мс onError 7
+=== 3. отмена и сразу снова
+== --es do start
+== --es do again
+== --es do stop
+А7 startListening
+А7 +161 мс onReadyForSpeech
+А8 startListening
+А8 +121 мс onReadyForSpeech
+вызван stop
+А8 +6139 мс onEndOfSpeech, громкость 61 раз, -2.0…-2.0
+А8 +6252 мс onError 7
+=== 4. отмена: после неё тихо
+== --es do start
+== --es do cancel
+А9 startListening
+А9 +157 мс onReadyForSpeech
+вызван cancel
+=== 5. занято: два сразу
+== --es do start
+== --es do two
+А10 startListening
+А10 +145 мс onReadyForSpeech
+Б11 startListening
+Б11 +4 мс onError 8
+== --es do bye
+=== 6. тишина обрывает, если задана
+== --es do start --ei hush 1500
+destroy
+А12 startListening
+А12 +144 мс onReadyForSpeech
+=== 7. молчали
+== --es do cancel
+== --es do start
+== --es do stop
+вызван cancel
+А13 startListening
+А13 +160 мс onReadyForSpeech
+вызван stop
+А13 +3073 мс onEndOfSpeech, громкость 30 раз, -2.0…-2.0
+А13 +3192 мс onError 7
+=== 8. чужой язык
+== --es do cancel
+== --es do start --es lang de-DE
+вызван cancel
+А14 startListening
+А14 +2 мс onError 12
+=== 9. звук от клавиатуры
+== --es do cancel
+== --es do start --es file mix.wav
+вызван cancel
+А15 startListening со своим звуком
+А15 +5 мс onReadyForSpeech
+А15 +630 мс onBeginningOfSpeech
+А15 +631 мс onPartialResults Раду бомберна.
+А15 +5230 мс onPartialResults Радубе — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении.
+А15 +10408 мс onPartialResults Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кимберхосахаз Панкумбейш.
+А15 +15438 мс onPartialResults Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмос�
+А15 +22367 мс onPartialResults Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмос�
+А15 +27772 мс onPartialResults Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмос�
+А15 +32616 мс onPartialResults Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмос�
+А15 звук отдан
+А15 +36999 мс onEndOfSpeech, громкость 367 раз, -2.0…10.0
+А15 +37621 мс onPartialResults Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмос�
+А15 +37809 мс onResults, черновиков было 57: Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде к
+=== 9б. то же без связи с клавиатурой
+== --es do bye
+== --es do untie
+== --es do start --es file mix.wav --ez fast true
+А16 startListening со своим звуком
+А16 +69 мс onReadyForSpeech
+А16 +70 мс onError 9
+== --es do bye
+== --es do untie
+== --es do tie
+=== 10. звук от клавиатуры быстрее речи, без черновиков
+== --es do start --es file mix.wav --ez fast true --ez quiet true
+bindService true
+связь есть
+А17 startListening со своим звуком
+А17 +4 мс onReadyForSpeech
+А17 +67 мс onBeginningOfSpeech
+А17 звук отдан
+А17 +10684 мс onEndOfSpeech, громкость 367 раз, -2.0…10.0
+А17 +14696 мс onResults, черновиков было 0: Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде к�
+=== 11. звук от клавиатуры, остановка посреди
+== --es do start --es file mix.wav
+== --es do stop
+А18 startListening со своим звуком
+А18 +8 мс onReadyForSpeech
+А18 +631 мс onBeginningOfSpeech
+А18 +632 мс onPartialResults Раду бомберна.
+А18 +5215 мс onPartialResults Радубе — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении.
+вызван stop
+А18 +9047 мс onEndOfSpeech, громкость 91 раз, -2.0…10.0
+А18 +9663 мс onResults, черновиков было 16: Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Китай.
+=== 12. «Сөз» закрыли посреди речи
+== --es do start
+А19 startListening
+А19 +181 мс onReadyForSpeech
+связь пропала
+связь есть
+== --es do bye
+== --es do start
+destroy
+А20 startListening
+А20 +175 мс onReadyForSpeech
+== --es do cancel
+=== 13. у «Сөз» нет микрофона
+== --es do bye
+== --es do start
+вызван cancel
+destroy
+связь пропала
+связь есть
+А21 startListening
+А21 +11 мс onError 9
+А21 +13 мс onError 9
+== --es do start --es file mix.wav
+== --es do stop
+А22 startListening со своим звуком
+А22 +4 мс onReadyForSpeech
+А22 +4 мс onError 9
+вызван stop
+А22 +8019 мс onError 5
+=== 14. самый первый запуск: «Сөз» только что поставлена и ни разу не открыта
+== --es do bye
+== --es do untie
+Success
+== --es do tie
+== --es do start
+== --es do stop
+bindService true
+А23 startListening
+связь есть
+А23 +231 мс onReadyForSpeech
+вызван stop
+А23 +14432 мс onEndOfSpeech, громкость 143 раз, -2.0…-2.0
+А23 +14556 мс onError 7
+=== 15. пять холодных запусков
+== --es do bye
+== --es do untie
+== --es do tie
+== --es do start
+bindService true
+А24 startListening
+связь есть
+А24 +177 мс onReadyForSpeech
+== --es do cancel
+== --es do bye
+== --es do untie
+== --es do tie
+== --es do start
+bindService true
+А25 startListening
+связь есть
+А25 +219 мс onReadyForSpeech
+== --es do cancel
+== --es do bye
+== --es do untie
+== --es do tie
+== --es do start
+bindService true
+А26 startListening
+связь есть
+А26 +154 мс onReadyForSpeech
+== --es do cancel
+== --es do bye
+== --es do untie
+== --es do tie
+== --es do start
+bindService true
+А27 startListening
+связь есть
+А18 труба: java.io.IOException: write failed: EPIPE (Broken pipe)
+А16 труба: java.io.IOException: write failed: EPIPE (Broken pipe)
+А22 труба: java.io.IOException: write failed: EPIPE (Broken pipe)
+А27 +169 мс onReadyForSpeech
+== --es do cancel
+== --es do bye
+== --es do untie
+== --es do tie
+== --es do start
+bindService true
+А28 startListening
+связь есть
+А28 +214 мс onReadyForSpeech
+== --es do cancel
+=== 16. пять тёплых
+== --es do start
+вызван cancel
+А29 startListening
+А29 +152 мс onReadyForSpeech
+== --es do cancel
+== --es do start
+вызван cancel
+А30 startListening
+А30 +141 мс onReadyForSpeech
+== --es do cancel
+== --es do start
+вызван cancel
+А31 startListening
+А31 +152 мс onReadyForSpeech
+== --es do cancel
+== --es do start
+вызван cancel
+А32 startListening
+А32 +146 мс onReadyForSpeech
+== --es do cancel
+== --es do start
+вызван cancel
+А33 startListening
+А33 +140 мс onReadyForSpeech
+== --es do cancel
+=== 17. у клавиатуры нет микрофона
+== --es do start
+А1 startListening
+А1 +5 мс onError 9
+записей и звука от сеансов (должно быть пусто):
+12-30 19:07:19.564   427   427 I audioserver: App op 27 missing, silencing record AttributionSourceState{pid: 2978, uid: 10152, deviceId: 0, packageName: app.soz, attributionTag: (null), token: binder:0x7098132af680, renouncedPermissions: [], next: []}
+12-30 19:10:39.430   427   461 I audioserver: App op 27 missing, silencing record AttributionSourceState{pid: 4084, uid: 10152, deviceId: 0, packageName: app.soz, attributionTag: (null), token: binder:0x7098132af9f0, renouncedPermissions: [], next: []}
