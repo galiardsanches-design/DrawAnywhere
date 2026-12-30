@@ -2,7 +2,7 @@
 # Проверка на виртуальном телефоне: 1080×2400, Android 14
 set -o pipefail
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-S=$ANDROID_HOME/cmdline-tools/latest/bin; IMG='system-images;android-${API:-34};default;x86_64'; (yes || true) | $S/sdkmanager --install emulator platform-tools "$IMG" > /tmp/sdk.log 2>&1; tail -3 /tmp/sdk.log
+S=$ANDROID_HOME/cmdline-tools/latest/bin; IMG="system-images;android-${API:-34};default;x86_64"; (yes || true) | $S/sdkmanager --install emulator platform-tools "$IMG" > /tmp/sdk.log 2>&1; tail -3 /tmp/sdk.log
 export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME shots; echo no | $S/avdmanager create avd -n t -k "$IMG" -d pixel_5 > /dev/null
 printf 'hw.lcd.width=1080\nhw.lcd.height=2400\nhw.lcd.density=440\ndisk.dataPartition.size=9G\nhw.audioInput=yes\nhw.audioOutput=yes\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
 export PATH=$ANDROID_HOME/platform-tools:$PATH
