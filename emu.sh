@@ -2,7 +2,7 @@
 # Проверка на виртуальном телефоне: 1080×2400, Android 14
 set -o pipefail
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
-S=$ANDROID_HOME/cmdline-tools/latest/bin; IMG='system-images;android-34;default;x86_64'; (yes || true) | $S/sdkmanager --install emulator platform-tools "$IMG" > /dev/null
+S=$ANDROID_HOME/cmdline-tools/latest/bin; IMG='system-images;android-${API:-34};default;x86_64'; (yes || true) | $S/sdkmanager --install emulator platform-tools "$IMG" > /dev/null
 export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME shots; echo no | $S/avdmanager create avd -n t -k "$IMG" -d pixel_5 > /dev/null
 printf 'hw.lcd.width=1080\nhw.lcd.height=2400\nhw.lcd.density=440\ndisk.dataPartition.size=9G\nhw.audioInput=yes\nhw.audioOutput=yes\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
 export PATH=$ANDROID_HOME/platform-tools:$PATH
@@ -13,6 +13,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed; adb shell 
 O=app/build/outputs/apk
 adb install -g -t $O/check/app-check.apk && adb install -g -t $(find $O/androidTest -name '*.apk') && adb install probe/build/outputs/apk/debug/probe-debug.apk || exit 1
 P=$(curl -sSfL https://huggingface.co/ggerganov/whisper.cpp/raw/main/ggml-base-q8_0.bin); SHA=$(echo "$P" | grep -oP 'sha256:\K\w+'); SZ=$(echo "$P" | grep -oP '^size \K\d+')
+[ "${API:-34}" = 34 ] || echo a_first > only
 T=app.soz.FlowTest; [ -s only ] && T=$(tr " " "\n" < only | sed "s/^/app.soz.FlowTest#/" | paste -sd,); timeout 2700 adb shell am instrument -w -r -e class $T -e url https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q8_0.bin -e size $SZ -e sha $SHA app.soz.test/androidx.test.runner.AndroidJUnitRunner > /tmp/ins.txt 2>&1
 adb logcat -d -v raw -s SOZTEST | tee shots/log.txt
 grep -aE "INSTRUMENTATION_STATUS: (test|stack)=|STATUS_CODE: (0|-)|^OK|FAILURES|FlowTest.kt" /tmp/ins.txt | sed 's/INSTRUMENTATION_STATUS//' | uniq | head -80 | tee shots/result.txt
@@ -39,6 +40,7 @@ A pm grant app.probe android.permission.RECORD_AUDIO; A ime enable app.probe/.Ke
 A am start -W -f 0x10008000 -n app.soz.test/app.soz.FieldActivity > /dev/null; sleep 4; L=$(cnt)
 echo "«Сөз» запущена: $(A pidof app.soz || echo нет)"
 W=app/src/androidTest/assets/mix.wav; play() { paplay -d mic $W & }
+echo "=== 0. без связи с клавиатурой: «Сөз» закрыта, свой микрофон"; tell --es do start; sleep 1; play; sleep 6; A dumpsys audio | grep -iE "silenced|app.soz" | tail -4; tell --es do stop; till "onResults|onError" 15; kill %% 2>/dev/null; A am force-stop app.soz; sleep 1; tell --es do tie; sleep 1
 echo "=== 1. «Сөз» закрыта, свой микрофон, язык сам"; A "sync; echo 3 > /proc/sys/vm/drop_caches"; tell --es do start; sleep 1; play; sleep 20; adb exec-out screencap -p > /tmp/v1.png; A dumpsys audio | grep -iE "silenced|session.*app.soz|pack:app.soz" | head -5; wait $!; sleep 2; tell --es do stop; till "onResults|onError" 20
 echo "=== 2. второй подряд, русский"; tell --es do start --es lang ru-RU; sleep .5; play; sleep 9; tell --es do stop; till "onResults|onError" 20; kill %% 2>/dev/null
 echo "=== 3. отмена и сразу снова"; tell --es do start; play; sleep 5; tell --es do again; sleep 6; tell --es do stop; till "onResults|onError" 20; kill %% 2>/dev/null
@@ -50,10 +52,10 @@ echo "=== 8. чужой язык"; tell --es do start --es lang de-DE; till "onE
 echo "=== 9. звук от клавиатуры"; tell --es do start --es file mix.wav; till "onResults|onError" 60
 echo "=== 10. звук от клавиатуры быстрее речи, без черновиков"; tell --es do start --es file mix.wav --ez fast true --ez quiet true; till "onResults|onError" 60
 echo "=== 11. звук от клавиатуры, остановка посреди"; tell --es do start --es file mix.wav; sleep 9; tell --es do stop; till "onResults|onError" 15
-echo "=== 12. «Сөз» закрыли посреди речи"; tell --es do start; sleep 3; A am force-stop app.soz; till "onError" 8; tell --es do start --ez new true; till "onReady" 20; tell --es do cancel; sleep 1
+echo "=== 12. «Сөз» закрыли посреди речи"; tell --es do start; sleep 3; A am force-stop app.soz; till "onError" 8; tell --es do untie; tell --es do tie; tell --es do start --ez new true; till "onReady" 20; tell --es do cancel; sleep 1
 echo "=== 13. у «Сөз» нет микрофона"; A pm revoke app.soz android.permission.RECORD_AUDIO; sleep 2; tell --es do start --ez new true; till "onError|onReady" 20; tell --es do start --es file mix.wav; sleep 8; tell --es do stop; till "onResults|onError" 20; A pm grant app.soz android.permission.RECORD_AUDIO
-echo "=== 14. самый первый запуск: «Сөз» только что поставлена и ни разу не открыта"; A am force-stop app.soz; md | grep -v shared > /tmp/n1; A pm clear app.soz; A pm grant app.soz android.permission.RECORD_AUDIO; A "sync; echo 3 > /proc/sys/vm/drop_caches"; tell --es do start --ez new true; sleep 1; play; sleep 14; tell --es do stop; till "onResults|onError" 30; kill %% 2>/dev/null
-echo "=== 15. пять холодных запусков"; for k in 1 2 3 4 5; do A am force-stop app.soz; sleep 1; tell --es do start --ez new true; till "onReady|onError" 20; tell --es do cancel; sleep .5; done
+echo "=== 14. самый первый запуск: «Сөз» только что поставлена и ни разу не открыта"; tell --es do untie; A am force-stop app.soz; md | grep -v shared > /tmp/n1; A pm clear app.soz; A pm grant app.soz android.permission.RECORD_AUDIO; A "sync; echo 3 > /proc/sys/vm/drop_caches"; tell --es do tie; tell --es do start --ez new true; sleep 1; play; sleep 14; tell --es do stop; till "onResults|onError" 30; kill %% 2>/dev/null
+echo "=== 15. пять холодных запусков"; for k in 1 2 3 4 5; do tell --es do untie; A am force-stop app.soz; sleep 1; tell --es do tie; tell --es do start --ez new true; till "onReady|onError" 20; tell --es do cancel; sleep .5; done
 echo "=== 16. пять тёплых"; for k in 1 2 3 4 5; do tell --es do start; till "onReady|onError" 20; tell --es do cancel; sleep .5; done
 echo "=== 17. у клавиатуры нет микрофона"; A pm revoke app.probe android.permission.RECORD_AUDIO; sleep 3; A am start -W -f 0x10008000 -n app.soz.test/app.soz.FieldActivity > /dev/null; sleep 4; L=$(cnt); tell --es do start; till "onReady|onError" 10
 echo "записей и звука от сеансов (должно быть пусто):"; diff <(grep -v shared /tmp/after | cut -c35-) <(cut -c35- /tmp/n1)

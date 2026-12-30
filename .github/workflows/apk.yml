@@ -58,6 +58,8 @@ jobs:
           H=https://huggingface.co/handy-computer; curl -sSfL -o g $H/gigaam-multilingual-v2-e2e-rnnt-gguf/resolve/main/gigaam-multilingual-v2-e2e-rnnt-Q8_0.gguf; curl -sSfL -o v $H/Nemotron-3-Diarization-gguf/resolve/main/Nemotron-3-Diarization-Q8_0.gguf; /usr/bin/time -f 'память %M КБ, %e с' ./arm-ex g $W v
   emu:
     needs: kt
+    strategy: { fail-fast: false, matrix: { api: [34, 35] } }
+    env: { API: "${{ matrix.api }}" }
     runs-on: ubuntu-latest
     timeout-minutes: 80
     steps:
@@ -83,4 +85,4 @@ jobs:
       - name: Отдать снимки
         if: always()
         run: |
-          mkdir -p shots && cd shots && git init -q -b soz-shots && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Снимки ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD
+          mkdir -p shots && cd shots && git init -q -b soz-shots-${{ matrix.api }} && git config user.name ci && git config user.email ci@localhost && git add -A && git commit -q -m "Снимки ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD

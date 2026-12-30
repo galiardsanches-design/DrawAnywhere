@@ -103,8 +103,8 @@ class MicSource(private val strict: Boolean = false) : Source {
         val r = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 32000))
         try {
             check(r.state == AudioRecord.STATE_INITIALIZED); r.startRecording(); check(r.recordingState == AudioRecord.RECORDSTATE_RECORDING)
-            out(ShortArray(0)); var k = 0
-            while (alive()) { if (strict && ++k % 5 == 0) check(r.activeRecordingConfiguration?.isClientSilenced != true); val b = ShortArray(1600); val n = r.read(b, 0, b.size); if (n < 0) error("read $n"); if (n > 0) out(if (n == b.size) b else b.copyOf(n)) }
+            if (!strict) out(ShortArray(0)); var k = 0
+            while (alive()) { if (strict && k > 0) { if (k < 4 || k % 5 == 0) check(r.activeRecordingConfiguration?.isClientSilenced != true); if (k == 1) out(ShortArray(0)) }; k++; val b = ShortArray(1600); val n = r.read(b, 0, b.size); if (n < 0) error("read $n"); if (n > 0) out(if (n == b.size) b else b.copyOf(n)) }
         } finally { runCatching { r.stop() }; r.release() }
     }
 }

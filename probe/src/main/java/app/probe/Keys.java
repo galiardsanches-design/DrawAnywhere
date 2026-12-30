@@ -20,8 +20,12 @@ public class Keys extends InputMethodService {
     public void onCreate() { super.onCreate(); registerReceiver(in, new IntentFilter("probe"), Context.RECEIVER_EXPORTED); }
     public void onDestroy() { unregisterReceiver(in); super.onDestroy(); }
     public View onCreateInputView() { t = new TextView(this); t.setText("Проба"); t.setTextSize(22); t.setPadding(60, 60, 60, 160); t.setMinHeight(600); return t; }
+    /** Клавиатура на экране делится с «Сөз» правом слушать: без этого система глушит микрофон приложению, которого нет на экране */
+    final ServiceConnection tie = new ServiceConnection() { public void onServiceConnected(ComponentName n, IBinder b) { log("связь есть"); } public void onServiceDisconnected(ComponentName n) { log("связь пропала"); } };
     void go(Intent i) {
         String x = i.getStringExtra("do");
+        if (x.equals("tie")) log("bindService " + bindService(new Intent("android.speech.RecognitionService").setComponent(SOZ), tie, BIND_AUTO_CREATE | BIND_INCLUDE_CAPABILITIES));
+        if (x.equals("untie")) { unbindService(tie); log("unbind"); }
         if (x.equals("stop")) { log("вызван stop"); a.stopListening(); }
         if (x.equals("cancel")) { log("вызван cancel"); a.cancel(); }
         if (x.equals("start")) { if (a == null || i.getBooleanExtra("new", false)) { if (a != null) a.destroy(); a = SpeechRecognizer.createSpeechRecognizer(this, SOZ); } start(a, i, "А"); }
