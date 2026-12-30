@@ -1,0 +1,4 @@
+: test=a_first
+_CODE: 0
+OK (1 test)
+сжатая сборка жива

@@ -1,0 +1,334 @@
+Success
+Performing Streamed Install
+Success
+до:     versionName=1.2, файлов 10
+Performing Streamed Install
+Success
+после:     versionName=1.3
+записи и файлы после обновления те же
+Input method app.probe/.Keys: now enabled for user #0
+Input method app.probe/.Keys selected for user #0
+app.soz/.VoiceService
+«Сөз» запущена: нет
+== --es do bye
+== --es do untie
+=== 0. основная служба телефона: app.soz/.VoiceService, связь: нет
+== --es do start
+== --es do stop
+А1 startListening
+А1 +92 мс onError 9
+вызван stop
+А1 +6038 мс onError 5
+12-30 19:24:48:554 rec start riid:111 uid:10144 session:89 src:VOICE_RECOGNITION not silenced pack:app.soz
+12-30 19:24:55:549 rec stop riid:111 uid:10144 session:89 src:VOICE_RECOGNITION not silenced pack:app.soz
+== --es do bye
+== --es do untie
+=== 0. основная служба телефона: app.soz/.VoiceService, связь: да
+== --es do tie
+== --es do start
+== --es do stop
+bindService true
+связь есть
+А2 startListening
+А2 +139 мс onReadyForSpeech
+вызван stop
+А2 +6157 мс onEndOfSpeech, громкость 61 раз, -2.0…-2.0
+А2 +6353 мс onError 7
+12-30 19:26:01:316 rec start riid:119 uid:10145 session:97 src:VOICE_RECOGNITION not silenced pack:app.soz
+12-30 19:26:07:446 rec stop riid:119 uid:10145 session:97 src:VOICE_RECOGNITION not silenced pack:app.soz
+== --es do bye
+== --es do untie
+=== 0. основная служба телефона: com.example.other/.X, связь: нет
+== --es do start
+== --es do stop
+А3 startListening
+А3 +210 мс onReadyForSpeech
+вызван stop
+А3 +6119 мс onEndOfSpeech, громкость 60 раз, -2.0…-2.0
+А3 +6308 мс onError 7
+12-30 19:26:11:471 rec update riid:127 uid:10145 session:105 src:VOICE_RECOGNITION not silenced pack:app.soz
+12-30 19:26:17:490 rec stop riid:127 uid:10145 session:105 src:VOICE_RECOGNITION not silenced pack:app.soz
+== --es do bye
+== --es do untie
+=== 0. основная служба телефона: com.example.other/.X, связь: да
+== --es do tie
+== --es do start
+== --es do stop
+bindService true
+связь есть
+А4 startListening
+А4 +152 мс onReadyForSpeech
+вызван stop
+А4 +6176 мс onEndOfSpeech, громкость 61 раз, -2.0…-2.0
+А4 +6377 мс onError 7
+12-30 19:26:22:174 rec update riid:135 uid:10145 session:113 src:VOICE_RECOGNITION not silenced pack:app.soz
+12-30 19:26:28:323 rec stop riid:135 uid:10145 session:113 src:VOICE_RECOGNITION not silenced pack:app.soz
+== --es do bye
+== --es do untie
+== --es do tie
+=== 1. «Сөз» закрыта, свой микрофон, язык сам
+== --es do start
+4	1	10	protocol-native.c	s16le 1ch 16000Hz
+== --es do stop
+bindService true
+связь есть
+А5 startListening
+А5 +149 мс onReadyForSpeech
+вызван stop
+А5 +40452 мс onEndOfSpeech, громкость 404 раз, -2.0…-2.0
+А5 +40629 мс onError 7
+=== 2. второй подряд, русский
+== --es do start --es lang ru-RU
+== --es do stop
+А6 startListening
+А6 +204 мс onReadyForSpeech
+вызван stop
+А6 +9603 мс onEndOfSpeech, громкость 95 раз, -2.0…-2.0
+А6 +9810 мс onError 7
+=== 3. отмена и сразу снова
+== --es do start
+== --es do again
+== --es do stop
+А7 startListening
+А7 +255 мс onReadyForSpeech
+А8 startListening
+А8 +130 мс onReadyForSpeech
+вызван stop
+А8 +6158 мс onEndOfSpeech, громкость 61 раз, -2.0…-2.0
+А8 +6379 мс onError 7
+=== 4. отмена: после неё тихо
+== --es do start
+== --es do cancel
+А9 startListening
+А9 +162 мс onReadyForSpeech
+вызван cancel
+=== 5. занято: два сразу
+== --es do start
+== --es do two
+А10 startListening
+А10 +128 мс onReadyForSpeech
+Б11 startListening
+Б11 +3 мс onError 8
+== --es do bye
+=== 6. тишина обрывает, если задана
+== --es do start --ei hush 1500
+destroy
+А12 startListening
+А12 +134 мс onReadyForSpeech
+=== 6б. восемь секунд речи, шесть тишины, снова речь: остановка по тишине 1,5 с
+== --es do cancel
+== --es do start --es file mix.wav --ei gap 8 --ei hush 1500
+вызван cancel
+А13 startListening со своим звуком
+А13 +5 мс onReadyForSpeech
+А13 +669 мс onBeginningOfSpeech
+А13 +669 мс onPartialResults Раду бомберна.
+А13 +5311 мс onPartialResults Радубе — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении.
+А13 +10301 мс onEndOfSpeech, громкость 103 раз, -2.0…10.0
+А13 +10478 мс onResults, черновиков было 15: Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов.
+=== 6в. то же без заданной тишины: слушает дальше
+== --es do start --es file mix.wav --ei gap 8
+== --es do stop
+А14 startListening со своим звуком
+А14 +5 мс onReadyForSpeech
+А14 +665 мс onBeginningOfSpeech
+А14 +665 мс onPartialResults Раду бомберна.
+А14 +5333 мс onPartialResults Радубе — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении.
+А14 +15416 мс onPartialResults Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Ким Брайоне?
+вызван stop
+А14 +18128 мс onEndOfSpeech, громкость 180 раз, -2.0…10.0
+А14 +20448 мс onResults, черновиков было 24: Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға тұрады.
+=== 7. молчали
+== --es do cancel
+== --es do start
+== --es do stop
+вызван cancel
+А15 startListening
+А15 +132 мс onReadyForSpeech
+вызван stop
+А15 +3146 мс onEndOfSpeech, громкость 31 раз, -2.0…-2.0
+А15 +3985 мс onError 7
+=== 8. чужой язык
+== --es do cancel
+== --es do start --es lang de-DE
+вызван cancel
+А16 startListening
+А16 +45 мс onError 12
+=== 9. звук от клавиатуры
+== --es do cancel
+== --es do start --es file mix.wav
+вызван cancel
+А17 startListening со своим звуком
+А17 +9 мс onReadyForSpeech
+А17 +702 мс onBeginningOfSpeech
+А17 +703 мс onPartialResults Радубио,
+А17 +6054 мс onPartialResults Радуга, атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении. явки
+А17 +12537 мс onPartialResults Радуга, атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түскен.
+А17 +21259 мс onPartialResults Радуга, атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмосфе
+А17 +24271 мс onPartialResults Радуга, атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмосфе
+А17 +30362 мс onPartialResults Радуга, атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмосфе
+А17 +34869 мс onPartialResults Радуга, атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмосфе
+А17 звук отдан
+А17 +37597 мс onEndOfSpeech, громкость 367 раз, -2.0…10.0
+А17 +39348 мс onResults, черновиков было 53: Радуга, атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде кө�
+=== 9б. то же без связи с клавиатурой
+== --es do bye
+== --es do untie
+== --es do start --es file mix.wav --ez fast true
+А18 startListening со своим звуком
+А18 +86 мс onReadyForSpeech
+А18 +1380 мс onBeginningOfSpeech
+А18 +1380 мс onPartialResults Раду бомберна.
+А14 труба: java.io.IOException: write failed: EPIPE (Broken pipe)
+А13 труба: java.io.IOException: write failed: EPIPE (Broken pipe)
+А18 +8221 мс onPartialResults Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов.
+А18 +20892 мс onPartialResults Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмос�
+А18 звук отдан
+А18 +24871 мс onEndOfSpeech, громкость 367 раз, -2.0…10.0
+А18 +27358 мс onPartialResults Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмос�
+А18 +32196 мс onPartialResults Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде көрінетін атмос�
+А18 +34676 мс onResults, черновиков было 34: Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде к
+== --es do bye
+== --es do untie
+== --es do tie
+=== 10. звук от клавиатуры быстрее речи, без черновиков
+== --es do start --es file mix.wav --ez fast true --ez quiet true
+bindService true
+связь есть
+А19 startListening со своим звуком
+А19 +11 мс onReadyForSpeech
+А19 +160 мс onBeginningOfSpeech
+А19 звук отдан
+А19 +20638 мс onEndOfSpeech, громкость 367 раз, -2.0…10.0
+А19 +28147 мс onResults, черновиков было 0: Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов. Кемпірқосақ аспан күмбезінде түрлі түсті доға түрінде к�
+=== 11. звук от клавиатуры, остановка посреди
+== --es do start --es file mix.wav
+== --es do stop
+А20 startListening со своим звуком
+А20 +34 мс onReadyForSpeech
+А20 +721 мс onBeginningOfSpeech
+А20 +721 мс onPartialResults Раду бомберна.
+А20 +5373 мс onPartialResults Радубе — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении.
+вызван stop
+А20 +9121 мс onEndOfSpeech, громкость 90 раз, -2.0…10.0
+А20 +10704 мс onResults, черновиков было 16: Радуга — атмосферное оптическое и метеорологическое явление, наблюдаемое при освещении ярким источником света множества водяных картов.
+=== 12. «Сөз» закрыли посреди речи
+== --es do start
+А21 startListening
+А21 +191 мс onReadyForSpeech
+связь пропала
+связь есть
+== --es do bye
+== --es do start
+destroy
+А22 startListening
+А22 +184 мс onReadyForSpeech
+== --es do cancel
+=== 13. у «Сөз» нет микрофона
+== --es do bye
+== --es do start
+вызван cancel
+destroy
+связь пропала
+связь есть
+А23 startListening
+А23 +8 мс onError 9
+А23 +12 мс onError 9
+== --es do start --es file mix.wav
+== --es do stop
+А24 startListening со своим звуком
+А24 +4 мс onReadyForSpeech
+А24 +9 мс onError 9
+вызван stop
+А24 +8032 мс onError 5
+=== 14. самый первый запуск: «Сөз» только что поставлена и ни разу не открыта
+== --es do bye
+== --es do untie
+Success
+== --es do tie
+== --es do start
+== --es do stop
+bindService true
+А25 startListening
+связь есть
+А25 +249 мс onReadyForSpeech
+вызван stop
+А25 +14442 мс onEndOfSpeech, громкость 143 раз, -2.0…-2.0
+А25 +14626 мс onError 7
+=== 15. пять холодных запусков
+== --es do bye
+== --es do untie
+== --es do tie
+== --es do start
+bindService true
+А26 startListening
+связь есть
+А26 +189 мс onReadyForSpeech
+== --es do cancel
+== --es do bye
+== --es do untie
+== --es do tie
+== --es do start
+bindService true
+А27 startListening
+связь есть
+А27 +186 мс onReadyForSpeech
+== --es do cancel
+== --es do bye
+== --es do untie
+== --es do tie
+== --es do start
+bindService true
+А28 startListening
+связь есть
+А28 +186 мс onReadyForSpeech
+== --es do cancel
+== --es do bye
+== --es do untie
+== --es do tie
+== --es do start
+bindService true
+А29 startListening
+связь есть
+А29 +190 мс onReadyForSpeech
+== --es do cancel
+== --es do bye
+== --es do untie
+== --es do tie
+== --es do start
+bindService true
+А30 startListening
+связь есть
+А30 +240 мс onReadyForSpeech
+== --es do cancel
+=== 16. пять тёплых
+== --es do start
+вызван cancel
+А31 startListening
+А31 +142 мс onReadyForSpeech
+== --es do cancel
+== --es do start
+вызван cancel
+А32 startListening
+А32 +134 мс onReadyForSpeech
+== --es do cancel
+== --es do start
+вызван cancel
+А33 startListening
+А33 +147 мс onReadyForSpeech
+== --es do cancel
+== --es do start
+вызван cancel
+А34 startListening
+А34 +135 мс onReadyForSpeech
+== --es do cancel
+== --es do start
+вызван cancel
+А35 startListening
+А35 +130 мс onReadyForSpeech
+== --es do cancel
+=== 17. у клавиатуры нет микрофона
+== --es do start
+А1 startListening
+А1 +15 мс onError 9
+записей и звука от сеансов (должно быть пусто):

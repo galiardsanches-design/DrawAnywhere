@@ -1,0 +1,12 @@
+12-30 19:23:28.360   349   349 I netd    : SIGPIPE is blocked
+12-30 19:23:29.153   350   350 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-30 19:23:29.163   350   350 I AndroidRuntime: Using default boot image
+12-30 19:23:29.163   350   350 I AndroidRuntime: Leaving lock profiling enabled
+12-30 19:23:42.505  1006  1006 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 19:23:51.515  2150  2150 D CarrierDefaultBroadcastReceiver: onReceive intent: android.telephony.action.CARRIER_SIGNAL_RESET
+12-30 19:23:51.771  2150  2150 D CarrierDefaultBroadcastReceiver: onReceive intent: android.telephony.action.CARRIER_SIGNAL_RESET
+12-30 19:24:05.018  2505  2505 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 19:24:05.023  2505  2505 I AndroidRuntime: Using default boot image
+12-30 19:24:05.023  2505  2505 I AndroidRuntime: Leaving lock profiling enabled
+12-30 19:24:05.146  2505  2505 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-30 19:24:12.880  2505  2505 I AndroidRuntime: VM exiting with result code 0.
