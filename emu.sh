@@ -7,9 +7,9 @@ export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME shots; ec
 printf 'hw.lcd.width=1080\nhw.lcd.height=2400\nhw.lcd.density=440\ndisk.dataPartition.size=9G\nhw.audioInput=yes\nhw.audioOutput=yes\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
 export PATH=$ANDROID_HOME/platform-tools:$PATH
 sudo apt-get update -q > /dev/null; sudo apt-get install -y -q pulseaudio pulseaudio-utils > /dev/null; pulseaudio --start --exit-idle-time=-1; for n in mic out; do pactl load-module module-null-sink sink_name=$n; done; pactl set-default-sink out; pactl set-default-source mic.monitor
-export QEMU_AUDIO_DRV=pa; $ANDROID_HOME/emulator/emulator -avd t -no-window -allow-host-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
+export QEMU_AUDIO_DRV=pa QEMU_PA_SOURCE=mic.monitor; $ANDROID_HOME/emulator/emulator -avd t -no-window -allow-host-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat /tmp/emu.log; exit 1; }
-adb shell settings put secure immersive_mode_confirmations confirmed; adb shell locale 2>/dev/null; adb logcat -G 16M; sleep 15
+adb shell settings put secure immersive_mode_confirmations confirmed; adb shell locale 2>/dev/null; adb logcat -G 16M; sleep 15; adb emu avd hostmicon
 O=app/build/outputs/apk
 adb install -g -t $O/check/app-check.apk && adb install -g -t $(find $O/androidTest -name '*.apk') && adb install probe/build/outputs/apk/debug/probe-debug.apk || exit 1
 P=$(curl -sSfL https://huggingface.co/ggerganov/whisper.cpp/raw/main/ggml-base-q8_0.bin); SHA=$(echo "$P" | grep -oP 'sha256:\K\w+'); SZ=$(echo "$P" | grep -oP '^size \K\d+')
@@ -43,19 +43,20 @@ W=app/src/androidTest/assets/mix.wav; play() { paplay -d mic $W & }
 cold() { tell --es do bye; tell --es do untie; sleep 1; A am force-stop app.soz; sleep 2; L=$(cnt); }
 for def in app.soz/.VoiceService com.example.other/.X; do A settings put secure voice_recognition_service $def; for tied in нет да; do cold; echo "=== 0. основная служба телефона: $def, связь: $tied"; [ $tied = да ] && tell --es do tie && sleep 1; tell --es do start; sleep 1; play; sleep 5; tell --es do stop; till "onResults|onError" 15; kill %% 2>/dev/null; A dumpsys audio | grep "pack:app.soz" | tail -2; done; done
 cold; tell --es do tie; sleep 1
-echo "=== 1. «Сөз» закрыта, свой микрофон, язык сам"; A "sync; echo 3 > /proc/sys/vm/drop_caches"; tell --es do start; sleep 1; play; sleep 20; adb exec-out screencap -p > /tmp/v1.png; A dumpsys audio | grep -iE "silenced|session.*app.soz|pack:app.soz" | head -5; wait $!; sleep 2; tell --es do stop; till "onResults|onError" 20
+echo "=== 1. «Сөз» закрыта, свой микрофон, язык сам"; A "sync; echo 3 > /proc/sys/vm/drop_caches"; tell --es do start; sleep 1; play; sleep 20; adb exec-out screencap -p > /tmp/v1.png; pactl list short source-outputs; pactl list short sink-inputs; wait $!; sleep 2; tell --es do stop; till "onResults|onError" 20
 echo "=== 2. второй подряд, русский"; tell --es do start --es lang ru-RU; sleep .5; play; sleep 9; tell --es do stop; till "onResults|onError" 20; kill %% 2>/dev/null
 echo "=== 3. отмена и сразу снова"; tell --es do start; play; sleep 5; tell --es do again; sleep 6; tell --es do stop; till "onResults|onError" 20; kill %% 2>/dev/null
 echo "=== 4. отмена: после неё тихо"; tell --es do start; play; sleep 4; tell --es do cancel; sleep 4; till "onResults|onError" 1; kill %% 2>/dev/null
 echo "=== 5. занято: два сразу"; tell --es do start; sleep 2; tell --es do two; till "Б.*onError" 5; tell --es do bye; sleep 1
 echo "=== 6. тишина обрывает, если задана"; tell --es do start --ei hush 1500; sleep .5; timeout 8 paplay -d mic $W; till "onResults|onError" 15
-echo "=== 7. молчали"; tell --es do start; sleep 3; tell --es do stop; till "onResults|onError" 15
-echo "=== 8. чужой язык"; tell --es do start --es lang de-DE; till "onError" 5
-echo "=== 9. звук от клавиатуры"; tell --es do start --es file mix.wav; till "onResults|onError" 60
+echo "=== 7. молчали"; tell --es do cancel; sleep 1; tell --es do start; sleep 3; tell --es do stop; till "onResults|onError" 15
+echo "=== 8. чужой язык"; tell --es do cancel; sleep 1; tell --es do start --es lang de-DE; till "onError" 5
+echo "=== 9. звук от клавиатуры"; tell --es do cancel; sleep 1; tell --es do start --es file mix.wav; till "onResults|onError" 60
+echo "=== 9б. то же без связи с клавиатурой"; cold; tell --es do start --es file mix.wav --ez fast true; till "onResults|onError" 60; cold; tell --es do tie; sleep 1
 echo "=== 10. звук от клавиатуры быстрее речи, без черновиков"; tell --es do start --es file mix.wav --ez fast true --ez quiet true; till "onResults|onError" 60
 echo "=== 11. звук от клавиатуры, остановка посреди"; tell --es do start --es file mix.wav; sleep 9; tell --es do stop; till "onResults|onError" 15
-echo "=== 12. «Сөз» закрыли посреди речи"; tell --es do start; sleep 3; A am force-stop app.soz; till "onError" 8; tell --es do start; till "onReady" 20; tell --es do cancel; sleep 1
-echo "=== 13. у «Сөз» нет микрофона"; A pm revoke app.soz android.permission.RECORD_AUDIO; sleep 2; tell --es do start; till "onError|onReady" 20; tell --es do start --es file mix.wav; sleep 8; tell --es do stop; till "onResults|onError" 20; A pm grant app.soz android.permission.RECORD_AUDIO
+echo "=== 12. «Сөз» закрыли посреди речи"; tell --es do start; sleep 3; A kill -9 $(A pidof app.soz); till "onError" 8; tell --es do bye; sleep 1; tell --es do start; till "onReady|onError" 20; sleep 2; tell --es do cancel; sleep 1
+echo "=== 13. у «Сөз» нет микрофона"; tell --es do bye; A pm revoke app.soz android.permission.RECORD_AUDIO; sleep 2; tell --es do start; till "onError|onReady" 20; tell --es do start --es file mix.wav; sleep 8; tell --es do stop; till "onResults|onError" 20; A pm grant app.soz android.permission.RECORD_AUDIO
 echo "=== 14. самый первый запуск: «Сөз» только что поставлена и ни разу не открыта"; cold; md | grep -v shared > /tmp/n1; A pm clear app.soz; A pm grant app.soz android.permission.RECORD_AUDIO; A "sync; echo 3 > /proc/sys/vm/drop_caches"; tell --es do tie; tell --es do start; sleep .3; play; sleep 14; tell --es do stop; till "onResults|onError" 30; kill %% 2>/dev/null
 echo "=== 15. пять холодных запусков"; for k in 1 2 3 4 5; do cold; tell --es do tie; tell --es do start; till "onReady|onError" 20; tell --es do cancel; sleep .5; done
 echo "=== 16. пять тёплых"; for k in 1 2 3 4 5; do tell --es do start; till "onReady|onError" 20; tell --es do cancel; sleep .5; done
