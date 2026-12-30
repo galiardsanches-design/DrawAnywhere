@@ -7,9 +7,9 @@ export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME shots; ec
 printf 'hw.lcd.width=1080\nhw.lcd.height=2400\nhw.lcd.density=440\ndisk.dataPartition.size=9G\nhw.audioInput=yes\nhw.audioOutput=yes\n' >> $ANDROID_AVD_HOME/t.avd/config.ini
 export PATH=$ANDROID_HOME/platform-tools:$PATH
 sudo apt-get update -q > /dev/null; sudo apt-get install -y -q pulseaudio pulseaudio-utils > /dev/null; pulseaudio --start --exit-idle-time=-1; for n in mic out; do pactl load-module module-null-sink sink_name=$n; done; pactl set-default-sink out; pactl set-default-source mic.monitor
-export QEMU_AUDIO_DRV=pa QEMU_PA_SOURCE=mic.monitor; $ANDROID_HOME/emulator/emulator -avd t -no-window -allow-host-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
+export QEMU_AUDIO_DRV=pa QEMU_PA_SOURCE=mic.monitor; $ANDROID_HOME/emulator/emulator -avd t -no-window -audio pa -allow-host-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
 timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { cat /tmp/emu.log; exit 1; }
-adb shell settings put secure immersive_mode_confirmations confirmed; adb shell locale 2>/dev/null; adb logcat -G 16M; sleep 15; adb emu avd hostmicon
+adb shell settings put secure immersive_mode_confirmations confirmed; adb shell locale 2>/dev/null; adb logcat -G 16M; sleep 15; adb emu avd hostmicon; grep -iE "audio|pulse|mic" /tmp/emu.log | head; $ANDROID_HOME/emulator/emulator -help-audio 2>&1 | tail -12; pactl list short clients
 O=app/build/outputs/apk
 adb install -g -t $O/check/app-check.apk && adb install -g -t $(find $O/androidTest -name '*.apk') && adb install probe/build/outputs/apk/debug/probe-debug.apk || exit 1
 P=$(curl -sSfL https://huggingface.co/ggerganov/whisper.cpp/raw/main/ggml-base-q8_0.bin); SHA=$(echo "$P" | grep -oP 'sha256:\K\w+'); SZ=$(echo "$P" | grep -oP '^size \K\d+')
