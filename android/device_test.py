@@ -310,12 +310,13 @@ def _():
     tap('^Записать, ')
     time.sleep(1)
     sh('am', 'force-stop', PKG)
-    was = sum(PKG in x for x in sh('dumpsys', 'alarm').splitlines())
+    wait = lambda: len(re.findall(r'RTC_WAKEUP #\d+: Alarm\{[^\n]*' + re.escape(PKG), sh('dumpsys', 'alarm')))
+    was = wait()
     sh('am', 'broadcast', '-a', 'android.intent.action.BOOT_COMPLETED', '-n', PKG + '/.Evening')
     time.sleep(2)
-    now = sum(PKG in x for x in sh('dumpsys', 'alarm').splitlines())
-    print('строк о будильниках: было', was, 'стало', now)
-    if now <= was:
+    now = wait()
+    print('заведённых будильников: было', was, 'стало', now)
+    if was or not now:
         raise RuntimeError('будильник не заведён')
 
 

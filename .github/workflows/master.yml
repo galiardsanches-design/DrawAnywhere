@@ -42,7 +42,7 @@ jobs:
           $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -prop persist.sys.locale=ru-RU > /tmp/emu.log 2>&1 &
           W='while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
           timeout 240 adb wait-for-device shell "$W" || { cat /tmp/emu.log; exit 1; }
-          adb root; sleep 3; adb wait-for-device; adb shell 'setprop persist.sys.locale ru-RU; setprop sys.boot_completed 0; setprop ctl.restart zygote'; sleep 8; timeout 200 adb wait-for-device shell "$W"
+          sleep 10; for i in 1 2 3 4 5; do adb root && break; sleep 6; done; sleep 3; adb wait-for-device; adb shell 'setprop persist.sys.locale ru-RU; setprop sys.boot_completed 0; setprop ctl.restart zygote'; sleep 8; timeout 200 adb wait-for-device shell "$W"
           pip3 install --quiet pillow --break-system-packages
           adb logcat -G 16M; sleep 25
           timeout 900 python3 -u android/device_test.py build/test.apk shots 2>&1 | tee shots/log.txt
