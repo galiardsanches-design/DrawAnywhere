@@ -132,7 +132,9 @@ def _():
     time.sleep(.5)
     shot('klaviatura')
     tap('Новая: Tamara')
-    b = find('Номер, если есть')[1]
+    a = [q for q in nodes() if 'EditText' in q[2]]
+    print('поля:', [q[0] for q in a])
+    b = a[[i for i, q in enumerate(a) if 'Tamara' in q[0]][0] + 1][1]
     sh('input', 'tap', str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
     time.sleep(1)
     sh('input', 'text', '70000000001')
@@ -183,10 +185,14 @@ def _():
     tap('Взять из контактов')
     time.sleep(2)
     shot('kontakty')
+    print('список:', [q for q in nodes()][:12])
+    adb('logcat', '-c')
     tap('Zarina', wait=20)
     time.sleep(1)
     shot('kontakt-vybran')
-    print([x[31:] for x in adb('logcat', '-d', '-s', 'master:V').splitlines()][-12:])
+    for x in adb('logcat', '-d', '-v', 'time').splitlines():
+        if re.search(r'I/master|START u0|contacts.*(rror|xception|enied)|Permission Denial', x) and 'wa.me' not in x:
+            print('   лог', x[:260])
     tap('Маникюр без покрытия', last=True)
     tap('^Записать, ')
     find('Zarina', wait=10)
