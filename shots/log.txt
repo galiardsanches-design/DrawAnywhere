@@ -1,0 +1,47 @@
+15
+ 124.0.6367.219
+    h ru-RU
+ Fri Jan  1 02:16:30 +05 2027
+
+Performing Streamed Install
+Success
+
+Starting: Intent { cmp=app.master.zapis/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.master.zapis/.MainActivity
+TotalTime: 1337
+WaitTime: 1359
+Complete
+
+ОК: первый запуск и пример
+ОК: начать свою запись
+поля: ['Tamara', '', '']
+ОК: новая клиентка с клавиатуры, разрешение на уведомления
+['01-08 10:31:13.059  2263  3150 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=https://wa.me/... cmp=org.chromium.webview_shell/.WebViewBrowserActivity} with LAUNCH_MULTIPLE from uid 10148 (BAL_ALLOW_VISIBLE_WINDOW) result code=0']
+ОК: WhatsApp получает номер и текст
+ОК: данные на месте после выключения приложения
+
+
+без разрешений: []
+   лог 01-08 10:31:44.490 I/master  ( 4383): Ответ 1, итог -1, адрес true
+чёрная полоса сверху, точек: 0
+ОК: контакт из телефонной книги
+было 10:30 стало ['10:00 11:00 12:00 13:00 14:00 15:00 16:00 17:00 18:00 19:00 Свободно с 10:45 до 12:30, записать Свободно с 14:30 до 19:00, записать Tamara 12:30–14:30 Маникюр с покрытием Zarina 12:30–13:30 Маникюр без покрытия', 'Tamara 12:30–14:30 Маникюр с покрытием', 'Zarina 12:30–13:30 Маникюр без покрытия']
+ОК: перетащить запись пальцем
+ОК: листать дни и вернуться
+чёрная полоса после файла, точек: 0
+ОК: копия сохраняется и восстанавливается
+['app.master.zapis', 'RTC_WAKEUP #11: Alarm{cd9f9dc type 0 origWhen 1799416800000 whenElapsed 30678410 app.master.zapis}', 'tag=*walarm*:app.master.zapis.RING', 'operation=PendingIntent{f189ae5: PendingIntentRecord{ec9e9ba app.master.zapis broadcastIntent}}']
+Fri Jan  8 18:59:50 +05 2027
+
+пришло за 13 с; на часах Fri Jan  8 19:00:02 +05 2027
+
+ОК: вечернее уведомление и список напоминаний
+заведённых будильников: было 0 стало 2
+ОК: после перезагрузки будильник заводится снова
+ОК: долгое нажатие на значок: новая запись
+ОК: тёмная тема и выход кнопкой «назад»
+ОК: крупный шрифт телефона не ломает экран
+падений и ошибок страницы: 0 []
+ИТОГ: всё прошло
