@@ -253,6 +253,7 @@
       if (!el || e.touches.length > 1) return;
       sx = e.touches[0].clientX; sy = e.touches[0].clientY;
       timer = setTimeout(() => {
+        if (!el.isConnected) return;
         const v = vis(el.dataset.v), tl = el.closest('.tl');
         drag = { el, v, t: v.t, y0: sy + p.scrollTop, top: el.offsetTop, from: +tl.dataset.from, h: tl.clientHeight, y: sy, p };
         el.classList.add('drag');
@@ -686,9 +687,10 @@
   const keepSvc = () => $$('[data-se]').forEach(e => { se[e.dataset.se] = e.dataset.se === 'price' ? +e.value.replace(/\D/g, '') || 0 : e.value.trim(); });
   document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.tpl; if (k) { db.set.tpl[k] = e.target.value; save(); } });
   // Палец ушёл далеко: это был жест, а не нажатие
-  let slid = 0, tx = 0, ty = 0;
-  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true, capture: true });
-  document.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (Math.hypot(t.clientX - tx, t.clientY - ty) > 24) slid = Date.now(); }, { passive: true, capture: true });
+  let slid = 0, tx = 0, ty = 0, finger = false;
+  document.addEventListener('touchcancel', () => { finger = false; }, { passive: true, capture: true });
+  document.addEventListener('touchstart', e => { finger = true; tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true, capture: true });
+  document.addEventListener('touchend', e => { finger = e.touches.length > 0; const t = e.changedTouches[0]; if (Math.hypot(t.clientX - tx, t.clientY - ty) > 24) slid = Date.now(); }, { passive: true, capture: true });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-a]');
     if (!b || b.disabled || Date.now() - slid < 350) return;
@@ -702,6 +704,7 @@
 
   /* ---------- время идёт ---------- */
   function tick() {
+    if (finger) return;                             // не перерисовывать под пальцем
     const old = now;
     now = clock();
     if (old.d !== now.d) { if (cur === old.d) cur = now.d; save(); if (!layers.length) draw(true); } else if (old.t !== now.t && tab === 'day' && db.set.start && !layers.length && !drag && !$('.track.go')) draw(true);

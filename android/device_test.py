@@ -63,6 +63,14 @@ def start(*x):
     return sh('am', 'start', '-W', '-n', f'{PKG}/.MainActivity', *x)
 
 
+def black():
+    """Чёрная полоса над окном: окно съехало"""
+    from io import BytesIO
+    from PIL import Image
+    im = Image.open(BytesIO(adb('exec-out', 'screencap', '-p', raw=True))).convert('RGB')
+    return next(y for y in range(400) if sum(im.getpixel((30, y))) > 60)
+
+
 def back():
     sh('input', 'keyevent', 'BACK')
     time.sleep(.7)
@@ -194,6 +202,7 @@ def _():
     for x in adb('logcat', '-d', '-v', 'time').splitlines():
         if re.search(r'I/master|START u0|contacts.*(rror|xception|enied)|Permission Denial', x) and 'wa.me' not in x:
             print('   лог', x[:260])
+    print('чёрная полоса сверху, точек:', black())
     tap('Маникюр без покрытия', last=True)
     tap('^Записать, ')
     find('Zarina', wait=10)
@@ -203,13 +212,15 @@ def _():
 def _():
     time.sleep(8)
     q = find('Tamara', last=True)
-    m = re.search(r'(\d\d:\d\d)–', ' '.join(z[0] for z in nodes() if 'Tamara' in z[0] or '–' in z[0]))
+    m = re.search(r'(\d\d:\d\d)–', q[0]) or re.search(r'Tamara (\d\d:\d\d)–', ' '.join(z[0] for z in nodes()))
     b = q[1]
     shot('do')
     y = b[1] + 40
     sh('input', 'draganddrop', '600', str(y), '600', str(y + 440), '2500')
     time.sleep(1.2)
     shot('posle')
+    if f'{int(m.group(1)[:2]) + 2:02d}:{m.group(1)[3:]}–' not in ' '.join(z[0] for z in nodes()):
+        raise RuntimeError('запись должна уйти на два часа вперёд')
     find('перенесено|Сегодня')
     print('было', m and m.group(1), 'стало', [z[0] for z in nodes() if '–' in z[0]][:4])
 
@@ -254,6 +265,7 @@ def _():
     tap(r'Мастер 2027', wait=20, last=True)
     time.sleep(1.5)
     shot('posle-vybora')
+    print('чёрная полоса после файла, точек:', black())
     tap('^Запись$')
     find('Tamara')
     shot('vosstanovleno')
