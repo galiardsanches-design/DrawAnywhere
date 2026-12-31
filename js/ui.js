@@ -159,6 +159,8 @@
       tr.style.transform = `translateX(calc(-33.3333% + ${dx}px))`;
     }, { passive: true });
     const end = e => {
+      // Занятый телефон может прислать только начало и конец жеста
+      if (lock === 0 && x0 != null && e.changedTouches[0]) { const a = e.changedTouches[0].clientX - x0, b = e.changedTouches[0].clientY - y0; if (Math.abs(a) > 40 && Math.abs(a) > Math.abs(b) * 1.2) { dx = a; lock = 1; } }
       if (lock !== 1) return;
       lock = 0;
       const w = el.clientWidth, fast = Math.abs(dx) / Math.max(1, e.timeStamp - t0) > .35;
@@ -681,9 +683,13 @@
   };
   const keepSvc = () => $$('[data-se]').forEach(e => { se[e.dataset.se] = e.dataset.se === 'price' ? +e.value.replace(/\D/g, '') || 0 : e.value.trim(); });
   document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.tpl; if (k) { db.set.tpl[k] = e.target.value; save(); } });
+  // Палец ушёл далеко: это был жест, а не нажатие
+  let slid = 0, tx = 0, ty = 0;
+  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true, capture: true });
+  document.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (Math.hypot(t.clientX - tx, t.clientY - ty) > 24) slid = Date.now(); }, { passive: true, capture: true });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-a]');
-    if (!b || b.disabled) return;
+    if (!b || b.disabled || Date.now() - slid < 350) return;
     const i = b.dataset.a.indexOf(':'), k = i < 0 ? b.dataset.a : b.dataset.a.slice(0, i), a = i < 0 ? [] : b.dataset.a.slice(i + 1).split(':');
     if (b.closest('label') && b.closest('.ib')) e.preventDefault();
     if (/^(tab|new|slot|visit|fc|fs|ft|fd|flen|fshift|seg|wlen|wn)$/.test(k)) buzz(0);

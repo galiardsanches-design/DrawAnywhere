@@ -31,7 +31,7 @@ def nodes():
     try:
         for e in ET.fromstring(x[x.index('<?xml'):]).iter('node'):
             b = list(map(int, re.findall(r'-?\d+', e.get('bounds', '[0,0][0,0]'))))
-            t = ((e.get('text') or '') + ' ' + (e.get('content-desc') or '')).strip()
+            t = ((e.get('text') or '') + ' ' + (e.get('content-desc') or '') + ' ' + (e.get('hint') or '')).strip()
             if (t or 'EditText' in e.get('class', '')) and b[2] > b[0] and b[3] > b[1]:
                 out.append((t, b, e.get('class', '')))
     except (ValueError, ET.ParseError):
@@ -79,7 +79,7 @@ def step(name):
             shot('ploho')
             sh('am', 'force-stop', PKG)
             start()
-            time.sleep(2)
+            time.sleep(5)
         return f
     return w
 
@@ -177,6 +177,8 @@ def _():
     sh('content', 'insert', '--uri', 'content://com.android.contacts/raw_contacts', '--bind', 'account_type:n:', '--bind', 'account_name:n:')
     for m in ("--bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:Zarina", "--bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:80000000002 --bind data2:i:2"):
         print(sh('content insert --uri content://com.android.contacts/data ' + m))
+    for p in ('READ_CONTACTS', 'WRITE_CONTACTS', 'CALL_PHONE', 'READ_PHONE_STATE', 'GET_ACCOUNTS'):
+        sh('pm', 'grant', 'com.android.contacts', 'android.permission.' + p)
     tap('^Новая запись')
     tap('Взять из контактов')
     time.sleep(2)
@@ -207,7 +209,7 @@ def _():
 
 @step('листать дни и вернуться')
 def _():
-    sh('input', 'swipe', '900', '1200', '150', '1200', '180')
+    sh('input', 'swipe', '900', '1200', '150', '1200', '300')
     time.sleep(1)
     find('^Завтра')
     back()
@@ -242,7 +244,7 @@ def _():
     tap('Восстановить из копии')
     time.sleep(2)
     shot('vybor-kopii')
-    tap(r'Мастер 2027', wait=20)
+    tap(r'Мастер 2027', wait=20, last=True)
     time.sleep(1.5)
     shot('posle-vybora')
     tap('^Запись$')
