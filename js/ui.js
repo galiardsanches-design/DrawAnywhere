@@ -505,9 +505,11 @@
   window.addEventListener('resize', () => setTimeout(lift, 60));
   layersEl.addEventListener('change', e => {
     const i = e.target.id, v = e.target.value;
-    if (i === 'ftime' && v) { f.t = toMin(v); redo(); }
-    if (i === 'fdate' && v) { f.d = v; near(); redo(); }
+    if (i === 'ftime' && v) { f.t = toMin(v); f.own = true; redo(); }
+    if (i === 'fdate' && v) { f.d = v; firstFree(); near(); redo(); }
   });
+  /** Время ещё не выбирали: на новом дне предлагаем первое свободное */
+  const firstFree = () => { const x = C.starts(db, f.d, f.len, now, f.id); if (!f.own && !f.id && x.length) f.t = x[0]; };
   /** После смены дня или длительности подбирает ближайшее свободное время */
   function near() {
     const x = C.starts(db, f.d, f.len, now, f.id);
@@ -606,7 +608,7 @@
     new: () => form({}),
     slot: (d, p, q, e, el) => {
       const r = el.getBoundingClientRect(), t = Math.floor((+p + (e.clientY && e.detail !== 0 ? e.clientY - r.top : 0) / PX * 60) / 30) * 30;
-      form({ d, t: Math.max(+p, Math.min(t, q - 30)) });
+      form({ d, t: Math.max(+p, Math.min(t, q - 30)), own: true });
     },
     visit: id => { if (Date.now() - dropped < 400) return; open(() => visitHtml(id), { live: true }); },
     dayoff: d => act(cap(D.near(d, now.d)) + ': выходной', () => { db.set.off[d] = true; }),
@@ -626,7 +628,7 @@
       for (let i = 0; i < 14 && !C.starts(db, d, v.len, now).length; i++) d = D.add(d, 1);
       const x = C.starts(db, d, v.len, now), t = x.length ? x.reduce((a, b) => Math.abs(b - v.t) < Math.abs(a - v.t) ? b : a) : v.t;
       closeAll();
-      form({ d, t, c: v.c, s: v.s.filter(i => svc(i) && !svc(i).off), len: v.len, price: v.price || '', touched: true, wide: true });
+      form({ d, t, own: true, c: v.c, s: v.s.filter(i => svc(i) && !svc(i).off), len: v.len, price: v.price || '', touched: true, wide: true });
     },
     tell: id => { const v = vis(id), c = cli(v.c) || {}, ahead = C.live(v) && !C.isDone(v, now); if (ahead && !db.demo) { v.told = Date.now(); save(); } if (ahead) write(c, C.text(db, 'remind', v, now.d)); else write(c, ''); draw(true); },
     call: id => call(cli(id)), hello: id => write(cli(id), ''), invite: id => write(cli(id), C.text(db, 'invite', cli(id), now.d)),
@@ -672,7 +674,7 @@
     own: () => { db = C.blank(); tab = 'day'; cur = now.d; shown = {}; save(); draw(false); theme(); },
     // форма
     fwide: () => { f.wide = true; redo(); }, fkind: k => { f.kind = k; if (k === 'b') { f.len = 60; } else if (f.s.length) focusLen(); redo(); },
-    fd: d => { f.d = d; near(); redo(); }, ft: t => { f.t = +t; redo(); }, fshift: n => { f.t = Math.max(0, Math.min(1425, f.t + +n)); redo(); },
+    fd: d => { f.d = d; firstFree(); near(); redo(); }, ft: t => { f.t = +t; f.own = true; redo(); }, fshift: n => { f.own = true; f.t = Math.max(0, Math.min(1425, f.t + +n)); redo(); },
     flen: n => { f.len = Math.max(15, Math.min(720, f.len + +n)); f.lenSet = true; redo(); },
     fc: id => { f.c = id; f.q = ''; pickLast(cli(id)); redo(); },
     fnew: () => { const q = f.q.trim(), n = /^[\d+() -]+$/.test(q); f.isNew = true; f.name = n ? '' : cap(q); f.phone = n ? q : ''; redo(); const e = $(n ? '#fname' : '#fphone'); if (n && e) e.focus(); },

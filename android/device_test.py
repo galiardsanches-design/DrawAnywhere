@@ -145,7 +145,7 @@ def _():
     tap('^Записать, ')
     q = find('Разреш|Allow', wait=8)
     shot('razreshenie')
-    tap('^(Разрешить|Allow)$')
+    tap('(?i)^(разрешить|allow)$')
     find('Tamara')
     shot('zapis')
 
@@ -179,13 +179,14 @@ def _():
     sh('content', 'insert', '--uri', 'content://com.android.contacts/raw_contacts', '--bind', 'account_type:n:', '--bind', 'account_name:n:')
     for m in ("--bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:Zarina", "--bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:80000000002 --bind data2:i:2"):
         print(sh('content insert --uri content://com.android.contacts/data ' + m))
-    for p in ('READ_CONTACTS', 'WRITE_CONTACTS', 'CALL_PHONE', 'READ_PHONE_STATE', 'GET_ACCOUNTS'):
-        sh('pm', 'grant', 'com.android.contacts', 'android.permission.' + p)
+    # Без своих разрешений «Контакты» перезапускаются и теряют, кому отвечать
+    for p in set(re.findall(r'(android\.permission\.\w+): granted=false', sh('dumpsys', 'package', 'com.android.contacts'))):
+        sh('pm', 'grant', 'com.android.contacts', p)
     tap('^Новая запись')
     tap('Взять из контактов')
     time.sleep(2)
     shot('kontakty')
-    print('список:', [q for q in nodes()][:12])
+    print('без разрешений:', re.findall(r'(android\.permission\.\w+): granted=false', sh('dumpsys', 'package', 'com.android.contacts')))
     adb('logcat', '-c')
     tap('Zarina', wait=20)
     time.sleep(1)
