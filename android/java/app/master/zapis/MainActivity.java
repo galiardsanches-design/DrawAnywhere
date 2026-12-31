@@ -16,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.provider.ContactsContract.CommonDataKinds.Phone;
+import android.util.Log;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -237,6 +238,7 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int code, int res, Intent data) {
         Uri u = res == RESULT_OK && data != null ? data.getData() : null;
         String out = "null";
+        Log.i("master", "Ответ " + code + ", итог " + res + ", адрес " + (u != null));
         try {
             if (u != null && code == CONTACT) {
                 try (Cursor c = getContentResolver().query(u, new String[]{Phone.DISPLAY_NAME, Phone.NUMBER}, null, null, null)) {
@@ -251,6 +253,7 @@ public class MainActivity extends Activity {
                 out = JSONObject.quote(Store.read(getContentResolver().openInputStream(u)));
             }
         } catch (IOException | JSONException | RuntimeException e) {
+            Log.w("master", "Ответ " + code, e);
             out = "null";
             web.evaluateJavascript("NOFILE()", null);
         }

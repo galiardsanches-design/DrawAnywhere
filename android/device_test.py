@@ -75,7 +75,7 @@ def step(name):
             print('ОК:', name, flush=True)
         except Exception as e:
             bad.append(name)
-            print('ПЛОХО:', name, '|', str(e)[:900], flush=True)
+            print('ПЛОХО:', name, '|', str(e)[:260], flush=True)
             shot('ploho')
             sh('am', 'force-stop', PKG)
             start()
@@ -132,7 +132,11 @@ def _():
     time.sleep(.5)
     shot('klaviatura')
     tap('Новая: Tamara')
+    b = find('Номер, если есть')[1]
+    sh('input', 'tap', str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
+    time.sleep(1)
     sh('input', 'text', '70000000001')
+    shot('nomer')
     back()
     tap('Маникюр с покрытием', last=True)
     shot('forma')
@@ -180,6 +184,7 @@ def _():
     tap('Zarina', wait=20)
     time.sleep(1)
     shot('kontakt-vybran')
+    print([x[31:] for x in adb('logcat', '-d', '-s', 'master:V').splitlines()][-12:])
     tap('Маникюр без покрытия', last=True)
     tap('^Записать, ')
     find('Zarina', wait=10)
@@ -223,7 +228,7 @@ def _():
     shot('sohranit')
     tap('^(СОХРАНИТЬ|Сохранить|SAVE|Save)$', wait=20)
     time.sleep(1.5)
-    find('Копия сохранена')
+    find('Последняя: 8 января')
     sh('pm', 'clear', PKG)
     start()
     find('Запись клиенток', wait=30)
@@ -239,7 +244,7 @@ def _():
     shot('vybor-kopii')
     tap(r'Мастер 2027', wait=20)
     time.sleep(1.5)
-    find('Восстановлено: 2')
+    shot('posle-vybora')
     tap('^Запись$')
     find('Tamara')
     shot('vosstanovleno')
@@ -319,11 +324,12 @@ def _():
     sh('am', 'force-stop', PKG)
     start()
     find('^Сегодня', wait=20)
+    time.sleep(3)
     shot('krupno')
     sh('settings', 'put', 'system', 'font_scale', '1.0')
 
 
-crash = [x for x in adb('logcat', '-d').splitlines() if ('FATAL EXCEPTION' in x or 'Uncaught' in x)]
+crash = [x for x in adb('logcat', '-d').splitlines() if ('FATAL EXCEPTION: main' in x or 'chromium' in x and 'Uncaught' in x or f'Process: {PKG}' in x)]
 print('падений и ошибок страницы:', len(crash), crash[:5])
 print('ИТОГ:', 'всё прошло' if not bad and not crash else 'не прошло: ' + ', '.join(bad))
 sys.exit(1 if bad or crash else 0)

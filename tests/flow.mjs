@@ -55,6 +55,8 @@ await a('tpl');await shot('f13');await back();
 const [dl]=await Promise.all([p.waitForEvent('download'),a('export')]);const fs=await import('fs');const t=fs.readFileSync(await dl.path(),'utf8');ok(JSON.parse(t).clients.length===1,'копия');
 await p.evaluate(()=>{const x=T.db;x.clients=[];x.visits=[];T.set(x)});const [fc]=await Promise.all([p.waitForEvent('filechooser'),a('import')]);await fc.setFiles({name:'k.json',mimeType:'application/json',buffer:Buffer.from(t)});await p.waitForTimeout(500);ok((await db()).clients.length===1&&(await db()).visits.length>2,'восстановление');
 const [fc2]=await Promise.all([p.waitForEvent('filechooser'),a('import')]);await fc2.setFiles({name:'k.json',mimeType:'application/json',buffer:Buffer.from('{"v":1}')});await p.waitForTimeout(400);ok(/Это не копия/.test(await toast())&&(await db()).clients.length===1,'чужой файл не принят');
+// случайно закрытая запись
+await a('tab:day');await a('new');await p.locator('#flist .li').first().tap();await p.waitForTimeout(150);await back();ok(/не сохранена/.test(await toast()),'предупредили о брошенной записи');await p.locator('#toast button').tap();await p.waitForTimeout(400);ok(/Айгуль/.test(await p.locator('.sheet').innerText()),'продолжили с того же места');await p.evaluate(()=>{T.f.saved=true});await back();
 // лист закрывается вниз
 await a('tab:day');await a('new');b=await p.locator('.sheet').first().boundingBox();await swipe(180,b.y+12,180,b.y+260);await p.waitForTimeout(300);ok(await p.locator('.layer').count()===0,'лист смахнули');
 // данные пережили перезагрузку

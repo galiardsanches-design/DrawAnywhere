@@ -90,7 +90,7 @@
     toastEl.style.bottom = layers.length ? 'calc(96px + var(--bot))' : '';
     toastEl.onclick = e => { const b = e.target.closest('[data-t]'); if (b) { hush(); btns[+b.dataset.t][1](); } };
     toastEl.classList.add('on');
-    toastT = setTimeout(hush, btns && btns.length ? 7000 : 2600);
+    toastT = setTimeout(hush, btns && btns.length ? 7000 : 2200 + msg.length * 45);
   }
   const hush = () => { clearTimeout(toastT); toastEl.classList.remove('on'); };
 
@@ -423,7 +423,12 @@
       for (let i = 0; i < 60 && f.t === null; i++) { const d = D.add(f.d, i), x = C.starts(db, d, f.len, now); if (x.length) { f.d = d; f.t = x[0]; } }
       if (f.t === null) f.t = 600;
     }
-    open(formHtml, { full: true, form: true });
+    showForm();
+  }
+  /** Случайно закрытую запись можно продолжить с того же места */
+  function showForm() {
+    const g = f;
+    open(formHtml, { full: true, done: () => { if (!g.saved && (g.id ? 0 : g.c || g.name.trim())) setTimeout(() => toast('Запись не сохранена', [['Продолжить', () => { f = g; showForm(); }]]), 0); } });
   }
   const tin = (t, attrs, label) => `<label class="tin"><span>${hm(t)}</span><input type="time" step="900" value="${hm(t)}" ${attrs} aria-label="${label}"></label>`;
   /** Кого скорее всего записывают: недавно были и никуда не записаны, потом остальные */
@@ -446,7 +451,8 @@
   };
   function footHtml() {
     const p = problem(), ok = f.kind === 'b' || f.c || f.name.trim();
-    return `${p ? `<div class="warn">${I('warn')}<span>${esc(p)}</span></div>` : ''}<button class="btn" data-a="fsave"${ok ? '' : ' disabled'}>${f.id ? 'Сохранить' : f.kind === 'b' ? 'Занять' : ok ? 'Записать' : 'Выберите клиентку'}${ok && !f.id ? `, ${D.near(f.d, now.d)} в ${hm(f.t)}` : ''}</button>`;
+    if (!ok) return '';
+    return `${p ? `<div class="warn">${I('warn')}<span>${esc(p)}</span></div>` : ''}<button class="btn" data-a="fsave">${f.id ? 'Сохранить' : f.kind === 'b' ? 'Занять' : 'Записать'}${!f.id ? `, ${D.near(f.d, now.d)} в ${hm(f.t)}` : ''}</button>`;
   }
   function whenHtml() {
     if (!f.wide) return `<button class="when" data-a="fwide"><span>${cap(D.near(f.d, now.d))}, ${hm(f.t)}–${hm(f.t + f.len)}</span>${I('d')}</button>`;
@@ -491,6 +497,10 @@
     else if (i === 'fnote') f.note = v;
     else if (i === 'fprice') { f.price = v.replace(/\D/g, ''); f.priced = true; }
   });
+  /** Поле с клавиатурой поднимается к верху листа, чтобы найденное под ним было видно */
+  const lift = () => { const e = document.activeElement, b = e && e.matches('input:not([type=time]):not([type=date]),textarea') && e.closest('.body'); if (b) b.scrollTo({ top: b.scrollTop + (e.closest('.fld') || e).getBoundingClientRect().top - b.getBoundingClientRect().top - 44, behavior: 'smooth' }); };
+  layersEl.addEventListener('focusin', () => setTimeout(lift, 60));
+  window.addEventListener('resize', () => setTimeout(lift, 60));
   layersEl.addEventListener('change', e => {
     const i = e.target.id, v = e.target.value;
     if (i === 'ftime' && v) { f.t = toMin(v); redo(); }
@@ -505,6 +515,7 @@
     const note = f.note.trim(), edit = f.id ? vis(f.id) : null, moved = edit && (edit.d !== f.d || edit.t !== f.t);
     const nm = f.kind === 'b' ? f.title.trim() || 'Личное время' : f.c ? cli(f.c).name : f.name.trim();
     const vid = f.id || C.id(), first = !db.demo && !db.visits.length && f.kind === 'v', F = f;
+    f.saved = true;
     close();
     if (edit && layers.length) close();
     tab = 'day';
