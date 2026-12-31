@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Мастер</string>
+    <string name="go_new">Новая запись</string>
+    <string name="go_tomorrow">Завтра</string>
+    <string name="channel">Записи на завтра</string>
+</resources>
